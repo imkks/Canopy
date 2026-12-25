@@ -1,0 +1,290 @@
+package com.krish.canopy.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.krish.canopy.data.AppState
+import com.krish.canopy.data.BlockerItem
+import com.krish.canopy.data.CanopyRepository
+import com.krish.canopy.data.CheckIn
+import com.krish.canopy.data.JournalEntry
+import com.krish.canopy.data.Reminders
+import com.krish.canopy.data.SosSession
+import com.krish.canopy.domain.Logic
+import com.krish.canopy.notify.ReminderScheduler
+import com.krish.canopy.ui.components.lifeTreeStageName
+import com.krish.canopy.widget.CanopyWidgetProvider
+import java.time.LocalDate
+import java.util.UUID
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+/**
+ * Single ViewModel for the whole app (see CONTRACT.md). Screens collect
+ * [state] and call fire-and-forget mutators; persistence lives in the
+ * repository (Lane B), pure rules in [Logic] (Lane B).
+ */
+class AppViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository: CanopyRepository = CanopyRepository.create(application)
+
+    val state: StateFlow<AppState> = repository.state
+
+    init {
+        // Keep the home-screen widget's streak/stage fresh.
+        viewModelScope.launch {
+            state.collect { s ->
+                val today = todayEpochDay()
+                val streak = Logic.streakDays(s.profile.startDateEpochDay, today)
+                val wins = s.sosSessions.count { it.outcome == "rode" || it.outcome == "rode_out" }
+                CanopyWidgetProvider.publish(
+                    getApplication(), streak,
+                    lifeTreeStageName(Logic.treeStage(streak, wins)),
+                )
+            }
+        }
+    }
+
+    private fun todayEpochDay(): Long = LocalDate.now().toEpochDay()
+
+    private fun update(transform: (AppState) -> AppState) {
+        viewModelScope.launch { repository.update(transform) }
+    }
+
+    // ---- Onboarding / demo -------------------------------------------------
+
+    fun completeOnboarding(
+        name: String,
+        reasons: List<String>,
+        letter: String,
+        answers: List<Int>,
+    ) {
+        update { s ->
+            s.copy(
+                onboarded = true,
+                profile = s.profile.copy(
+                    name = name,
+                    reasons = reasons,
+                    letter = letter,
+                    quizScore = Logic.quizScore(answers),
+                    pattern = Logic.quizPattern(answers),
+                    startDateEpochDay = todayEpochDay(),
+                ),
+            )
+        }
+    }
+
+    fun skipOnboardingDemo() = seedDemo()
+
+    fun seedDemo() {
+        viewModelScope.launch { repository.seedDemo() }
+    }
+
+    // ---- Today -------------------------------------------------------------
+
+    /** Completed-exercise key is "yyyy-MM-dd:id" for today. */
+    fun toggleExercise(id: String) {
+        val key = "${LocalDate.now()}:$id"
+        update { s ->
+            val done = key in s.completedExercises
+            s.copy(
+                completedExercises = if (done) {
+                    s.completedExercises - key
+                } else {
+                    s.completedExercises + key
+                },
+                profile = s.profile.copy(
+                    mindPoints = (s.profile.mindPoints + if (done) -10 else 10)
+                        .coerceAtLeast(0),
+                ),
+            )
+        }
+    }
+
+    fun saveCheckIn(checkIn: CheckIn) {
+        update { s ->
+            val isNewDate = s.checkIns.none { it.dateEpochDay == checkIn.dateEpochDay }
+            s.copy(
+                checkIns = s.checkIns
+                    .filterNot { it.dateEpochDay == checkIn.dateEpochDay } + checkIn,
+                profile = if (isNewDate) {
+                    s.profile.copy(mindPoints = s.profile.mindPoints + 10)
+                } else {
+                    s.profile
+                },
+            )
+        }
+    }
+
+    // ---- SOS ---------------------------------------------------------------
+
+    fun recordSos(session: SosSession) {
+        update { s ->
+            val isNew = s.sosSessions.none { it.id == session.id }
+            val isWin = session.outcome == "rode_out" || session.outcome == "rode"
+            val award = if (isNew && isWin) 25 else 0
+            s.copy(
+                sosSessions = s.sosSessions.filterNot { it.id == session.id } + session,
+                profile = s.profile.copy(
+                    mindPoints = s.profile.mindPoints + award,
+                ),
+            )
+        }
+    }
+
+    /** Supportive reset: streak restarts today, points and wins are kept. */
+    fun slipReset() {
+        update { s ->
+            s.copy(profile = s.profile.copy(startDateEpochDay = todayEpochDay()))
+        }
+    }
+
+    // ---- Learn -------------------------------------------------------------
+
+    fun toggleLesson(id: String) {
+        update { s ->
+            val done = id in s.completedLessons
+            s.copy(
+                completedLessons = if (done) s.completedLessons - id else s.completedLessons + id,
+                profile = s.profile.copy(
+                    mindPoints = (s.profile.mindPoints + if (done) -15 else 15)
+                        .coerceAtLeast(0),
+                ),
+            )
+        }
+    }
+
+    fun saveWorksheet(id: String, answers: String) {
+        update { s -> s.copy(worksheetAnswers = s.worksheetAnswers + (id to answers)) }
+    }
+
+    fun toggleCourseDownload(id: String) {
+        update { s ->
+            s.copy(
+                downloadedCourses = if (id in s.downloadedCourses) {
+                    s.downloadedCourses - id
+                } else {
+                    s.downloadedCourses + id
+                },
+            )
+        }
+    }
+
+    fun completeSession(id: String) {
+        update { s ->
+            if (id in s.completedSessions) {
+                s
+            } else {
+                s.copy(
+                    completedSessions = s.completedSessions + id,
+                    profile = s.profile.copy(mindPoints = s.profile.mindPoints + 15),
+                )
+            }
+        }
+    }
+
+    // ---- Tools -------------------------------------------------------------
+
+    fun toggleFavouriteAffirmation(id: String) {
+        update { s ->
+            s.copy(
+                favouriteAffirmations = if (id in s.favouriteAffirmations) {
+                    s.favouriteAffirmations - id
+                } else {
+                    s.favouriteAffirmations + id
+                },
+            )
+        }
+    }
+
+    fun upsertJournal(entry: JournalEntry) {
+        update { s ->
+            s.copy(journal = s.journal.filterNot { it.id == entry.id } + entry)
+        }
+    }
+
+    fun deleteJournal(id: String) {
+        update { s -> s.copy(journal = s.journal.filterNot { it.id == id }) }
+    }
+
+    fun addBlocker(label: String, kind: String, allowed: Boolean) {
+        val trimmed = label.trim()
+        if (trimmed.isEmpty()) return
+        update { s ->
+            s.copy(
+                blockerItems = s.blockerItems + BlockerItem(
+                    id = UUID.randomUUID().toString(),
+                    label = trimmed,
+                    kind = kind,
+                    allowed = allowed,
+                    enabled = true,
+                ),
+            )
+        }
+    }
+
+    fun removeBlocker(id: String) {
+        update { s -> s.copy(blockerItems = s.blockerItems.filterNot { it.id == id }) }
+    }
+
+    fun toggleBlocker(id: String) {
+        update { s ->
+            s.copy(
+                blockerItems = s.blockerItems.map {
+                    if (it.id == id) it.copy(enabled = !it.enabled) else it
+                },
+            )
+        }
+    }
+
+    // ---- Premium / PIN / profile -------------------------------------------
+
+    /** Demo unlock only — real billing replaces this; never invent prices. */
+    fun setPremiumDemo(unlocked: Boolean) {
+        update { s -> s.copy(premiumUnlocked = unlocked) }
+    }
+
+    fun setPin(pin: String?) {
+        update { s -> s.copy(pinHash = pin?.let { Logic.hashPin(it) }) }
+    }
+
+    fun verifyPin(pin: String): Boolean {
+        val hash = state.value.pinHash ?: return false
+        return Logic.verifyPin(pin, hash)
+    }
+
+    fun updateProfile(
+        name: String,
+        reasons: List<String>,
+        letter: String,
+        startEpochDay: Long,
+    ) {
+        update { s ->
+            s.copy(
+                profile = s.profile.copy(
+                    name = name,
+                    reasons = reasons,
+                    letter = letter,
+                    startDateEpochDay = startEpochDay,
+                ),
+            )
+        }
+    }
+
+    fun setReminders(reminders: Reminders) {
+        update { s -> s.copy(reminders = reminders) }
+        ReminderScheduler.schedule(getApplication(), reminders)
+    }
+
+    // ---- Data --------------------------------------------------------------
+
+    fun deleteAll() {
+        viewModelScope.launch { repository.deleteAll() }
+    }
+
+    fun exportJson(): String = repository.exportJson(state.value)
+
+    fun importJson(json: String, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch { onResult(repository.importJson(json)) }
+    }
+}

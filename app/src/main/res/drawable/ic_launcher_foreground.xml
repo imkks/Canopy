@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Life Tree: green canopy, amber fruit, warm trunk on forest teal.
+     Adaptive-icon safe zone: keep art inside the centre ~66% (108dp canvas). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- canopy blobs -->
+    <path
+        android:fillColor="#2A8570"
+        android:pathData="M54,20 m-17,0 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0" />
+    <path
+        android:fillColor="#3E9B5F"
+        android:pathData="M38,34 m-12,0 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+    <path
+        android:fillColor="#3E9B5F"
+        android:pathData="M70,34 m-12,0 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+    <path
+        android:fillColor="#57B877"
+        android:pathData="M54,30 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0" />
+    <!-- amber fruit -->
+    <path
+        android:fillColor="#E8A33D"
+        android:pathData="M44,26 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path
+        android:fillColor="#E8A33D"
+        android:pathData="M64,22 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path
+        android:fillColor="#F2B95C"
+        android:pathData="M56,38 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path
+        android:fillColor="#E8A33D"
+        android:pathData="M36,40 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path
+        android:fillColor="#E8A33D"
+        android:pathData="M72,42 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <!-- trunk + branches -->
+    <path
+        android:fillColor="#8A5A33"
+        android:pathData="M51,78 L52.5,52 L44,42 L47,39.5 L52.8,46 L53,40 L55,40 L55.2,46 L61,39.5 L64,42 L55.5,52 L57,78 Z" />
+    <!-- ground mound -->
+    <path
+        android:fillColor="#17544A"
+        android:pathData="M30,82 Q54,72 78,82 Q54,88 30,82 Z" />
+</vector>

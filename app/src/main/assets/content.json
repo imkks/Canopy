@@ -1,0 +1,1167 @@
+{
+  "meta": {
+    "version": 1,
+    "locale": "en",
+    "provenance": "seed-original",
+    "notes": "Original seed content ported from app-v1/content.js. Supportive, non-shaming, no medical claims. Replaceable by server exports with the same fields; set provenance per item on replacement."
+  },
+  "exercises": [
+    {
+      "id": "ex-01",
+      "title": "Two-minute reset breath",
+      "category": "mindfulness",
+      "minutes": 2,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Sit comfortably. Breathe in for 4 counts, out for 6, for two minutes. When your mind wanders, gently return to the count. No need to clear your thoughts; just keep coming back.\n\nWhy it helps: A longer exhale is a simple way to slow down and create a pause before acting.",
+      "difficulty": "easy",
+      "type": "mindfulness"
+    },
+    {
+      "id": "ex-02",
+      "title": "Name five things",
+      "category": "mindfulness",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Look around and name five things you can see, four you can hear, three you can feel, two you can smell, and one slow breath. Say them quietly to yourself.\n\nWhy it helps: Grounding in your senses pulls attention out of a looping urge and into the present room.",
+      "difficulty": "easy",
+      "type": "mindfulness"
+    },
+    {
+      "id": "ex-03",
+      "title": "Walk the block",
+      "category": "movement",
+      "minutes": 10,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Leave your phone in your pocket and walk around the block or to the end of your street and back. Notice the air, your steps, and one thing that looks different today.\n\nWhy it helps: Changing location and moving your body interrupts the cue-routine loop.",
+      "difficulty": "easy",
+      "type": "movement"
+    },
+    {
+      "id": "ex-04",
+      "title": "Twenty squats, any pace",
+      "category": "movement",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Do twenty bodyweight squats, resting whenever you need. Keep your chest up and move at a pace that feels steady, not punishing.\n\nWhy it helps: Short bursts of movement give restless energy somewhere useful to go.",
+      "difficulty": "medium",
+      "type": "movement"
+    },
+    {
+      "id": "ex-05",
+      "title": "Cold water reset",
+      "category": "movement",
+      "minutes": 2,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Splash cold water on your face or hold something cold for thirty seconds. Breathe slowly while the sensation fades, then choose your next step on purpose.\n\nWhy it helps: A strong, harmless sensation can break the spell of an urge and buy you a clear moment.",
+      "difficulty": "easy",
+      "type": "movement"
+    },
+    {
+      "id": "ex-06",
+      "title": "Write the urge a letter",
+      "category": "reflection",
+      "minutes": 8,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "In your journal, write directly to the urge: when it arrived, what it promised, what it usually costs, and what you will do instead for the next hour. End with one kind sentence to yourself.\n\nWhy it helps: Putting an urge into words makes it an object you can examine instead of a command you obey.",
+      "difficulty": "medium",
+      "type": "reflection"
+    },
+    {
+      "id": "ex-07",
+      "title": "Tomorrow-morning test",
+      "category": "reflection",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Picture waking up tomorrow. Ask: which choice tonight will make that morning feel better? Write one line about the morning you want, then act for that person.\n\nWhy it helps: Connecting a present choice to a near, concrete future strengthens follow-through.",
+      "difficulty": "easy",
+      "type": "reflection"
+    },
+    {
+      "id": "ex-08",
+      "title": "Three wins, however small",
+      "category": "reflection",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "List three things from the last day that went even slightly well: a task finished, a kind word, a moment you paused. Small counts. Read the list back slowly.\n\nWhy it helps: Noticing progress builds the identity of someone who is changing, one day at a time.",
+      "difficulty": "easy",
+      "type": "reflection"
+    },
+    {
+      "id": "ex-09",
+      "title": "Text a person, not a feed",
+      "category": "social",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Message a friend or family member something genuine: a question, a thank-you, or a plan to meet. Keep it simple and human.\n\nWhy it helps: Real connection meets the need that scrolling often imitates.",
+      "difficulty": "easy",
+      "type": "social"
+    },
+    {
+      "id": "ex-10",
+      "title": "Plan one offline hour",
+      "category": "social",
+      "minutes": 6,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Invite someone to a walk, tea, a game, or cooking together this week. Put it in your calendar now, with a time and place.\n\nWhy it helps: Scheduled, enjoyable plans fill the gaps where urges like to move in.",
+      "difficulty": "medium",
+      "type": "social"
+    },
+    {
+      "id": "ex-11",
+      "title": "Charge the phone elsewhere",
+      "category": "environment",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Tonight, charge your phone outside your bedroom or across the room. Put a book, water, and an alarm clock where the phone used to be.\n\nWhy it helps: Distance is friction, and friction protects tired willpower at night.",
+      "difficulty": "easy",
+      "type": "environment"
+    },
+    {
+      "id": "ex-12",
+      "title": "Clear one trigger corner",
+      "category": "environment",
+      "minutes": 10,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Pick one spot linked to the habit. Tidy it, change the lighting, move a chair, or add something you enjoy there. Make the space suggest a different activity.\n\nWhy it helps: Environments whisper instructions; you can rewrite the whisper.",
+      "difficulty": "medium",
+      "type": "environment"
+    },
+    {
+      "id": "ex-13",
+      "title": "Add one blocker keyword",
+      "category": "environment",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Think of one word or phrase that reliably leads you astray and add it to your blocker list. Test that the block works, then note how it feels to have a guardrail.\n\nWhy it helps: A decision made once, in a calm moment, can protect many future moments.",
+      "difficulty": "easy",
+      "type": "environment"
+    },
+    {
+      "id": "ex-14",
+      "title": "Read one short lesson",
+      "category": "learning",
+      "minutes": 7,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Open a lesson in the Learn tab and read it slowly. Highlight or write down the one sentence you most want to remember today.\n\nWhy it helps: Understanding how urges work makes them less mysterious and less powerful.",
+      "difficulty": "easy",
+      "type": "learning"
+    },
+    {
+      "id": "ex-15",
+      "title": "Teach it back in one minute",
+      "category": "learning",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Explain out loud, as if to a friend, one idea you learned this week about habits or urges. If you get stuck, that is the part to revisit.\n\nWhy it helps: Teaching an idea in your own words turns information into something you can use under pressure.",
+      "difficulty": "medium",
+      "type": "learning"
+    },
+    {
+      "id": "ex-16",
+      "title": "Body scan, head to toe",
+      "category": "mindfulness",
+      "minutes": 8,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Lie down and move your attention slowly from your feet to your head. At each area, notice temperature, tension, and weight. Breathe into tight spots without trying to fix them.\n\nWhy it helps: Urges often live in the body as tension; noticing it early gives you more choices.",
+      "difficulty": "medium",
+      "type": "mindfulness"
+    },
+    {
+      "id": "ex-17",
+      "title": "Stair or hill repeats",
+      "category": "movement",
+      "minutes": 12,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Find stairs or a gentle hill. Climb at a brisk pace, walk down slowly, and repeat five times. Stop if anything hurts; effort is the goal, not exhaustion.\n\nWhy it helps: Vigorous movement can lift mood and energy for hours afterwards.",
+      "difficulty": "hard",
+      "type": "movement"
+    },
+    {
+      "id": "ex-18",
+      "title": "Values in three lines",
+      "category": "reflection",
+      "minutes": 10,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Write three lines: the kind of person you want to be, one relationship you want to protect, and one future you are building. Keep it where you will see it on hard days.\n\nWhy it helps: Clear values turn a vague wish to change into a reason that holds up at midnight.",
+      "difficulty": "medium",
+      "type": "reflection"
+    },
+    {
+      "id": "ex-19",
+      "title": "Accountability check-in",
+      "category": "social",
+      "minutes": 10,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Share a short, honest update with a trusted person: how the week went, one hard moment, one win, and what you are trying next. Ask them just to listen and encourage.\n\nWhy it helps: Being known by someone supportive makes it easier to keep promises to yourself.",
+      "difficulty": "medium",
+      "type": "social"
+    },
+    {
+      "id": "ex-20",
+      "title": "Design your evening landing",
+      "category": "environment",
+      "minutes": 15,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Write a simple evening sequence: dinner, shower, phone charging elsewhere, a chapter of a book, lights low. Pin it up and follow it for three nights, adjusting what does not fit.\n\nWhy it helps: A planned landing replaces the unplanned drift where most slips happen.",
+      "difficulty": "medium",
+      "type": "environment"
+    }
+  ],
+  "affirmations": [
+    {
+      "id": "aff-01",
+      "text": "An urge is a wave; I can let it pass without riding it.",
+      "category": "urges",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-02",
+      "text": "I do not have to be perfect today; I just have to be honest and keep going.",
+      "category": "progress",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-03",
+      "text": "My worth was never measured by my hardest habit.",
+      "category": "self-compassion",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-04",
+      "text": "One calm hour at a time is enough.",
+      "category": "calm",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-05",
+      "text": "I am building a life that needs less escaping.",
+      "category": "purpose",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-06",
+      "text": "A slip is information, not a verdict.",
+      "category": "progress",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-07",
+      "text": "I can feel discomfort without obeying it.",
+      "category": "urges",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-08",
+      "text": "Rest is productive; I am allowed to recharge.",
+      "category": "calm",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-09",
+      "text": "The person I am becoming is worth today's effort.",
+      "category": "purpose",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-10",
+      "text": "I choose the morning I want to wake up to.",
+      "category": "focus",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-11",
+      "text": "Small steps, repeated, change everything.",
+      "category": "progress",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-12",
+      "text": "I can ask for support; that is strength, not weakness.",
+      "category": "connection",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-13",
+      "text": "My attention is valuable, and I get to direct it.",
+      "category": "focus",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-14",
+      "text": "Boredom is a signal to create, not to escape.",
+      "category": "urges",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-15",
+      "text": "I am learning my patterns, and learning is progress.",
+      "category": "self-compassion",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-16",
+      "text": "Today I protect my sleep, my time, and my peace.",
+      "category": "calm",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-17",
+      "text": "I do not need to win the whole year; I need this evening.",
+      "category": "focus",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-18",
+      "text": "Kindness toward myself makes change last longer.",
+      "category": "self-compassion",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-19",
+      "text": "Every pause I take is proof that I can choose.",
+      "category": "urges",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-20",
+      "text": "I am allowed to enjoy ordinary, good moments.",
+      "category": "calm",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-21",
+      "text": "My future self is grateful for the choices I make now.",
+      "category": "purpose",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-22",
+      "text": "I can start again at any hour, not just on Mondays.",
+      "category": "progress",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-23",
+      "text": "Real connection beats endless scrolling.",
+      "category": "connection",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-24",
+      "text": "I breathe out slowly and let the moment soften.",
+      "category": "calm",
+      "premium": false,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-25",
+      "text": "Discipline is just care, repeated on schedule.",
+      "category": "focus",
+      "premium": true,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-26",
+      "text": "I am more than the content I used to consume.",
+      "category": "self-compassion",
+      "premium": true,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-27",
+      "text": "Energy follows action; I will move first and feel better after.",
+      "category": "progress",
+      "premium": true,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-28",
+      "text": "I keep my environment on my side.",
+      "category": "focus",
+      "premium": true,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-29",
+      "text": "Hard feelings pass; I do not have to numb them.",
+      "category": "urges",
+      "premium": true,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-30",
+      "text": "I show up for the people I love, starting with presence.",
+      "category": "connection",
+      "premium": true,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-31",
+      "text": "Curiosity about my triggers beats shame about them.",
+      "category": "self-compassion",
+      "premium": true,
+      "provenance": "seed-original"
+    },
+    {
+      "id": "aff-32",
+      "text": "I am writing a story I will be glad to reread.",
+      "category": "purpose",
+      "premium": true,
+      "provenance": "seed-original"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-01",
+      "title": "Urges rise, peak, and fall",
+      "category": "Understanding urges",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Why an urge feels endless, and why it is not.\n\nAn urge usually follows a curve: it rises, peaks, and then falls, often within twenty to thirty minutes. At the peak it can feel permanent, which is exactly why people give in there; the brain mistakes intensity for duration.\n\nYou do not have to defeat the whole curve. You only have to get through the peak. A walk, a shower, a glass of water, or a timed breathing session can carry you across the highest part.\n\nEach time you ride out a peak, you collect evidence that urges end on their own. That evidence matters more than motivation, because it is something you have actually lived.\n\nTry rating your urge from 0 to 10 every five minutes during a hard moment. Watching the number move, even slowly, reminds you that the feeling is changing rather than fixed.\n\nKey takeaway: You do not need to outlast forever; you need to outlast the peak.",
+      "summary": "Why an urge feels endless, and why it is not.",
+      "keyTakeaway": "You do not need to outlast forever; you need to outlast the peak."
+    },
+    {
+      "id": "lesson-02",
+      "title": "The cue is not the command",
+      "category": "Understanding urges",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Separating triggers from decisions.\n\nA trigger is anything that reliably comes before the habit: a place, a time, a feeling, a notification, being alone. Triggers are information, not instructions, even when they feel like orders.\n\nThe gap between a cue and an action is where change lives. At first the gap may be two seconds. With practice, pauses, and friction, it grows into minutes, and minutes are enough to choose.\n\nList your top five cues and write one alternative action beside each. When the cue appears, you will not need to invent a plan under pressure; you will just follow the one you already made.\n\nExpect cues to keep showing up for a while. Success is not never feeling triggered; it is responding differently more and more often.\n\nKey takeaway: Notice the cue, name it, then choose; naming creates the gap.",
+      "summary": "Separating triggers from decisions.",
+      "keyTakeaway": "Notice the cue, name it, then choose; naming creates the gap."
+    },
+    {
+      "id": "lesson-03",
+      "title": "How habits get wired in",
+      "category": "Brain & habits",
+      "minutes": 6,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "The loop of cue, routine, and reward, in plain language.\n\nHabits form a loop: a cue appears, you run a routine, and you get a reward, such as relief, novelty, or a brief lift in mood. Repeat the loop enough times and the brain starts running it automatically to save effort.\n\nAutomatic does not mean unchangeable. The same learning process that built the loop can build a new one, especially when the new routine meets the same underlying need, like rest, comfort, or stimulation.\n\nThis is why pure restriction often struggles. If the need stays unmet, the old loop keeps auditioning for the job. Pair every 'stop' with a 'start': stop scrolling in bed, start reading in a chair with the phone charging elsewhere.\n\nRepetition beats intensity. A small replacement done daily rewires more than a heroic effort done once.\n\nKey takeaway: Replace the routine, keep the reward, repeat daily.",
+      "summary": "The loop of cue, routine, and reward, in plain language.",
+      "keyTakeaway": "Replace the routine, keep the reward, repeat daily."
+    },
+    {
+      "id": "lesson-04",
+      "title": "Novelty, scrolling, and the tired brain",
+      "category": "Brain & habits",
+      "minutes": 6,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Why endless new content is so sticky, especially when you are tired.\n\nThe brain pays attention to novelty because, for most of human history, new information could matter for survival. Endless feeds and recommendations exploit that wiring by offering a fresh hit every few seconds.\n\nTiredness, hunger, and stress lower the brain's ability to pause and evaluate. That is why the same person who feels in control at noon can feel swept along at midnight. It is not a character flaw; it is a depleted battery.\n\nPractical implication: make your decisions earlier in the day. Set blockers, charge the phone away from the bed, and plan the evening before fatigue starts negotiating.\n\nAlso give novelty a healthier home: learning a skill, exploring a new route on a walk, cooking something unfamiliar. The appetite for newness is not the enemy; it just needs better food.\n\nKey takeaway: Decide while rested; protect the tired hours with structure.",
+      "summary": "Why endless new content is so sticky, especially when you are tired.",
+      "keyTakeaway": "Decide while rested; protect the tired hours with structure."
+    },
+    {
+      "id": "lesson-05",
+      "title": "Feelings are data, not orders",
+      "category": "Emotions",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Reading stress, boredom, and loneliness without obeying them instantly.\n\nStress might be asking for rest or a smaller workload. Boredom might be asking for challenge or play. Loneliness might be asking for a person. When every feeling gets the same answer, the real request goes unheard.\n\nA useful first move is naming: 'I feel restless and a bit lonely.' Naming a feeling accurately tends to reduce its volume and points you toward a fitting response.\n\nThen match the response to the feeling. Tired: rest properly. Wired: move your body. Lonely: contact someone. Overwhelmed: write the next single step and do only that.\n\nYou will not always get the match right, and that is fine. The skill is pausing to ask what the feeling needs before reaching for the old answer.\n\nKey takeaway: Name the feeling, then answer the actual need.",
+      "summary": "Reading stress, boredom, and loneliness without obeying them instantly.",
+      "keyTakeaway": "Name the feeling, then answer the actual need."
+    },
+    {
+      "id": "lesson-06",
+      "title": "Shame fuels the cycle; kindness breaks it",
+      "category": "Emotions",
+      "minutes": 6,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Why beating yourself up backfires, and what to do instead.\n\nShame says 'I am the problem.' Guilt, in its healthy form, says 'that action did not match my values.' The first tends to drive hiding and more of the habit; the second can guide a repair.\n\nAfter a slip, the harsh inner voice often demands punishment, and punishment feels so bad that escape becomes tempting again. The cycle feeds itself.\n\nA kinder response is not letting yourself off the hook. It is speaking to yourself the way a good coach would: clear about what happened, specific about the next step, and unwilling to write off the whole person.\n\nTry this script after a hard moment: 'That was a slip, not my identity. What was the cue? What will I change before tonight?' Then act on the answer within the hour.\n\nKey takeaway: Treat slips as data and respond like a coach, not a judge.",
+      "summary": "Why beating yourself up backfires, and what to do instead.",
+      "keyTakeaway": "Treat slips as data and respond like a coach, not a judge."
+    },
+    {
+      "id": "lesson-07",
+      "title": "Presence is a relationship skill",
+      "category": "Relationships",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "How attention, given fully, rebuilds closeness.\n\nPeople feel loved largely through attention: eye contact, listening without a screen, remembering what was said. When a habit steals attention, relationships feel the theft even if nothing dramatic happens.\n\nThe good news is that presence is trainable in small units. Phone in another room during dinner. One conversation a day with no multitasking. A walk with someone where the only agenda is talking.\n\nIf secrecy has been part of the pattern, consider what honest, appropriate openness would look like with a trusted person. You get to choose what to share and when; the aim is support, not confession under pressure.\n\nNotice how being fully present feels in your own body. Many people find it calmer than the constant half-attention of scrolling, and that calm becomes its own reward.\n\nKey takeaway: Give one person your full attention today; it counts more than you think.",
+      "summary": "How attention, given fully, rebuilds closeness.",
+      "keyTakeaway": "Give one person your full attention today; it counts more than you think."
+    },
+    {
+      "id": "lesson-08",
+      "title": "Asking for support without oversharing",
+      "category": "Relationships",
+      "minutes": 5,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "A simple framework for bringing someone into your corner.\n\nSupport works best when the request is specific. 'Keep me accountable' is vague; 'text me at 10 pm and ask how the evening went' is doable. Specific asks are easier for people to say yes to.\n\nChoose someone steady and kind, and share at the level that fits the relationship. You can say you are working on a habit and want encouragement, without sharing every detail.\n\nAgree on what help looks like: listening, checking in, joining you for walks, or being the person you message during an urge. Also agree on what does not help, such as shaming or policing.\n\nThank them, update them, and let the arrangement evolve. Support is a practice, not a one-time announcement.\n\nKey takeaway: Make the ask small, specific, and kind, for both of you.",
+      "summary": "A simple framework for bringing someone into your corner.",
+      "keyTakeaway": "Make the ask small, specific, and kind, for both of you."
+    },
+    {
+      "id": "lesson-09",
+      "title": "Sleep is a superpower for self-control",
+      "category": "Lifestyle",
+      "minutes": 5,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "The unglamorous foundation that makes everything else easier.\n\nA short night of sleep makes urges louder, patience thinner, and rewards feel more urgent the next day. Many people notice their hardest evenings follow their worst nights.\n\nYou do not need a perfect sleep routine. Three anchors help most people: a consistent wake time, daylight and movement during the day, and a wind-down hour with dimmer light and fewer screens.\n\nCharging the phone outside the bedroom serves sleep twice: it removes the late-night scroll and makes the morning start with your intentions instead of a feed.\n\nTrack sleep alongside urges for two weeks. Seeing the connection in your own data is more convincing than any advice, including this lesson.\n\nKey takeaway: Protect sleep and the daytime decisions get easier.",
+      "summary": "The unglamorous foundation that makes everything else easier.",
+      "keyTakeaway": "Protect sleep and the daytime decisions get easier."
+    },
+    {
+      "id": "lesson-10",
+      "title": "Movement, food, and steady energy",
+      "category": "Lifestyle",
+      "minutes": 6,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Keeping the body's battery charged so willpower is not doing all the work.\n\nHunger, dehydration, and long sedentary stretches all make impulsive choices more likely. The body and the habit are in constant conversation, whether we listen or not.\n\nRegular movement, even brisk walking, is one of the most reliable mood tools available. It also gives restless energy a destination, which matters in the exact moments urges spike.\n\nSimple structure helps: eat at roughly regular times, keep water nearby, and break up sitting every hour or so. None of this needs to be perfect to be effective.\n\nThink of these basics as charging the battery that self-control runs on. You are not adding chores; you are reducing the number of battles you have to fight.\n\nKey takeaway: Steady energy means fewer and weaker urges to fight.",
+      "summary": "Keeping the body's battery charged so willpower is not doing all the work.",
+      "keyTakeaway": "Steady energy means fewer and weaker urges to fight."
+    },
+    {
+      "id": "lesson-11",
+      "title": "Planning for high-risk moments",
+      "category": "Relapse prevention",
+      "minutes": 6,
+      "premium": false,
+      "provenance": "seed-original",
+      "body": "Writing the plan before you need it.\n\nHigh-risk moments are predictable more often than they feel: late nights, travel, conflict, celebrations, long unstructured weekends. Predictable means plannable.\n\nUse if-then plans: 'If I am alone after 11 pm and an urge hits, then I will put the phone in the kitchen, make tea, and open the SOS flow.' If-then plans work because the decision is pre-made.\n\nKeep the plan visible and short. Three if-then lines covering your top three situations beat a long document you never reread.\n\nReview the plan weekly and update it with what you learn. A plan that evolves with your real life stays useful; a frozen one becomes decoration.\n\nKey takeaway: Write three if-then plans for your three riskiest situations.",
+      "summary": "Writing the plan before you need it.",
+      "keyTakeaway": "Write three if-then plans for your three riskiest situations."
+    },
+    {
+      "id": "lesson-12",
+      "title": "The first hour after a slip",
+      "category": "Relapse prevention",
+      "minutes": 6,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "How to turn a slip into a lesson instead of a spiral.\n\nWhat happens after a slip matters more than the slip itself. The spiral usually starts with 'I have ruined it, so it does not matter now.' That sentence, not the slip, does the lasting damage.\n\nIn the first hour, do four things: stop and change location, write down the cue and the sequence while it is fresh, tell your support person or log it honestly in the app, and set the next 24-hour goal.\n\nThen adjust one thing in your environment based on what you learned: a new blocker keyword, an earlier phone curfew, a different route through the evening. One concrete change converts regret into progress.\n\nYour streak is a tool, not your identity. The deeper measure is how quickly and kindly you return, and that skill improves every time you practise it.\n\nKey takeaway: Return fast, learn one thing, change one thing.",
+      "summary": "How to turn a slip into a lesson instead of a spiral.",
+      "keyTakeaway": "Return fast, learn one thing, change one thing."
+    }
+  ],
+  "worksheets": [
+    {
+      "id": "ws-01",
+      "title": "Urge autopsy",
+      "category": "Understanding urges",
+      "minutes": 8,
+      "premium": false,
+      "provenance": "seed-original",
+      "intro": "Use this after a strong urge, whether you rode it out or not. The goal is curiosity, not judgement: find the sequence so you can change one link in it.",
+      "prompts": [
+        "What happened just before the urge? Where were you, and what were you doing?",
+        "How strong was the urge at its peak? (0–10: Barely there → Overwhelming)",
+        "What feeling was underneath it? Options: Stress, Boredom, Loneliness, Tiredness, Frustration, Celebration, Not sure",
+        "What did the urge promise you in that moment?",
+        "What will you try at that exact moment next time? Write it as an if-then plan."
+      ],
+      "promptMeta": [
+        {
+          "id": "ws-01-p1",
+          "label": "What happened just before the urge? Where were you, and what were you doing?",
+          "type": "text",
+          "placeholder": "Example: In bed at 11:40 pm, scrolling after a long day..."
+        },
+        {
+          "id": "ws-01-p2",
+          "label": "How strong was the urge at its peak?",
+          "type": "scale",
+          "min": 0,
+          "max": 10,
+          "minLabel": "Barely there",
+          "maxLabel": "Overwhelming"
+        },
+        {
+          "id": "ws-01-p3",
+          "label": "What feeling was underneath it?",
+          "type": "choice",
+          "options": [
+            "Stress",
+            "Boredom",
+            "Loneliness",
+            "Tiredness",
+            "Frustration",
+            "Celebration",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "ws-01-p4",
+          "label": "What did the urge promise you in that moment?",
+          "type": "text",
+          "placeholder": "Example: Relief, a break, feeling wanted..."
+        },
+        {
+          "id": "ws-01-p5",
+          "label": "What will you try at that exact moment next time? Write it as an if-then plan.",
+          "type": "text",
+          "placeholder": "If ... then I will ..."
+        }
+      ]
+    },
+    {
+      "id": "ws-02",
+      "title": "Thought record, gently",
+      "category": "Emotions",
+      "minutes": 10,
+      "premium": false,
+      "provenance": "seed-original",
+      "intro": "A classic CBT-style exercise: catch a hard thought, look at it from a few angles, and write a more balanced version you can actually believe.",
+      "prompts": [
+        "What was the situation?",
+        "What was the strongest automatic thought?",
+        "How much did you believe it at the time? (0–100: Not at all → Completely)",
+        "What evidence supports the thought, and what evidence points the other way?",
+        "Write a balanced version of the thought, in your own words.",
+        "How much do you believe the balanced version now? (0–100: Not at all → Completely)"
+      ],
+      "promptMeta": [
+        {
+          "id": "ws-02-p1",
+          "label": "What was the situation?",
+          "type": "text",
+          "placeholder": "Briefly, what happened?"
+        },
+        {
+          "id": "ws-02-p2",
+          "label": "What was the strongest automatic thought?",
+          "type": "text",
+          "placeholder": "Example: I will never change."
+        },
+        {
+          "id": "ws-02-p3",
+          "label": "How much did you believe it at the time?",
+          "type": "scale",
+          "min": 0,
+          "max": 100,
+          "minLabel": "Not at all",
+          "maxLabel": "Completely"
+        },
+        {
+          "id": "ws-02-p4",
+          "label": "What evidence supports the thought, and what evidence points the other way?",
+          "type": "text",
+          "placeholder": "For: ... Against: ..."
+        },
+        {
+          "id": "ws-02-p5",
+          "label": "Write a balanced version of the thought, in your own words.",
+          "type": "text",
+          "placeholder": "Example: Change is slow, and I have already changed some things."
+        },
+        {
+          "id": "ws-02-p6",
+          "label": "How much do you believe the balanced version now?",
+          "type": "scale",
+          "min": 0,
+          "max": 100,
+          "minLabel": "Not at all",
+          "maxLabel": "Completely"
+        }
+      ]
+    },
+    {
+      "id": "ws-03",
+      "title": "Trigger map",
+      "category": "Understanding urges",
+      "minutes": 9,
+      "premium": false,
+      "provenance": "seed-original",
+      "intro": "Map your triggers by time, place, feeling, and device. Patterns you can see are patterns you can plan around.",
+      "prompts": [
+        "Which time of day is riskiest for you? Options: Early morning, Midday, Evening, Late night, It varies",
+        "Which places or situations are linked to the habit?",
+        "Which feelings most often come first? Options: Stress, Boredom, Loneliness, Tiredness, Anger, Excitement",
+        "How easy is access in those moments? (0–10: Hard to access → One tap away)",
+        "What is one change you can make to the riskiest setting this week?"
+      ],
+      "promptMeta": [
+        {
+          "id": "ws-03-p1",
+          "label": "Which time of day is riskiest for you?",
+          "type": "choice",
+          "options": [
+            "Early morning",
+            "Midday",
+            "Evening",
+            "Late night",
+            "It varies"
+          ]
+        },
+        {
+          "id": "ws-03-p2",
+          "label": "Which places or situations are linked to the habit?",
+          "type": "text",
+          "placeholder": "Example: Bedroom, bathroom, long commutes..."
+        },
+        {
+          "id": "ws-03-p3",
+          "label": "Which feelings most often come first?",
+          "type": "choice",
+          "options": [
+            "Stress",
+            "Boredom",
+            "Loneliness",
+            "Tiredness",
+            "Anger",
+            "Excitement"
+          ]
+        },
+        {
+          "id": "ws-03-p4",
+          "label": "How easy is access in those moments?",
+          "type": "scale",
+          "min": 0,
+          "max": 10,
+          "minLabel": "Hard to access",
+          "maxLabel": "One tap away"
+        },
+        {
+          "id": "ws-03-p5",
+          "label": "What is one change you can make to the riskiest setting this week?",
+          "type": "text",
+          "placeholder": "One concrete change..."
+        }
+      ]
+    },
+    {
+      "id": "ws-04",
+      "title": "Values and the gap",
+      "category": "Reflection",
+      "minutes": 12,
+      "premium": true,
+      "provenance": "seed-original",
+      "intro": "Compare the life you value with where your time and attention actually go. The gap is not a failure; it is a compass.",
+      "prompts": [
+        "Name three things that matter most to you right now.",
+        "How well did last week reflect those values? (0–10: Not at all → Very well)",
+        "Where did time and attention leak away?",
+        "Which value would you like to serve first this week? Options: Health, Family and friends, Work or study, Creativity, Peace of mind, Faith or meaning",
+        "What is one small action that serves that value in the next 24 hours?"
+      ],
+      "promptMeta": [
+        {
+          "id": "ws-04-p1",
+          "label": "Name three things that matter most to you right now.",
+          "type": "text",
+          "placeholder": "Example: Family, health, doing good work..."
+        },
+        {
+          "id": "ws-04-p2",
+          "label": "How well did last week reflect those values?",
+          "type": "scale",
+          "min": 0,
+          "max": 10,
+          "minLabel": "Not at all",
+          "maxLabel": "Very well"
+        },
+        {
+          "id": "ws-04-p3",
+          "label": "Where did time and attention leak away?",
+          "type": "text",
+          "placeholder": "Be specific and kind..."
+        },
+        {
+          "id": "ws-04-p4",
+          "label": "Which value would you like to serve first this week?",
+          "type": "choice",
+          "options": [
+            "Health",
+            "Family and friends",
+            "Work or study",
+            "Creativity",
+            "Peace of mind",
+            "Faith or meaning"
+          ]
+        },
+        {
+          "id": "ws-04-p5",
+          "label": "What is one small action that serves that value in the next 24 hours?",
+          "type": "text",
+          "placeholder": "Small, specific, scheduled..."
+        }
+      ]
+    },
+    {
+      "id": "ws-05",
+      "title": "Slip review without shame",
+      "category": "Relapse prevention",
+      "minutes": 10,
+      "premium": true,
+      "provenance": "seed-original",
+      "intro": "For after a slip. Work through it like a scientist, not a judge, and leave with one change and one next step.",
+      "prompts": [
+        "What was the sequence of events, step by step?",
+        "What was the earliest point where a different choice was possible?",
+        "What were you needing in that moment? Options: Rest, Relief from stress, Connection, Stimulation, Comfort, Escape from a feeling",
+        "How strong is the urge to give up entirely right now? (0–10: Not present → Very strong)",
+        "What is one environment change you will make today?",
+        "Write one kind, coach-like sentence to yourself."
+      ],
+      "promptMeta": [
+        {
+          "id": "ws-05-p1",
+          "label": "What was the sequence of events, step by step?",
+          "type": "text",
+          "placeholder": "Just the facts, in order..."
+        },
+        {
+          "id": "ws-05-p2",
+          "label": "What was the earliest point where a different choice was possible?",
+          "type": "text",
+          "placeholder": "Example: When I took the phone to bed..."
+        },
+        {
+          "id": "ws-05-p3",
+          "label": "What were you needing in that moment?",
+          "type": "choice",
+          "options": [
+            "Rest",
+            "Relief from stress",
+            "Connection",
+            "Stimulation",
+            "Comfort",
+            "Escape from a feeling"
+          ]
+        },
+        {
+          "id": "ws-05-p4",
+          "label": "How strong is the urge to give up entirely right now?",
+          "type": "scale",
+          "min": 0,
+          "max": 10,
+          "minLabel": "Not present",
+          "maxLabel": "Very strong"
+        },
+        {
+          "id": "ws-05-p5",
+          "label": "What is one environment change you will make today?",
+          "type": "text",
+          "placeholder": "Blocker, charging spot, schedule change..."
+        },
+        {
+          "id": "ws-05-p6",
+          "label": "Write one kind, coach-like sentence to yourself.",
+          "type": "text",
+          "placeholder": "Example: A slip is data; I return today."
+        }
+      ]
+    },
+    {
+      "id": "ws-06",
+      "title": "Evening landing plan",
+      "category": "Lifestyle",
+      "minutes": 8,
+      "premium": true,
+      "provenance": "seed-original",
+      "intro": "Design the last two hours of your day on purpose, since unstructured evenings are where many urges move in.",
+      "prompts": [
+        "What time will you start winding down? Options: 8 pm, 9 pm, 10 pm, 11 pm, Another time I will set",
+        "Where will your phone charge overnight?",
+        "What will you do instead of scrolling? List two or three options.",
+        "How confident are you that this plan fits your real life? (0–10: Not confident → Very confident)",
+        "What might get in the way, and what is your backup plan?"
+      ],
+      "promptMeta": [
+        {
+          "id": "ws-06-p1",
+          "label": "What time will you start winding down?",
+          "type": "choice",
+          "options": [
+            "8 pm",
+            "9 pm",
+            "10 pm",
+            "11 pm",
+            "Another time I will set"
+          ]
+        },
+        {
+          "id": "ws-06-p2",
+          "label": "Where will your phone charge overnight?",
+          "type": "text",
+          "placeholder": "Example: Kitchen counter, outside the bedroom..."
+        },
+        {
+          "id": "ws-06-p3",
+          "label": "What will you do instead of scrolling? List two or three options.",
+          "type": "text",
+          "placeholder": "Book, stretch, tea, journal, music..."
+        },
+        {
+          "id": "ws-06-p4",
+          "label": "How confident are you that this plan fits your real life?",
+          "type": "scale",
+          "min": 0,
+          "max": 10,
+          "minLabel": "Not confident",
+          "maxLabel": "Very confident"
+        },
+        {
+          "id": "ws-06-p5",
+          "label": "What might get in the way, and what is your backup plan?",
+          "type": "text",
+          "placeholder": "Obstacle: ... Backup: ..."
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "course-anxiety",
+      "title": "Calmer Days: Working With Anxiety",
+      "subtitle": "Six guided text-and-timer sessions for understanding anxious feelings and practising steadier responses. These are reading and reflection sessions with a timer, not audio recordings, and they are general self-help, not treatment.",
+      "category": "Anxiety",
+      "premium": true,
+      "provenance": "seed-original",
+      "sessions": [
+        {
+          "id": "course-anxiety-01",
+          "title": "What anxiety is trying to do",
+          "minutes": 8,
+          "body": "Seeing anxiety as an overprotective alarm rather than an enemy.\n\nWelcome. Find a comfortable seat and let your shoulders drop. For the next few minutes, you do not need to fix anything; you only need to notice.\n\nAnxiety is an alarm system. Its job is to spot threat early and prepare your body. Sometimes the alarm is accurate. Sometimes it rings for smoke that is only steam from a shower.\n\nWhen the alarm rings, your heart beats faster, breathing shallows, and thoughts speed up. None of that means you are broken. It means a protective system is doing its job too eagerly.\n\nToday, practise thanking the alarm and checking the room: 'Thank you for the warning. Let me look at what is actually here.' Then name three things you can see and hear.\n\nPractise:\n1. Sit comfortably and breathe slowly for one minute.\n2. Name where you feel anxiety in your body.\n3. Say silently: this is an alarm, not a fact.\n4. List three things you can see and three you can hear.\n5. Write one line about what the alarm might be protecting.",
+          "premium": false,
+          "summary": "Seeing anxiety as an overprotective alarm rather than an enemy."
+        },
+        {
+          "id": "course-anxiety-02",
+          "title": "Slowing the body first",
+          "minutes": 10,
+          "body": "Using breath and muscle release to turn the volume down.\n\nAnxious thoughts are hard to argue with while the body is revved up. So we start with the body, which often persuades the mind more gently than logic does.\n\nBreathe in for four counts and out for six, letting the exhale be the longest part. Continue for two minutes, returning attention to the count whenever it wanders.\n\nNow tense your shoulders up toward your ears for five seconds, then release completely. Repeat with your hands, then your legs. Notice the contrast between tension and letting go.\n\nFinish by asking: on a scale of 0 to 10, where is the anxiety now compared with when we started? Even a small drop is useful information.\n\nPractise:\n1. Breathe in 4, out 6, for two minutes.\n2. Tense and release shoulders, hands, and legs.\n3. Rate anxiety 0 to 10 before and after.\n4. Note which part helped most.",
+          "premium": true,
+          "summary": "Using breath and muscle release to turn the volume down."
+        },
+        {
+          "id": "course-anxiety-03",
+          "title": "Worry time, contained",
+          "minutes": 9,
+          "body": "Giving worries a scheduled appointment instead of all day.\n\nWorry loves to interrupt. One classic strategy is to give it an appointment: a fixed fifteen minutes where you write worries down and think about them on purpose.\n\nOutside that window, when a worry appears, jot a keyword in your journal and remind yourself: 'I have a time for you.' This is not suppression; it is scheduling.\n\nDuring worry time, sort each item: is there an action I can take this week, or is this a fear about something I cannot control? Act on the first kind, practise letting the second kind be uncertain.\n\nClose the notebook when the timer ends. The boundary is the point.\n\nPractise:\n1. Choose a daily 15-minute worry window.\n2. During the day, note worries as keywords only.\n3. In the window, sort worries into action or uncertainty.\n4. Take one small action, then close the notebook.",
+          "premium": true,
+          "summary": "Giving worries a scheduled appointment instead of all day."
+        },
+        {
+          "id": "course-anxiety-04",
+          "title": "Checking the forecast",
+          "minutes": 10,
+          "body": "Testing anxious predictions against what actually happens.\n\nAnxiety is a forecaster that almost always predicts storms. A gentle way to recalibrate it is to write predictions down and check them later.\n\nPick one upcoming situation you feel anxious about. Write what you fear will happen, how likely it feels from 0 to 100, and what you would do if it did happen.\n\nAfter the situation, return and record what actually happened. Most people find the forecast was darker than the weather, and that they coped better than expected.\n\nOver weeks, these records become evidence your calmer self can point to when the alarm rings again.\n\nPractise:\n1. Write one anxious prediction and its felt likelihood.\n2. Write how you would cope if it happened.\n3. Afterwards, record what actually happened.\n4. Compare forecast and reality in one line.",
+          "premium": true,
+          "summary": "Testing anxious predictions against what actually happens."
+        },
+        {
+          "id": "course-anxiety-05",
+          "title": "Small brave steps",
+          "minutes": 11,
+          "body": "Approaching avoided things gradually and kindly.\n\nAvoidance brings instant relief and long-term cost: the avoided thing grows scarier in imagination. The antidote is gradual approach, in steps small enough to actually take.\n\nList situations you avoid because of anxiety, from mildly uncomfortable to very hard. Choose one near the mild end.\n\nPlan the smallest version of it: shorter, with support, at an easier time of day. Do it, notice that anxiety peaks and falls, and record what you learned.\n\nRepeat and climb slowly. Courage here is not fearlessness; it is moving while feeling some fear, at a pace you can sustain.\n\nPractise:\n1. List avoided situations, mild to hard.\n2. Choose a mild one and shrink the first step.\n3. Do it and rate anxiety before, during, and after.\n4. Write what the experience taught you.",
+          "premium": true,
+          "summary": "Approaching avoided things gradually and kindly."
+        },
+        {
+          "id": "course-anxiety-06",
+          "title": "Building a calmer baseline",
+          "minutes": 9,
+          "body": "Daily foundations that make anxious days less frequent.\n\nAnxiety is louder when the basics are depleted: poor sleep, no movement, constant notifications, skipped meals. A calmer baseline is built from unglamorous parts.\n\nChoose one foundation to strengthen this week: a consistent wake time, a daily walk, a phone-free first half hour, or regular meals. One at a time.\n\nNotice the connection in your own data. When the foundation holds, how do urges and anxious moments change? Let your own experience make the argument.\n\nEnd this course by writing your personal calm toolkit: three body tools, two thought tools, one person, and one place that help you settle.\n\nPractise:\n1. Pick one foundation habit for this week.\n2. Track it alongside mood for seven days.\n3. Write your calm toolkit: body, thought, person, place.\n4. Keep the toolkit where you can find it fast.",
+          "premium": true,
+          "summary": "Daily foundations that make anxious days less frequent."
+        }
+      ]
+    },
+    {
+      "id": "course-esteem",
+      "title": "Steadier Self-Esteem",
+      "subtitle": "Six guided text-and-timer sessions for building a kinder, sturdier relationship with yourself. Reading and reflection sessions with a timer, not audio. General self-help, not treatment.",
+      "category": "Self-Esteem",
+      "premium": true,
+      "provenance": "seed-original",
+      "sessions": [
+        {
+          "id": "course-esteem-01",
+          "title": "The inner commentator",
+          "minutes": 8,
+          "body": "Noticing the voice that grades you all day.\n\nEveryone has an inner commentator. For some people it is a fair coach; for others it is a harsh critic that only reports failures.\n\nToday, just notice. When the critic speaks, write the sentence down exactly as it sounds. Seeing it on paper often reveals how exaggerated it is.\n\nAsk: would I say this to a friend I respect? If not, the sentence is a habit of mind, not a truth.\n\nYou do not need to silence the critic today. Noticing it as a voice, rather than as reality, is already a shift.\n\nPractise:\n1. Catch three critical sentences today and write them down.\n2. Ask whether you would say each to a friend.\n3. Underline any absolute words like always or never.\n4. Write a fairer version of one sentence.",
+          "premium": false,
+          "summary": "Noticing the voice that grades you all day."
+        },
+        {
+          "id": "course-esteem-02",
+          "title": "Evidence of competence",
+          "minutes": 9,
+          "body": "Collecting proof that you can do hard things.\n\nLow self-esteem often runs on selective memory: failures are archived, successes are deleted. This session rebuilds the archive.\n\nList ten things you have done that took effort or courage, across your whole life. Include small ones: a hard conversation, a skill learned, a day you kept going.\n\nFor each, note the quality it shows: persistence, kindness, honesty, curiosity. Qualities are harder for the critic to argue with than outcomes.\n\nKeep this list. On a hard day, read it as evidence, not as a pep talk.\n\nPractise:\n1. List ten effortful or brave things you have done.\n2. Name the quality each one shows.\n3. Star the three you most want to remember.\n4. Save the list where you can reread it.",
+          "premium": true,
+          "summary": "Collecting proof that you can do hard things."
+        },
+        {
+          "id": "course-esteem-03",
+          "title": "Comparison detox",
+          "minutes": 9,
+          "body": "Why comparing your insides to others' highlights hurts.\n\nComparison usually pits your full, unedited life against someone else's edited highlights. It is a rigged contest, and it quietly taxes self-esteem every day.\n\nNotice your top comparison triggers: certain feeds, certain people, certain times of day. You cannot remove comparison entirely, but you can reduce its supply.\n\nWhen comparison strikes, practise the pivot: 'That is their chapter; what is my next step in mine?' Then take one small action toward your own goal.\n\nAction is the antidote. Esteem grows from doing things you respect, not from winning comparisons.\n\nPractise:\n1. Name your top three comparison triggers.\n2. Mute, limit, or reschedule one of them.\n3. Practise the pivot sentence when comparison hits.\n4. Take one small action toward your own goal.",
+          "premium": true,
+          "summary": "Why comparing your insides to others' highlights hurts."
+        },
+        {
+          "id": "course-esteem-04",
+          "title": "Keeping promises to yourself",
+          "minutes": 10,
+          "body": "Self-trust is built in small kept commitments.\n\nSelf-esteem is closely tied to self-trust: do you believe your own word? Every kept promise to yourself is a deposit; every broken one is a withdrawal.\n\nThe trick is promising at the right size. A promise to walk for ten minutes, kept daily, builds more trust than a grand plan abandoned by Thursday.\n\nChoose one small promise for the next seven days. Make it specific, scheduled, and genuinely doable on a bad day.\n\nTrack it visibly. Watching a row of kept days is quiet, powerful evidence about who you are becoming.\n\nPractise:\n1. Choose one small, specific promise for seven days.\n2. Schedule it at a fixed time.\n3. Track each kept day visibly.\n4. Review and resize the promise honestly after a week.",
+          "premium": true,
+          "summary": "Self-trust is built in small kept commitments."
+        },
+        {
+          "id": "course-esteem-05",
+          "title": "Receiving kindness",
+          "minutes": 8,
+          "body": "Letting compliments and care actually land.\n\nMany people deflect kindness automatically: 'It was nothing,' 'Anyone could do it.' Deflection feels humble but starves self-esteem of real data.\n\nPractise the simple response: pause, breathe, say thank you. Let the compliment exist for a few seconds before analysing it.\n\nAlso notice care in other forms: someone remembering, checking in, making time. Write down one instance each day this week.\n\nReceiving well is not arrogance. It is allowing other people's genuine regard to update your picture of yourself.\n\nPractise:\n1. Respond to compliments with a pause and thank you.\n2. Write down one instance of care each day.\n3. Notice the urge to deflect and let it pass.\n4. Reread the week's list on Sunday.",
+          "premium": true,
+          "summary": "Letting compliments and care actually land."
+        },
+        {
+          "id": "course-esteem-06",
+          "title": "A kinder standard",
+          "minutes": 10,
+          "body": "Replacing perfectionism with a humane, high standard.\n\nPerfectionism promises esteem and delivers exhaustion: the bar moves every time you reach it. A kinder standard is still high; it is just reachable by a human.\n\nDefine 'good enough' before you start a task, not after. Decide what done looks like, and let done be done.\n\nWhen you fall short, use the coach voice: what happened, what is the lesson, what is the next step? No character verdicts allowed.\n\nEnd by writing your personal standard in one sentence, the one you want to live by this season.\n\nPractise:\n1. Define good enough before your next task.\n2. Stop when you reach it and note how it feels.\n3. Use the coach voice after any shortfall.\n4. Write your one-sentence standard for this season.",
+          "premium": true,
+          "summary": "Replacing perfectionism with a humane, high standard."
+        }
+      ]
+    },
+    {
+      "id": "course-control",
+      "title": "Self-Control, Practised Daily",
+      "subtitle": "Six guided text-and-timer sessions for strengthening everyday self-control around urges and habits. Reading and reflection sessions with a timer, not audio. General self-help, not treatment.",
+      "category": "Self-Control",
+      "premium": true,
+      "provenance": "seed-original",
+      "sessions": [
+        {
+          "id": "course-control-01",
+          "title": "The pause is the skill",
+          "minutes": 8,
+          "body": "Why a ten-second gap changes outcomes.\n\nSelf-control is often imagined as a muscle for resisting. In practice, it is mostly a pause: a small gap between impulse and action where choice can enter.\n\nPractise the pause where stakes are low. Before checking your phone, pause for ten seconds and ask what you are hoping to find. Before a snack, pause and ask if you are hungry.\n\nLow-stakes repetitions build the reflex for high-stakes moments. You are training the gap itself.\n\nNotice how often the impulse fades or clarifies during the pause. Many urges only needed ten seconds of daylight.\n\nPractise:\n1. Pause ten seconds before phone checks today.\n2. Ask: what am I hoping for right now?\n3. Note how many impulses fade during the pause.\n4. Celebrate each pause as a repetition.",
+          "premium": false,
+          "summary": "Why a ten-second gap changes outcomes."
+        },
+        {
+          "id": "course-control-02",
+          "title": "Design beats willpower",
+          "minutes": 9,
+          "body": "Arranging your environment so the right choice is the easy choice.\n\nWillpower fluctuates with sleep, stress, and time of day. Environment does not. People with strong self-control often simply face fewer temptations, because they designed it that way.\n\nAudit your space: where does the habit live? What makes it easy? What would make it slower, farther, or more visible?\n\nMake three changes: add friction to the unwanted path, remove friction from the wanted path, and put a reminder where the decision happens.\n\nThen let the design do the heavy lifting, especially at night when willpower is off duty.\n\nPractise:\n1. List what makes the habit easy right now.\n2. Add friction: blocker, distance, logging out.\n3. Make the wanted alternative easier to start.\n4. Place one reminder at the decision point.",
+          "premium": true,
+          "summary": "Arranging your environment so the right choice is the easy choice."
+        },
+        {
+          "id": "course-control-03",
+          "title": "If-then plans that hold",
+          "minutes": 9,
+          "body": "Pre-deciding your response to predictable triggers.\n\nAn if-then plan links a specific situation to a specific response: 'If it is 11 pm and I reach for my phone in bed, then I will put it in the kitchen and open my book.'\n\nThe plan works because the decision is made in advance, in a calm state, and the trigger itself becomes the reminder.\n\nWrite plans for your three most predictable triggers. Keep each response small, physical, and immediately doable.\n\nRehearse them mentally once a day. When the moment comes, you will be executing, not improvising.\n\nPractise:\n1. Name your three most predictable triggers.\n2. Write an if-then plan for each.\n3. Make each response small and physical.\n4. Rehearse the plans once daily.",
+          "premium": true,
+          "summary": "Pre-deciding your response to predictable triggers."
+        },
+        {
+          "id": "course-control-04",
+          "title": "Riding the wave",
+          "minutes": 10,
+          "body": "A timed practice for staying present through an urge peak.\n\nSet a timer for ten minutes. For this session, your only job is to observe: sensations, thoughts, and the urge itself, without acting on it.\n\nDescribe the urge like a scientist: where is it in the body, how strong from 0 to 10, is it rising, peaking, or falling? Check the number every two minutes.\n\nBreathe slowly and remind yourself that waves crest and fall whether or not you feed them. You are proving that to yourself in real time.\n\nWhen the timer ends, rate the urge again and write one line about what you noticed. Keep these records; they become your evidence file.\n\nPractise:\n1. Set a ten-minute timer during an urge.\n2. Rate urge strength every two minutes.\n3. Describe body sensations without judging them.\n4. Record the final rating and one observation.",
+          "premium": true,
+          "summary": "A timed practice for staying present through an urge peak."
+        },
+        {
+          "id": "course-control-05",
+          "title": "Rewards that actually reward",
+          "minutes": 9,
+          "body": "Marking progress in ways that strengthen the new pattern.\n\nThe old habit offered instant rewards. The new pattern needs rewards too, or the brain will keep voting for the old one.\n\nChoose rewards that are immediate, enjoyable, and aligned with your values: a favourite drink after a walk, music while you cook, an episode of a show you love after the evening check-in.\n\nAttach the reward to the behaviour, not just the outcome. You control the behaviour daily; outcomes accumulate on their own schedule.\n\nAlso mark milestones visibly: streaks, a calendar cross, a note in your journal. Visible progress is itself rewarding.\n\nPractise:\n1. List five small rewards you genuinely enjoy.\n2. Attach one reward to a daily behaviour.\n3. Mark progress visibly each day.\n4. Plan a slightly bigger reward for a milestone.",
+          "premium": true,
+          "summary": "Marking progress in ways that strengthen the new pattern."
+        },
+        {
+          "id": "course-control-06",
+          "title": "Your personal playbook",
+          "minutes": 11,
+          "body": "Gathering everything into one page you can use under pressure.\n\nUnder pressure, nobody rises to the level of their intentions; they fall to the level of their preparation. A one-page playbook is preparation you can actually use.\n\nWrite your top triggers, your if-then plans, your three fastest urge tools, your support person, and your reason for changing, in your own words.\n\nKeep it in the app and, if you like, on paper where evenings happen. Short enough to read in one minute, specific enough to act on.\n\nReview it weekly. A playbook that grows with your experience becomes the most personal tool you own.\n\nPractise:\n1. Write triggers and if-then plans on one page.\n2. Add three fast urge tools and a support contact.\n3. Add your reason for changing, in your words.\n4. Review and update it weekly.",
+          "premium": true,
+          "summary": "Gathering everything into one page you can use under pressure."
+        }
+      ]
+    }
+  ],
+  "ebookChapters": [
+    {
+      "id": "ebook-01-ch1",
+      "title": "Chapter 1: You are not the habit",
+      "category": "ebook",
+      "minutes": 6,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "There is a sentence that quietly runs many people's lives: 'This is just who I am.' It sounds like honesty, but often it is only a habit wearing the costume of identity. Habits are things we do repeatedly; identity is who we are. Confusing the two makes change feel like self-betrayal, when it is actually self-recovery.\n\nConsider how the habit was built. Nobody is born with it. It was assembled, one repetition at a time, from cues, routines, and rewards, usually during a season when it seemed to help: with stress, with loneliness, with boredom, with sleep. Understanding that history does not excuse the costs, but it does replace mystery with mechanism, and mechanisms can be adjusted.\n\nThe first adjustment is language. Instead of 'I am someone who always gives in,' try 'I am someone who is learning to pause.' The second sentence is not positive thinking; it is a job description, and it points at a skill that can be practised today, in small moments, without waiting for a personality transplant.\n\nYou will still have hard evenings. The difference is that a hard evening becomes weather, not climate. Weather passes, and you are learning, storm by storm, how to dress for it.",
+      "bookTitle": "The Quiet Comeback",
+      "bookSubtitle": "A short, kind field guide to changing a habit that has had too much of your time"
+    },
+    {
+      "id": "ebook-01-ch2",
+      "title": "Chapter 2: Make the right thing easier",
+      "category": "ebook",
+      "minutes": 6,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Most people try to change by arguing with themselves at the exact moment of temptation. It is the hardest possible venue: tired, triggered, and outnumbered by design. A better strategy is to hold the argument earlier, in daylight, and let the environment carry the decision into the night.\n\nEnvironment design is humble work. The phone charges in the kitchen. The blocker holds the keywords you chose while calm. The book sits where the phone used to sit. The walk is scheduled before the vulnerable hour begins. None of these moves is dramatic, and together they change what 'easy' means in your home.\n\nFriction is the key idea. Every extra step between an urge and its satisfaction is a chance for the pause to appear. You do not need a fortress; you need thirty seconds of inconvenience, reliably placed, at the exact point where autopilot used to take over.\n\nAnd make the wanted path smooth. Shoes by the door. Journal on the pillow. A friend who expects your message at ten. When the good choice is also the easy choice, willpower gets to retire from a job it was never great at.",
+      "bookTitle": "The Quiet Comeback",
+      "bookSubtitle": "A short, kind field guide to changing a habit that has had too much of your time"
+    },
+    {
+      "id": "ebook-01-ch3",
+      "title": "Chapter 3: The comeback is a skill",
+      "category": "ebook",
+      "minutes": 6,
+      "premium": true,
+      "provenance": "seed-original",
+      "body": "Ask people who have changed a stubborn habit what made the difference, and few will say they never slipped again. More often they will describe learning to return quickly: same day, without the week of shame and drift that used to follow.\n\nThe comeback has a shape. Stop and change location. Write down the cue and the sequence while the details are fresh. Tell someone, or log it honestly. Change one thing in the environment. Set the next twenty-four-hour goal. Five moves, none of them heroic, all of them available within the hour.\n\nThis is why a streak, useful as it is, should never become your identity. Streaks break; skills compound. The person who returns in an hour after a slip is not behind the person with a perfect record. In the ways that matter most, they may be ahead, because they have practised the exact skill that long-term change requires.\n\nSo measure yourself by return speed and honesty, not only by unbroken days. Keep the environment on your side, keep the goals near and kind, and keep coming back. The quiet comeback, repeated, is how a new life actually gets built.",
+      "bookTitle": "The Quiet Comeback",
+      "bookSubtitle": "A short, kind field guide to changing a habit that has had too much of your time"
+    }
+  ]
+}
