@@ -1,4 +1,4 @@
-# Canopy — native Kotlin (offline Brainbuddy × QuitBuddy power pack)
+# Canopy — native Kotlin ()
 
 Canopy is the fresh, offline-first Android version of the Brainbuddy ×
 QuitBuddy idea: Brainbuddy's substance (Life Tree, exercises, courses,
