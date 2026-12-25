@@ -1,4 +1,53 @@
-# Canopy — native Kotlin ()
+# Canopy — native Kotlin (offline Brainbuddy × QuitBuddy power pack)
+
+## v2 features build (2026-12-25) — paywall OFF, content last
+
+Krish direction: features + design first, server content/export last.
+**Paywall is completely disabled**: every lesson/course/exercise/insight
+is open, no demo unlock, paywall route unreachable (info screen only),
+state force-unlocked even for v1 installs. Dummy/placeholder content is
+labelled in-app. Still **no INTERNET permission** (verified in APK).
+
+What changed in v2:
+- **Design de-slop**: flat cream/ink, one forest hero per screen max, no
+  gradients/glass/emoji (grep-verified), serif display numerals, 16dp
+  cards, Material icons only, dark mode added (theme + components;
+  screen palettes still mostly light), structured LifeTree redraw.
+- **Onboarding 18Q** (3 sections, back/edit, skip/demo) -> plan result
+  reflecting answers: pattern, 4 dimension bars, trigger profile,
+  danger window, reasons + victory letter, tree planted. Danger window
+  maps onto reminder slots where possible (afternoon has no slot yet).
+- **Adaptive Today**: next-action line (danger-window aware), plan cards
+  from quiz pattern + yesterday check-in, tomorrow hook, earned streak
+  freeze (1 per 3 SOS wins / 250 mind points, max 3), supportive
+  relapse reset (freeze or Day 1, history kept either way).
+- **SOS**: ambient placeholder tone toggle, post-SOS reflection saved to
+  journal, intensity trend chart; widget/QS tile/notification SOS action.
+- **Audio engine** (`audio/`): singleton player, play/pause/seek/speed/
+  sleep timer, MediaPlayer backend ready for real files + on-device
+  synth dummy tones (labelled), mediaPlayback foreground service.
+- **Blocker enforcement** (`blocker/`): local DNS-only VpnService,
+  NXDOMAIN for blocked domains/keywords, allow-list wins, schedule
+  windows, PIN/timer lock, honest does/doesn't copy, Private DNS
+  guidance, preflight warning. NOT device-verified: allowed-domain
+  forwarding uses DnsResolver.rawQuery without INTERNET permission —
+  may fail on some devices (then SERVFAIL fast-fail + warning dialog).
+  Play declarations required: VpnService (core, local-only) and
+  mediaPlayback FGS. No accessibility service.
+- **Journal depth**: 14 placeholder prompts, search, filters, victory
+  letter resurfacing, share export.
+- **Progress**: weekly checkup (why/when, one-tap plan adaptation),
+  rewired % with metaphor disclaimer, 35-day heatmap, mood + SOS
+  intensity charts, milestones + celebration, local metrics + share.
+- **Reminders**: concrete rotating copy, SOS notification action.
+- Version 2.0-features (versionCode 2). Tests: 43/43
+  (35 LogicTest + 8 DnsPacketTest) via Gradle testDebugUnitTest.
+
+Dummy/placeholder list: seed content.json (unchanged), synth audio
+tones, SOS ambient tone, journal prompts, quiz copy. Real content
+arrives with the server export (last step, by design).
+
+---
 
 Canopy is the fresh, offline-first Android version of the Brainbuddy ×
 QuitBuddy idea: Brainbuddy's substance (Life Tree, exercises, courses,
@@ -16,7 +65,7 @@ export/delete and app lock are **free forever**; premium is depth
 (courses, full Learn/ebook, advanced insights). No prices are invented
 in-app — the paywall shows shapes only until Play Billing lands.
 
-Package: `com.krish.canopy` · minSdk 26 · compile/targetSdk 34 ·
+Package: `com.krish.canopy` · minSdk 26 · compile/targetSdk 35 ·
 **no `INTERNET` permission** (deliberate — the app cannot phone home).
 
 ## Build

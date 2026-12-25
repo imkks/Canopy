@@ -41,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -75,9 +74,6 @@ import com.krish.canopy.ui.theme.AmberDeep
 import com.krish.canopy.ui.theme.AmberSoft
 import com.krish.canopy.ui.theme.Cream
 import com.krish.canopy.ui.theme.Forest
-import com.krish.canopy.ui.theme.ForestDeep
-import com.krish.canopy.ui.theme.GlassBorderOnDark
-import com.krish.canopy.ui.theme.GlassOnDark
 import com.krish.canopy.ui.theme.Muted
 import com.krish.canopy.ui.theme.OnDark
 import com.krish.canopy.ui.theme.OnDarkMuted
@@ -292,9 +288,7 @@ private fun PinLockGate(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(listOf(Forest, ForestDeep)),
-            ),
+            .background(Forest),
     ) {
         Column(
             modifier = Modifier
@@ -330,7 +324,7 @@ private fun PinLockGate(
                                 when {
                                     index < pin.length -> Amber
                                     error -> Amber.copy(alpha = 0.35f)
-                                    else -> GlassBorderOnDark
+                                    else -> OnDarkMuted.copy(alpha = 0.35f)
                                 },
                                 CircleShape,
                             ),
@@ -364,7 +358,7 @@ private fun PinLockGate(
                                     error = false
                                 },
                                 shape = CircleShape,
-                                color = GlassOnDark,
+                                color = OnDarkMuted.copy(alpha = 0.22f),
                                 contentColor = OnDark,
                                 modifier = Modifier.size(68.dp),
                             ) {
@@ -384,7 +378,7 @@ private fun PinLockGate(
                                     }
                                 },
                                 shape = CircleShape,
-                                color = GlassOnDark,
+                                color = OnDarkMuted.copy(alpha = 0.22f),
                                 contentColor = OnDark,
                                 modifier = Modifier.size(68.dp),
                             ) {

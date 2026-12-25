@@ -38,16 +38,18 @@ class ReminderWorker(
 
     private fun postNotification(context: Context, kind: String) {
         val morning = kind == ReminderScheduler.KIND_MORNING
-        val title = if (morning) {
-            "Good morning 🌿"
-        } else {
-            "Evening check-in 🌿"
-        }
-        val body = if (morning) {
-            "Your tree is waiting. Set today's intention in 30 seconds."
-        } else {
-            "How did today land? A quick check-in keeps the streak honest."
-        }
+        val day = java.time.LocalDate.now().toEpochDay()
+        val morningCopy = listOf(
+            "Set today's intention" to "One line: what are you protecting today? Takes 30 seconds.",
+            "Check your danger window" to "Open Today and look at your plan before the hard hour, not during it.",
+            "Water, walk, then phone" to "Start with the body. Your first task is on the Today screen.",
+        )
+        val eveningCopy = listOf(
+            "Evening check-in" to "Mood, temptation, why and when. Two minutes, keeps the pattern honest.",
+            "Close the day" to "Log today while you remember it. Tomorrow's plan uses this.",
+            "One honest line" to "What helped today? Write it in the check-in so future-you can reuse it.",
+        )
+        val (title, body) = (if (morning) morningCopy else eveningCopy)[(day % 3).toInt()]
 
         val openCheckIn = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -70,6 +72,19 @@ class ReminderWorker(
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(pendingIntent)
+            .addAction(
+                android.R.drawable.ic_dialog_alert,
+                "SOS — ride the urge",
+                PendingIntent.getActivity(
+                    context,
+                    if (morning) REQUEST_SOS_MORNING else REQUEST_SOS_EVENING,
+                    Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        putExtra("route", "sos")
+                    },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             .setAutoCancel(true)
             .build()
 
@@ -86,6 +101,8 @@ class ReminderWorker(
     private companion object {
         const val REQUEST_MORNING = 4301
         const val REQUEST_EVENING = 4302
+        const val REQUEST_SOS_MORNING = 4303
+        const val REQUEST_SOS_EVENING = 4304
         const val NOTIFICATION_ID_MORNING = 4401
         const val NOTIFICATION_ID_EVENING = 4402
     }

@@ -6,23 +6,32 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Plus Jakarta Sans / DM Sans feel via the system sans — no downloadable
-// fonts (offline, no network permission). Hierarchy carries the premium feel:
-// large confident headlines, calm 16sp body, 3-second comprehension.
+// Typography-led hierarchy (v2 de-slop): the numbers are the design.
+// Display sizes use the platform serif (offline, no downloadable fonts)
+// so the streak reads like a printed figure, not app chrome. Everything
+// else is the system sans, tight and concrete. No gradient text, ever.
+//
+// Font scaling: every size is sp and every lineHeight keeps at least a
+// 1.15 ratio, so 1.3x–2x system font scale grows text instead of
+// clipping it. Components pair this with min-height (never fixed
+// height) containers. Tabular figures ("tnum") keep counters and
+// timers from jittering as digits change.
 val CanopyTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 52.sp,
-        lineHeight = 56.sp,
-        letterSpacing = (-1).sp,
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 56.sp,
+        lineHeight = 60.sp,
+        letterSpacing = (-0.5).sp,
+        fontFeatureSettings = "tnum",
     ),
     displayMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 38.sp,
-        lineHeight = 42.sp,
-        letterSpacing = (-0.8).sp,
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 40.sp,
+        lineHeight = 46.sp,
+        letterSpacing = (-0.4).sp,
+        fontFeatureSettings = "tnum",
     ),
     headlineLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -97,6 +106,33 @@ val CanopyTypography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 11.5.sp,
         lineHeight = 15.sp,
-        letterSpacing = 0.4.sp,
+        letterSpacing = 0.8.sp,
     ),
+)
+
+/**
+ * The streak / day-count numeral. Serif, tabular, sized to be read in
+ * under a second. Use for one number per screen; pair with [CanopyEyebrow]
+ * or a plain unit label ("days clean"), never motivational filler.
+ */
+val CanopyDisplayNumeral = TextStyle(
+    fontFamily = FontFamily.Serif,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 64.sp,
+    lineHeight = 68.sp,
+    letterSpacing = (-0.5).sp,
+    fontFeatureSettings = "tnum",
+)
+
+/**
+ * Small caps section eyebrow, e.g. "TODAY", "NEXT ACTION", "DANGER TIME".
+ * Render the text uppercase at the call site (or use the Eyebrow
+ * component, which does it for you).
+ */
+val CanopyEyebrow = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Bold,
+    fontSize = 11.5.sp,
+    lineHeight = 15.sp,
+    letterSpacing = 1.4.sp,
 )

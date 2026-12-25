@@ -151,7 +151,7 @@ data class AppState(
     val downloadedCourses: Set<String> = emptySet(),
     val favouriteAffirmations: Set<String> = emptySet(),
     val blockerItems: List<BlockerItem> = emptyList(),
-    val premiumUnlocked: Boolean = false,
+    val premiumUnlocked: Boolean = true, // v2: paywall OFF, everything unlocked
     val pinHash: String? = null,
     val reminders: Reminders = Reminders(),
     val content: ContentPack = ContentPack(),

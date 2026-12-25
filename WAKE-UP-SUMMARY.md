@@ -1,3 +1,49 @@
+# Wake-up summary — Canopy v2 features build
+
+Krish: features first, design de-slopped, **paywall completely OFF**,
+content/export last. Swarm of 4 lanes + coordinator integration.
+
+- **APK:** `app-debug.apk` — 16,925,303 bytes, SHA-256
+  `7d2e61f2ece75bd29f8362328d96974176f98a7fed5cb8d38f1ea7143195d3f3`,
+  versionCode 2 / 2.0-features, assembleDebug BUILD SUCCESSFUL
+- **Tests:** 43/43 pass via Gradle (35 LogicTest + 8 new DnsPacketTest)
+- **Permissions (aapt2):** POST_NOTIFICATIONS, VIBRATE,
+  RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE(+MEDIA_PLAYBACK),
+  WAKE_LOCK/ACCESS_NETWORK_STATE (WorkManager). **No INTERNET.**
+- **Paywall verification:** zero navigation to paywall, zero premium
+  gates/badges in screens, state force-unlocked, info screen only.
+
+## Test on S23 (priority order)
+
+1. Install over v1 (same package/signing debug) — data kept, everything
+   unlocked, no paywall anywhere. Or fresh: 18Q onboarding -> plan.
+2. Today: streak numeral, next action, SOS 1 tap, tomorrow hook,
+   streak freeze card, relapse reset options.
+3. SOS full flow + ambient tone toggle + reflection -> check Journal.
+4. Learn: open a course session -> audio player (dummy tone labelled),
+   seek/speed/sleep timer, background play + notification pause/stop.
+5. **Blocker (biggest unknown):** Tools -> Blocker, add a site domain,
+   start VPN, accept system dialog, browse blocked vs allowed sites.
+   If allowed sites fail, forwarding without INTERNET does not work on
+   this device — report back, fallback is Private DNS guidance.
+6. Progress: weekly checkup, heatmap, charts, metrics share.
+7. Dark mode: theme/components follow system; screens mostly light.
+8. Widget + QS tile SOS, reminder notification SOS action.
+
+## Known gaps (honest)
+
+- Content still seed/dummy (by your direction — export last).
+- Blocker DNS forwarding unverified on device; app entries not
+  enforced; DoH/Private DNS bypass; one-VPN-at-a-time.
+- Danger window/reminder afternoon slot missing (model has 2 slots);
+  freeze balance + checkup adaptation are stateless derivations.
+- Screens hardcode light palettes; full dark migration pending.
+- Not device/screenshot verified; CI will re-verify build+tests.
+
+---
+
+## v1 summary (superseded)
+
 # ☀️ Wake-up summary — Canopy native Kotlin app
 
 Krish, you chose **native Kotlin** (over Flutter) with UI/UX as the USP,

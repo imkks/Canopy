@@ -31,6 +31,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<AppState> = repository.state
 
     init {
+        // v2 paywall OFF: force-unlock any state persisted by v1.
+        update { s -> if (s.premiumUnlocked) s else s.copy(premiumUnlocked = true) }
         // Keep the home-screen widget's streak/stage fresh.
         viewModelScope.launch {
             state.collect { s ->
@@ -239,9 +241,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Premium / PIN / profile -------------------------------------------
 
-    /** Demo unlock only — real billing replaces this; never invent prices. */
+    /** v2: paywall is OFF. Kept for API compatibility; always unlocked. */
     fun setPremiumDemo(unlocked: Boolean) {
-        update { s -> s.copy(premiumUnlocked = unlocked) }
+        update { s -> s.copy(premiumUnlocked = true) }
     }
 
     fun setPin(pin: String?) {
@@ -279,6 +281,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Data --------------------------------------------------------------
 
     fun deleteAll() {
+        // Blocker schedule/lock live in SharedPreferences, not Room.
+        getApplication<Application>()
+            .getSharedPreferences("canopy_blocker", android.content.Context.MODE_PRIVATE)
+            .edit().clear().apply()
         viewModelScope.launch { repository.deleteAll() }
     }
 
