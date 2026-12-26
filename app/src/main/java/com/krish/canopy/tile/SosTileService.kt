@@ -24,9 +24,9 @@ class SosTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         qsTile?.apply {
-            label = "SOS — Ride the urge"
+            label = "SOS — ride the urge"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                subtitle = "Canopy · free, offline"
+                subtitle = "Canopy · no PIN needed"
             }
             icon = Icon.createWithResource(
                 this@SosTileService,

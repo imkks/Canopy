@@ -24,6 +24,10 @@ import androidx.core.view.WindowCompat
 // Surfaces never read as a green, brown or blue wash. The world shows
 // in the accent and in the Life Tree moment (LocalCanopyPalette), not
 // in the chrome. Three text roles per ramp. Borders are hairlines.
+// v4: tertiary is a muted neutral in every scheme (v3 put leaf green
+// in the chrome), accent/error containers are neutral ramp steps
+// rather than amber/clay washes, and outlines sit nearer hairline
+// weight. Semantic colour survives only as ink: error, danger.
 // surfaceTint is pinned to the surface so Material elevation never
 // tints a card, and every container role is set so no default
 // Material tint leaks in.
@@ -47,6 +51,7 @@ private fun lightScheme(
     hero: Color,
     onHero: Color,
     inversePrimary: Color,
+    errorContainer: Color,
 ): ColorScheme = lightColorScheme(
     primary = primary,
     onPrimary = onPrimary,
@@ -78,8 +83,8 @@ private fun lightScheme(
     outlineVariant = hairline,
     error = error,
     onError = rampBg,
-    errorContainer = Color(0xFFF6E0D4),
-    onErrorContainer = error,
+    errorContainer = errorContainer,
+    onErrorContainer = textPrimary,
     inverseSurface = hero,
     inverseOnSurface = onHero,
     inversePrimary = inversePrimary,
@@ -103,6 +108,7 @@ private fun darkScheme(
     error: Color,
     hero: Color,
     onHero: Color,
+    errorContainer: Color,
 ): ColorScheme = darkColorScheme(
     primary = primary,
     onPrimary = onPrimary,
@@ -134,12 +140,12 @@ private fun darkScheme(
     outlineVariant = hairline,
     error = error,
     onError = rampBg,
-    errorContainer = Color(0xFF4A2A1E),
-    onErrorContainer = Color(0xFFF6E0D4),
+    errorContainer = errorContainer,
+    onErrorContainer = textPrimary,
     inverseSurface = hero,
     inverseOnSurface = onHero,
     inversePrimary = accent,
-    scrim = Color.Black,
+    scrim = rampDeepest,
 )
 
 private fun canopyColorScheme(choice: CanopyThemeChoice, dark: Boolean): ColorScheme =
@@ -154,15 +160,16 @@ private fun canopyColorScheme(choice: CanopyThemeChoice, dark: Boolean): ColorSc
                 textPrimary = Color(0xFFEFE9DE),
                 textSecondary = Color(0xFFAAA398),
                 hairline = Color(0xFF2E2B27),
-                outline = Color(0xFF4A463F),
+                outline = Color(0xFF3A372F),
                 primary = Color(0xFFEFE9DE),
                 onPrimary = Color(0xFF1F1B16),
                 accent = Color(0xFFE8B04C),
                 onAccent = Color(0xFF241A08),
-                tertiary = Color(0xFF86AC72),
+                tertiary = Color(0xFFAAA398), // muted neutral, never leaf green in chrome
                 error = Color(0xFFD96A5B),
                 hero = Color(0xFF262421),
                 onHero = Color(0xFFEFE9DE),
+                errorContainer = Color(0xFF2A231D),
             )
         } else {
             // Warm ramp, light. Ink primary, amber accent rarely.
@@ -174,17 +181,18 @@ private fun canopyColorScheme(choice: CanopyThemeChoice, dark: Boolean): ColorSc
                 textPrimary = Color(0xFF1F1B16),
                 textSecondary = Color(0xFF5E554A),
                 hairline = Color(0xFFE7E0D2),
-                outline = Color(0xFFCFC6B4),
+                outline = Color(0xFFD8CFBC),
                 primary = Color(0xFF1F1B16),
                 onPrimary = Color(0xFFF7F4EE),
                 accent = Color(0xFF96600E),
                 onAccent = Color(0xFFFFF8EC),
-                accentContainer = Color(0xFFF3E3BC),
-                tertiary = Color(0xFF4A6B4F),
+                accentContainer = Color(0xFFF3EEE3), // neutral container, no accent wash
+                tertiary = Color(0xFF6E6558), // muted neutral, never leaf green in chrome
                 error = Color(0xFFB3402A),
                 hero = Color(0xFF1F1B16),
                 onHero = Color(0xFFEFE9DE),
                 inversePrimary = Color(0xFFD99A2B),
+                errorContainer = Color(0xFFF3EEE3),
             )
         }
 
@@ -198,15 +206,16 @@ private fun canopyColorScheme(choice: CanopyThemeChoice, dark: Boolean): ColorSc
                 textPrimary = Color(0xFFEEF0F5),
                 textSecondary = Color(0xFFA3A9B8),
                 hairline = Color(0xFF232936),
-                outline = Color(0xFF3A4152),
+                outline = Color(0xFF2E3546),
                 primary = Color(0xFFEEF0F5),
                 onPrimary = Color(0xFF11141C),
                 accent = Color(0xFFC9A227),
                 onAccent = Color(0xFF1A1405),
-                tertiary = Color(0xFF8FB09A),
+                tertiary = Color(0xFFA3A9B8), // muted neutral, never leaf green in chrome
                 error = Color(0xFFE0655A),
                 hero = Color(0xFF161B26),
                 onHero = Color(0xFFE9DFC8),
+                errorContainer = Color(0xFF1E2431),
             )
         } else {
             // Ink ramp, light. The same instrument by day.
@@ -218,17 +227,18 @@ private fun canopyColorScheme(choice: CanopyThemeChoice, dark: Boolean): ColorSc
                 textPrimary = Color(0xFF111827),
                 textSecondary = Color(0xFF4B5565),
                 hairline = Color(0xFFDDE3EC),
-                outline = Color(0xFFB9C2D4),
+                outline = Color(0xFFC9D2E0),
                 primary = Color(0xFF111827),
                 onPrimary = Color(0xFFF5F7FA),
                 accent = Color(0xFF8A6D14),
                 onAccent = Color(0xFFFFF8E6),
-                accentContainer = Color(0xFFF3E8C4),
-                tertiary = Color(0xFF2E4A42),
+                accentContainer = Color(0xFFF0F3F8), // neutral container, no accent wash
+                tertiary = Color(0xFF6B7487), // muted neutral, never leaf green in chrome
                 error = Color(0xFFB3402A),
                 hero = Color(0xFF111827),
                 onHero = Color(0xFFE9DFC8),
                 inversePrimary = Color(0xFFC9A227),
+                errorContainer = Color(0xFFF0F3F8),
             )
         }
 
@@ -243,15 +253,16 @@ private fun canopyColorScheme(choice: CanopyThemeChoice, dark: Boolean): ColorSc
                 textPrimary = Color(0xFFF0E7DB),
                 textSecondary = Color(0xFFB3A48F),
                 hairline = Color(0xFF332A22),
-                outline = Color(0xFF52453A),
+                outline = Color(0xFF453A30),
                 primary = Color(0xFFF0E7DB),
                 onPrimary = Color(0xFF2A211B),
                 accent = Color(0xFFD97B52),
                 onAccent = Color(0xFF2A1509),
-                tertiary = Color(0xFFA8BC7A),
+                tertiary = Color(0xFFB3A48F), // muted neutral, never leaf green in chrome
                 error = Color(0xFFDE7A5F),
                 hero = Color(0xFF2A231D),
                 onHero = Color(0xFFF0E7DB),
+                errorContainer = Color(0xFF2E2620),
             )
         } else {
             // Warm ramp, light. Terracotta carries the primary action,
@@ -264,17 +275,18 @@ private fun canopyColorScheme(choice: CanopyThemeChoice, dark: Boolean): ColorSc
                 textPrimary = Color(0xFF2A211B),
                 textSecondary = Color(0xFF65564A),
                 hairline = Color(0xFFEADCCB),
-                outline = Color(0xFFD3BFA4),
+                outline = Color(0xFFDEC9AE),
                 primary = Color(0xFFA8431F),
                 onPrimary = Color(0xFFFFF6EE),
                 accent = Color(0xFFA8431F),
                 onAccent = Color(0xFFFFF6EE),
-                accentContainer = Color(0xFFF6E0D4),
-                tertiary = Color(0xFF5F7F3E),
+                accentContainer = Color(0xFFF5ECDF), // neutral container, no accent wash
+                tertiary = Color(0xFF7A6A56), // muted neutral, never leaf green in chrome
                 error = Color(0xFFA63A24),
                 hero = Color(0xFF2A211B),
                 onHero = Color(0xFFF8EFE4),
                 inversePrimary = Color(0xFFD97B52),
+                errorContainer = Color(0xFFF5ECDF),
             )
         }
     }

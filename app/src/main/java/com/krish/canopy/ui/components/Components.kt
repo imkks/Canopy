@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,8 +24,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Eco
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.krish.canopy.ui.theme.CanopyIcon
 import com.krish.canopy.ui.theme.CanopyMotion
 import com.krish.canopy.ui.theme.CanopySpace
+import com.krish.canopy.ui.theme.CanopyStroke
 import com.krish.canopy.ui.theme.canopy
 
 // Shared components. Design standard: unslop by Damir Sokolovsky
@@ -72,6 +72,13 @@ import com.krish.canopy.ui.theme.canopy
 //    nothing is a pill.
 //  - Targets at least 48dp, min-height containers so large font scales
 //    grow instead of clipping.
+//
+// v4 second cycle: selected chips stopped being ink pills, the ring
+// thinned to track weight in accent ink, empty states lost their
+// stock leaf glyph, notes lost their second mark, and hairlines are
+// literally text colour at 8% rather than a heavier outline token.
+// The signature straightens into DayLine below, for contract and
+// timetable surfaces; the arc stays with the tree.
 
 /** Hairline divider, the default separator. [insetStart] aligns it to text. */
 @Composable
@@ -85,10 +92,11 @@ fun HairlineDivider(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = insetStart)
-            .height(1.dp)
+            .height(CanopyStroke.hairline)
             .background(
-                if (onDark) MaterialTheme.canopy.onHero.copy(alpha = 0.16f)
-                else scheme.outlineVariant,
+                // Hairline: text colour at 8% on paper, 10% on hero.
+                if (onDark) MaterialTheme.canopy.onHero.copy(alpha = 0.10f)
+                else scheme.onSurface.copy(alpha = 0.08f),
             ),
     )
 }
@@ -118,8 +126,13 @@ fun CanopyCard(
         else -> Color.Transparent
     }
     val contentColor = if (dark) palette.onHero else scheme.onSurface
-    val border = if (framed && !dark) BorderStroke(1.dp, scheme.outlineVariant) else null
-    val shape = MaterialTheme.shapes.medium
+    val border = if (framed && !dark) {
+        BorderStroke(CanopyStroke.hairline, scheme.onSurface.copy(alpha = 0.08f))
+    } else {
+        null
+    }
+    // Card 12, hero panel 16: radius follows size, not habit.
+    val shape = if (dark) MaterialTheme.shapes.large else MaterialTheme.shapes.medium
     val inner: @Composable () -> Unit = {
         Column(
             modifier = Modifier.padding(CanopySpace.cardPadding),
@@ -185,10 +198,18 @@ fun PrimaryButton(
             pressedElevation = 0.dp,
             disabledElevation = 0.dp,
         ),
-        contentPadding = ButtonDefaults.ContentPadding,
+        contentPadding = PaddingValues(
+            horizontal = CanopySpace.s20,
+            vertical = CanopySpace.s12,
+        ),
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(CanopyIcon.size))
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(CanopyIcon.size),
+                tint = if (accent) palette.onAccent else scheme.onPrimary,
+            )
             Spacer(Modifier.width(CanopyIcon.gap))
         }
         Text(
@@ -214,9 +235,16 @@ fun SecondaryButton(
         modifier = modifier.heightIn(min = CanopySpace.s48),
         enabled = enabled,
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, scheme.outlineVariant),
+        border = BorderStroke(
+            CanopyStroke.hairline,
+            scheme.onSurface.copy(alpha = 0.16f),
+        ),
+        contentPadding = PaddingValues(
+            horizontal = CanopySpace.s20,
+            vertical = CanopySpace.s12,
+        ),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = scheme.surface,
+            containerColor = Color.Transparent,
             contentColor = scheme.onSurface,
             disabledContentColor = scheme.onSurfaceVariant,
         ),
@@ -286,7 +314,7 @@ fun SectionTitle(
             }
             Text(
                 title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 color = scheme.onSurface,
             )
             if (subtitle != null) {
@@ -364,11 +392,17 @@ private fun CanopyChip(label: String, selected: Boolean, role: Role, onClick: ()
             this.role = role
         },
         shape = MaterialTheme.shapes.small,
-        color = if (selected) scheme.primary else Color.Transparent,
-        contentColor = if (selected) scheme.onPrimary else scheme.onSurface,
+        // Selected is a surface step with a firmer hairline, not an
+        // ink pill competing with the primary action.
+        color = if (selected) scheme.surfaceVariant else Color.Transparent,
+        contentColor = scheme.onSurface,
         border = BorderStroke(
-            1.dp,
-            if (selected) scheme.primary else scheme.outlineVariant,
+            CanopyStroke.hairline,
+            if (selected) {
+                scheme.onSurface.copy(alpha = 0.40f)
+            } else {
+                scheme.onSurface.copy(alpha = 0.12f)
+            },
         ),
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
@@ -376,7 +410,7 @@ private fun CanopyChip(label: String, selected: Boolean, role: Role, onClick: ()
         Box(
             modifier = Modifier
                 .heightIn(min = CanopySpace.s48)
-                .padding(horizontal = CanopySpace.s16, vertical = CanopySpace.s12),
+                .padding(horizontal = CanopySpace.s16, vertical = CanopySpace.s8),
             contentAlignment = Alignment.Center,
         ) {
             Text(label, style = MaterialTheme.typography.labelLarge)
@@ -411,7 +445,7 @@ fun ProgressRing(
     val centreLabel = label ?: "${(fraction * 100).toInt()}%"
     Box(
         modifier = modifier
-            .sizeIn(minWidth = 112.dp, minHeight = 112.dp)
+            .sizeIn(minWidth = 96.dp, minHeight = 96.dp)
             .semantics {
                 contentDescription = listOfNotNull(centreLabel, sublabel).joinToString(", ")
                 progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
@@ -419,27 +453,32 @@ fun ProgressRing(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
-            val stroke = 6.dp.toPx()
+            val stroke = CanopyStroke.track.toPx()
             val inset = stroke / 2f
             val arcSize = Size(size.width - stroke, size.height - stroke)
             drawArc(
-                color = if (onDark) palette.onHero.copy(alpha = 0.16f) else scheme.outlineVariant,
+                color = if (onDark) {
+                    palette.onHero.copy(alpha = 0.10f)
+                } else {
+                    scheme.onSurface.copy(alpha = 0.08f)
+                },
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
                 topLeft = Offset(inset, inset),
                 size = arcSize,
-                style = Stroke(width = stroke, cap = StrokeCap.Butt),
+                style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
             if (animated > 0f) {
                 drawArc(
-                    color = if (onDark) palette.accent else scheme.primary,
+                    // Accent ink that holds contrast on both grounds.
+                    color = scheme.secondary,
                     startAngle = -90f,
                     sweepAngle = 360f * animated,
                     useCenter = false,
                     topLeft = Offset(inset, inset),
                     size = arcSize,
-                    style = Stroke(width = stroke, cap = StrokeCap.Butt),
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
                 )
             }
         }
@@ -489,13 +528,17 @@ fun EmptyState(
                 vertical = CanopySpace.s24,
             ),
         ) {
-            Icon(
-                icon ?: Icons.Outlined.Eco,
-                contentDescription = null,
-                modifier = Modifier.size(CanopyIcon.size),
-                tint = scheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(CanopySpace.s12))
+            // No stock leaf glyph by default: an icon here must
+            // explain the empty thing, not decorate it.
+            if (icon != null) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(CanopyIcon.size),
+                    tint = scheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(CanopySpace.s12))
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge,
@@ -509,7 +552,7 @@ fun EmptyState(
             )
             if (actionLabel != null && onAction != null) {
                 Spacer(Modifier.height(CanopySpace.s16))
-                PrimaryButton(actionLabel, onAction)
+                SecondaryButton(actionLabel, onAction)
             }
         }
     }
@@ -534,7 +577,7 @@ fun ScreenHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = CanopySpace.gutter, vertical = CanopySpace.s12),
+                .padding(horizontal = CanopySpace.gutter, vertical = CanopySpace.s16),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
@@ -546,7 +589,7 @@ fun ScreenHeader(
                         Icons.AutoMirrored.Outlined.ArrowBack,
                         contentDescription = "Back",
                         modifier = Modifier.size(CanopyIcon.size),
-                        tint = if (onDark) palette.onHero else scheme.onSurface,
+                        tint = if (onDark) palette.onHeroMuted else scheme.onSurfaceVariant,
                     )
                 }
                 Spacer(Modifier.width(CanopySpace.s8))
@@ -558,6 +601,7 @@ fun ScreenHeader(
                     color = if (onDark) palette.onHero else scheme.onSurface,
                 )
                 if (subtitle != null) {
+                    Spacer(Modifier.height(CanopySpace.s4))
                     Text(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
@@ -585,7 +629,7 @@ fun CanopyBadge(
     Text(
         text,
         modifier = modifier,
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -603,27 +647,135 @@ fun HonestNote(text: String, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(androidx.compose.foundation.layout.IntrinsicSize.Min),
     ) {
+        // One marginal rule, no icon beside it: two marks for one
+        // note is decoration. The rule is the journal margin.
         Box(
             modifier = Modifier
-                .width(2.dp)
+                .width(CanopyStroke.rule)
                 .fillMaxHeight()
-                .background(scheme.outline),
+                .background(scheme.onSurface.copy(alpha = 0.24f)),
         )
         Spacer(Modifier.width(CanopySpace.s12))
-        Icon(
-            Icons.Outlined.Info,
-            contentDescription = null,
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .size(CanopyIcon.size),
-            tint = scheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.width(CanopyIcon.gap))
         Text(
             text,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
-            color = scheme.onSurface,
+            color = scheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * The day line: the day arc straightened for contract, timetable and
+ * ledger surfaces. One hairline is the whole day, 00:00 to 24:00.
+ * The danger window is a marked segment of the same line, the now-dot
+ * sits where the hour actually is, and ticks at 06, 12 and 18 keep it
+ * exact about hours. Labels belong to the caller, in mono meta, so
+ * the line itself stays a line. Static: nothing pulses, even inside
+ * the danger window, where the segment simply carries full strength.
+ *
+ * [hourOfDay] 0f to 24f. [dangerWindow] end hour inclusive, like
+ * 20..22 for 20:00 to 23:00, wrapping past midnight if needed.
+ */
+@Composable
+fun DayLine(
+    hourOfDay: Float,
+    modifier: Modifier = Modifier,
+    dangerWindow: IntRange? = null,
+    onDark: Boolean = false,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val palette = MaterialTheme.canopy
+    val hour = hourOfDay.coerceIn(0f, 24f)
+    val inDanger = dangerWindow?.let { window ->
+        val h = hour.toInt() % 24
+        if (window.first <= window.last) h in window
+        else h >= window.first || h <= window.last
+    } ?: false
+    val lineColor = if (onDark) {
+        palette.onHero.copy(alpha = 0.32f)
+    } else {
+        scheme.onSurface.copy(alpha = 0.24f)
+    }
+    val description = buildString {
+        append("Day line, now ${hour.toInt()}:00")
+        if (dangerWindow != null) {
+            append(", danger window ${dangerWindow.first}:00 to ${dangerWindow.last + 1}:00")
+            if (inDanger) append(", you are in it now")
+        }
+    }
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(CanopySpace.s24)
+            .semantics { contentDescription = description },
+    ) {
+        val y = size.height / 2f
+        fun xAt(h: Float): Float = size.width * (h.coerceIn(0f, 24f) / 24f)
+        // The day itself, and the part of it already lived.
+        drawLine(
+            color = lineColor,
+            start = Offset(0f, y),
+            end = Offset(size.width, y),
+            strokeWidth = CanopyStroke.hairline.toPx(),
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = if (onDark) palette.onHero else scheme.onSurface,
+            start = Offset(0f, y),
+            end = Offset(xAt(hour), y),
+            strokeWidth = CanopyStroke.hairline.toPx(),
+            cap = StrokeCap.Round,
+        )
+        // Danger segment on the same line, end ticks like a bracket.
+        if (dangerWindow != null) {
+            val startHour = dangerWindow.first.toFloat()
+            val lengthHours = if (dangerWindow.first <= dangerWindow.last) {
+                (dangerWindow.last - dangerWindow.first + 1).toFloat()
+            } else {
+                (24 - dangerWindow.first + dangerWindow.last + 1).toFloat()
+            }
+            val dangerColor = palette.danger.copy(alpha = if (inDanger) 1f else 0.60f)
+            val x1 = xAt(startHour)
+            val x2 = xAt(startHour + lengthHours)
+            drawLine(
+                color = dangerColor,
+                start = Offset(x1, y),
+                end = Offset(x2, y),
+                strokeWidth = CanopyStroke.track.toPx(),
+                cap = StrokeCap.Butt,
+            )
+            listOf(x1, x2).forEach { x ->
+                drawLine(
+                    color = dangerColor,
+                    start = Offset(x, y - CanopySpace.s4.toPx()),
+                    end = Offset(x, y + CanopySpace.s4.toPx()),
+                    strokeWidth = CanopyStroke.hairline.toPx(),
+                    cap = StrokeCap.Butt,
+                )
+            }
+        }
+        // Hour ticks at 6, 12 and 18, below the line like a ruler.
+        listOf(6f, 12f, 18f).forEach { tickHour ->
+            drawLine(
+                color = lineColor,
+                start = Offset(xAt(tickHour), y + CanopySpace.s4.toPx()),
+                end = Offset(xAt(tickHour), y + CanopySpace.s8.toPx()),
+                strokeWidth = CanopyStroke.hairline.toPx(),
+                cap = StrokeCap.Butt,
+            )
+        }
+        // Now-dot, ringed in the ground colour so it reads on the line.
+        val nowX = xAt(hour)
+        drawCircle(
+            color = if (onDark) palette.hero else scheme.background,
+            radius = CanopySpace.s8.toPx() / 2f + CanopyStroke.hairline.toPx(),
+            center = Offset(nowX, y),
+        )
+        drawCircle(
+            color = if (inDanger) palette.danger else palette.sun,
+            radius = CanopySpace.s8.toPx() / 2f,
+            center = Offset(nowX, y),
         )
     }
 }

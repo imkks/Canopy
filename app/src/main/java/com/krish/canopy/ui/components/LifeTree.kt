@@ -24,6 +24,7 @@ import com.krish.canopy.ui.theme.CanopyPalette
 import com.krish.canopy.ui.theme.canopy
 import java.time.LocalTime
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -44,35 +45,62 @@ fun lifeTreeStageName(stage: Int): String = when (stage.coerceIn(0, 5)) {
 //
 // Signature: one hairline day arc over the tree does three jobs. The
 // sun (or moon) sits where the day actually is, the danger window is a
-// marked segment of the same arc, and growth rings on the ground count
-// the weeks behind the user. Light on the leaves follows the hour.
-// Everything drawn here is real state: stage, growth, time, danger
-// window, clean days, slips. Nothing loops or pulses. Growth tweens
-// once when progress changes, then the tree sits still.
+// bracketed segment of the same arc, and growth rings on the ground
+// count the weeks behind the user. Light on the leaves follows the
+// hour and the sun's side. Everything drawn is real state: stage,
+// growth, time, danger window, clean days, slips. Nothing loops or
+// pulses. Growth tweens once when progress changes, then sits still.
+//
+// v4 second cycle, after Krish read v3 as clip-art: the canopy was
+// mirror-symmetric clusters fanning leaves at equal angles, fruit
+// were glossy circles with a white specular dot, the sun wore a halo
+// ring, grass ticks marched in a row. Now the tree leans, limbs taper
+// and fork, foliage is irregular layered clusters lit from the sun's
+// side and shaded opposite, fruit is a persimmon with a calyx that
+// appears only at clean-day milestones, the moon is a crescent, and
+// the light itself comes from the theme palette instead of two
+// hardcoded colours that ignored Midnight and Dawn.
 
-private data class Cluster(val x: Float, val y: Float, val scale: Float)
+private data class Cluster(val x: Float, val y: Float, val scale: Float, val seed: Int)
 
-// Leaf-cluster centres in a 100x100 design space, ordered centre-out so
-// lower stages simply draw fewer of them. Fully deterministic. The
-// tree is identical on every device; variation is fixed sine offsets.
+// Foliage clusters in a 100x100 design space, growth order first.
+// Deliberately not mirror pairs: a real tree on a windowsill reaches
+// unevenly toward the light. Fully deterministic on every device.
 private val CanopyClusters = listOf(
-    Cluster(50f, 32f, 1.15f), Cluster(40f, 36f, 1.0f), Cluster(60f, 36f, 1.0f),
-    Cluster(50f, 22f, 1.0f), Cluster(34f, 28f, 0.9f), Cluster(66f, 28f, 0.9f),
-    Cluster(42f, 44f, 0.95f), Cluster(58f, 44f, 0.95f), Cluster(28f, 38f, 0.8f),
-    Cluster(72f, 38f, 0.8f), Cluster(38f, 18f, 0.8f), Cluster(62f, 18f, 0.8f),
-    Cluster(50f, 14f, 0.75f), Cluster(30f, 48f, 0.7f), Cluster(70f, 48f, 0.7f),
-    Cluster(44f, 28f, 0.85f), Cluster(56f, 28f, 0.85f), Cluster(36f, 52f, 0.65f),
-    Cluster(64f, 52f, 0.65f), Cluster(50f, 50f, 0.8f),
+    Cluster(47f, 30f, 1.12f, 3), Cluster(38f, 35f, 0.95f, 7),
+    Cluster(58f, 33f, 1.00f, 11), Cluster(50f, 20f, 0.92f, 5),
+    Cluster(31f, 27f, 0.82f, 13), Cluster(66f, 25f, 0.88f, 17),
+    Cluster(41f, 43f, 0.90f, 19), Cluster(60f, 44f, 0.84f, 23),
+    Cluster(25f, 37f, 0.72f, 29), Cluster(73f, 36f, 0.76f, 31),
+    Cluster(36f, 16f, 0.74f, 37), Cluster(61f, 15f, 0.70f, 41),
+    Cluster(48f, 11f, 0.66f, 43), Cluster(28f, 47f, 0.62f, 47),
+    Cluster(70f, 48f, 0.60f, 53), Cluster(43f, 25f, 0.80f, 59),
+    Cluster(55f, 24f, 0.78f, 61), Cluster(34f, 52f, 0.56f, 67),
+    Cluster(64f, 53f, 0.54f, 71), Cluster(50f, 48f, 0.70f, 73),
 )
 
+// Fruit hangs where branches can hold it, never in a pattern.
 private val FruitSpots = listOf(
-    Offset(44f, 30f), Offset(58f, 26f), Offset(52f, 40f), Offset(36f, 40f),
-    Offset(66f, 42f), Offset(48f, 18f), Offset(62f, 34f), Offset(40f, 48f),
-    Offset(58f, 48f), Offset(30f, 32f), Offset(70f, 30f),
+    Offset(43f, 33f), Offset(59f, 29f), Offset(52f, 42f),
+    Offset(34f, 41f), Offset(67f, 40f), Offset(47f, 19f),
+    Offset(63f, 20f), Offset(39f, 49f),
 )
 
-// Fallen-leaf spots on the ground line, one per slip, capped.
-private val FallenSpots = listOf(34f, 42f, 58f, 66f, 38f, 62f)
+// Clean-day milestones. Fruit is earned at these, not sprinkled by
+// stage: a week, a month, a season, half a year, a year.
+private val FruitMilestones = listOf(7, 30, 60, 90, 180, 365, 545, 730)
+
+// Fallen leaves rest where they fell, one per slip, capped.
+private val FallenSpots = listOf(
+    Offset(33f, 89.5f), Offset(44f, 90.5f), Offset(59f, 89.8f),
+    Offset(67f, 90.8f), Offset(38f, 91.2f), Offset(63f, 91.4f),
+)
+
+/** Deterministic 0f..1f jitter from a seed, same on every device. */
+private fun jitter(seed: Int): Float {
+    val v = sin(seed * 127.1f) * 43758.5453f
+    return v - kotlin.math.floor(v)
+}
 
 /**
  * The Life Tree, drawn on Canvas.
@@ -86,12 +114,14 @@ private val FallenSpots = listOf(34f, 42f, 58f, 66f, 38f, 62f)
  * call sites compile and already get time-of-day light:
  * - [hourOfDay] 0f to 24f. Null reads the device clock once. Drives
  *   sun/moon position on the day arc, leaf light (warm at dawn and
- *   dusk, cool at night) and shadow direction.
+ *   dusk, cool at night, from the theme palette) and shadow direction.
  * - [dangerWindow] the user's hard hours, end hour inclusive, like
- *   20..22 for 8pm to 11pm. Drawn as a marked segment of the day arc,
- *   full strength when the current hour is inside it.
+ *   20..22 for 8pm to 11pm. Drawn as a bracketed segment of the day
+ *   arc, full strength when the current hour is inside it.
  * - [cleanDays] total clean days. Growth rings on the ground count
- *   whole weeks, up to ten. Null falls back to one ring per stage.
+ *   whole weeks, the outer ring partial for the week in progress,
+ *   and fruit appears at clean-day milestones. Null falls back to
+ *   one ring per stage and fruit by stage.
  * - [slipDays] slips so far, drawn as fallen leaves. History stays
  *   visible and unshamed, up to six leaves.
  * - [showDayArc] false for small sizes where the dial would clutter,
@@ -142,7 +172,9 @@ fun LifeTree(
         val dx = (size.width - size.minDimension) / 2f
         val dy = (size.height - size.minDimension) / 2f
         fun q(x: Float, y: Float) = Offset(dx + x * unit, dy + y * unit)
-        val light = lightAt(hour)
+        val light = lightAt(hour, palette)
+        // Sun azimuth: -1 at dawn (west of the dial), 1 at dusk.
+        val sunSide = ((hour - 12f) / 6f).coerceIn(-1f, 1f)
 
         if (showDayArc) {
             drawDayArc(
@@ -155,12 +187,22 @@ fun LifeTree(
             )
         }
         drawShadow(q = ::q, unit = unit, hour = hour, palette = palette)
+        val fruitCount = if (cleanDays != null) {
+            FruitMilestones.count { cleanDays >= it }
+        } else {
+            when (s) {
+                4 -> 1
+                5 -> 3
+                else -> 0
+            }
+        }
         drawGround(
             q = ::q,
             unit = unit,
-            stage = s,
             rings = cleanDays?.let { (it / 7).coerceIn(0, 10) } ?: s,
+            ringFraction = cleanDays?.let { (it % 7) / 7f } ?: 1f,
             slipDays = slipDays.coerceIn(0, FallenSpots.size),
+            fallenFruit = fruitCount > 0 && s >= 4,
             palette = palette,
             light = light,
         )
@@ -172,17 +214,10 @@ fun LifeTree(
 
         val canopyScale = 0.56f + 0.087f * maturity
         fun canopyPoint(x: Float, y: Float): Offset =
-            q(50f + (x - 50f) * canopyScale, 34f + (y - 34f) * canopyScale)
+            q(49f + (x - 49f) * canopyScale, 34f + (y - 34f) * canopyScale)
 
-        val trunkTopY = 60f - 2.6f * maturity
-        drawTrunk(
-            q = ::q,
-            unit = unit,
-            topY = trunkTopY,
-            maturity = maturity,
-            palette = palette,
-        )
-
+        val trunkTopY = 62f - 2.6f * maturity
+        val trunkTopX = 50f - 0.35f * maturity // the lean toward light
         val clusterCount = when (s) {
             1 -> 5
             2 -> 9
@@ -192,10 +227,19 @@ fun LifeTree(
         }
         val clusters = CanopyClusters.take(clusterCount)
 
+        drawTrunk(
+            q = ::q,
+            unit = unit,
+            topX = trunkTopX,
+            topY = trunkTopY,
+            maturity = maturity,
+            palette = palette,
+        )
         if (s >= 2) {
             drawBranches(
                 clusters = clusters,
                 stage = s,
+                trunkTopX = trunkTopX,
                 trunkTopY = trunkTopY,
                 unit = unit,
                 maturity = maturity,
@@ -205,56 +249,46 @@ fun LifeTree(
             )
         }
 
-        // Two passes, back dark then front light. Each cluster unfurls
-        // as maturity passes its threshold, so growth is continuous
-        // rather than a stage pop.
-        clusters.forEachIndexed { i, cluster ->
+        // Back layer first, top of the canopy furthest away, then the
+        // lit front leaves. Reveal follows growth order, draw order
+        // follows depth, so new growth unfurls without popping forward.
+        val drawOrder = clusters.indices.sortedBy { clusters[it].y }
+        drawOrder.forEach { i ->
+            val cluster = clusters[i]
             val reveal = clusterReveal(maturity, i)
-            if (reveal <= 0f) return@forEachIndexed
+            if (reveal <= 0f) return@forEach
             drawCluster(
                 centre = canopyPoint(cluster.x, cluster.y),
-                designX = cluster.x,
-                designY = cluster.y,
-                leafLength = 10.5f * cluster.scale * canopyScale * reveal * unit,
-                index = i,
+                cluster = cluster,
+                leafLength = 11f * cluster.scale * canopyScale * reveal * unit,
                 front = false,
+                sunSide = sunSide,
                 palette = palette,
                 light = light,
             )
         }
-        clusters.forEachIndexed { i, cluster ->
+        drawOrder.forEach { i ->
+            val cluster = clusters[i]
             val reveal = clusterReveal(maturity, i)
-            if (reveal <= 0f) return@forEachIndexed
+            if (reveal <= 0f) return@forEach
             drawCluster(
                 centre = canopyPoint(cluster.x, cluster.y),
-                designX = cluster.x,
-                designY = cluster.y,
-                leafLength = 7.6f * cluster.scale * canopyScale * reveal * unit,
-                index = i,
+                cluster = cluster,
+                leafLength = 7.8f * cluster.scale * canopyScale * reveal * unit,
                 front = true,
+                sunSide = sunSide,
                 palette = palette,
                 light = light,
             )
         }
 
-        // Fruit from stage 3 up, in the theme accent. Earned, not decor.
-        val fruitCount = when (s) {
-            3 -> 5
-            4 -> 8
-            5 -> FruitSpots.size
-            else -> 0
-        }
-        FruitSpots.take(fruitCount).forEach { spot ->
-            val centre = canopyPoint(spot.x, spot.y)
-            drawCircle(
-                lerp(palette.fruit, light.color, light.fraction * 0.6f),
-                radius = 2.4f * unit,
-                center = centre,
-            )
-            drawCircle(
-                palette.onHero.copy(alpha = 0.7f),
-                radius = 0.7f * unit,
-                center = centre + Offset(-0.8f * unit, -0.8f * unit),
+        FruitSpots.take(fruitCount).forEachIndexed { i, spot ->
+            drawFruit(
+                centre = canopyPoint(spot.x, spot.y),
+                unit = unit,
+                seed = i * 7 + 3,
+                palette = palette,
+                light = light,
             )
         }
     }
@@ -270,26 +304,21 @@ private fun clusterReveal(maturity: Float, index: Int): Float {
 
 private data class Light(val color: Color, val fraction: Float)
 
-private val WarmLight = Color(0xFFE8A33D)
-private val CoolLight = Color(0xFF33415E)
-private val NoLight = Color(0xFF000000)
-
 /**
- * Leaf light by hour, interpolated between keyframes: cool at night,
- * warm at dawn and dusk, neutral through the day. Fraction is how far
- * leaf colors move toward the light color.
+ * Leaf light by hour, interpolated between keyframes: the theme's
+ * cool at night, its warm at dawn and dusk, neutral through the day.
+ * Fraction is how far leaf colours move toward the light colour.
  */
-private fun lightAt(hour: Float): Light {
-    // hour, color, fraction
+private fun lightAt(hour: Float, palette: CanopyPalette): Light {
     val keys = listOf(
-        Triple(0f, CoolLight, 0.30f),
-        Triple(5f, CoolLight, 0.30f),
-        Triple(6.5f, WarmLight, 0.20f),
-        Triple(9f, NoLight, 0f),
-        Triple(16.5f, NoLight, 0f),
-        Triple(18.5f, WarmLight, 0.24f),
-        Triple(20f, CoolLight, 0.30f),
-        Triple(24f, CoolLight, 0.30f),
+        Triple(0f, palette.lightCool, 0.26f),
+        Triple(5f, palette.lightCool, 0.26f),
+        Triple(6.5f, palette.lightWarm, 0.18f),
+        Triple(9f, palette.lightWarm, 0f),
+        Triple(16.5f, palette.lightWarm, 0f),
+        Triple(18.5f, palette.lightWarm, 0.22f),
+        Triple(20f, palette.lightCool, 0.26f),
+        Triple(24f, palette.lightCool, 0.26f),
     )
     val next = keys.firstOrNull { it.first >= hour } ?: keys.last()
     val prev = keys.lastOrNull { it.first <= hour } ?: keys.first()
@@ -315,33 +344,39 @@ private fun DrawScope.drawDayArc(
     inDanger: Boolean,
     palette: CanopyPalette,
 ) {
-    val arcTopLeft = q(4f, 40f)
-    val arcSize = Size(92f * unit, 92f * unit)
-    // The dial itself: one hairline, behind the canopy.
+    // Dial centre on the ground line, radius 47 in design units.
+    val arcTopLeft = q(3f, 41f)
+    val arcSize = Size(94f * unit, 94f * unit)
+    fun onArc(h: Float, radius: Float): Offset {
+        val angle = dialAngle(h) * PI / 180.0
+        return q(
+            50f + radius * cos(angle).toFloat(),
+            88f + radius * sin(angle).toFloat(),
+        )
+    }
     drawArc(
-        color = palette.groundLine.copy(alpha = 0.45f),
+        color = palette.groundLine.copy(alpha = 0.40f),
         startAngle = 180f,
         sweepAngle = 180f,
         useCenter = false,
         topLeft = arcTopLeft,
         size = arcSize,
-        style = Stroke(width = 1f * unit, cap = StrokeCap.Round),
+        style = Stroke(width = 0.9f * unit, cap = StrokeCap.Round),
     )
-    // Hour ticks at 6, 12 and 18.
-    listOf(6f, 12f, 18f).forEach { tickHour ->
-        val angle = dialAngle(tickHour) * PI / 180.0
-        val inner = q(
-            50f + 43.5f * cos(angle).toFloat(),
-            86f + 43.5f * sin(angle).toFloat(),
+    // Hour ticks every three hours, longer at 6, 12 and 18. Exact
+    // about hours, quiet about it.
+    listOf(6f, 9f, 12f, 15f, 18f).forEach { tickHour ->
+        val major = tickHour % 6f == 0f
+        drawLine(
+            palette.groundLine.copy(alpha = if (major) 0.75f else 0.45f),
+            onArc(tickHour, 44.6f),
+            onArc(tickHour, if (major) 47f else 46f),
+            strokeWidth = 0.9f * unit,
+            cap = StrokeCap.Butt,
         )
-        val outer = q(
-            50f + 46f * cos(angle).toFloat(),
-            86f + 46f * sin(angle).toFloat(),
-        )
-        drawLine(palette.groundLine.copy(alpha = 0.7f), inner, outer, 1f * unit, StrokeCap.Round)
     }
-    // Danger window segment on the same arc. Static, no pulse. Full
-    // strength inside the window, quieter outside it.
+    // Danger window: a bracketed segment of the same arc. Static, no
+    // pulse. Full strength inside the window, quieter outside it.
     if (dangerWindow != null) {
         val startHour = dangerWindow.first.toFloat()
         val lengthHours = if (dangerWindow.first <= dangerWindow.last) {
@@ -349,35 +384,43 @@ private fun DrawScope.drawDayArc(
         } else {
             (24 - dangerWindow.first + dangerWindow.last + 1).toFloat()
         }
+        val dangerColor = palette.danger.copy(alpha = if (inDanger) 1f else 0.60f)
         drawArc(
-            color = palette.danger.copy(alpha = if (inDanger) 1f else 0.55f),
+            color = dangerColor,
             startAngle = dialAngle(startHour),
             sweepAngle = lengthHours * 15f,
             useCenter = false,
             topLeft = arcTopLeft,
             size = arcSize,
-            style = Stroke(width = 2.6f * unit, cap = StrokeCap.Round),
+            style = Stroke(width = 2.4f * unit, cap = StrokeCap.Butt),
         )
+        listOf(startHour, startHour + lengthHours).forEach { edgeHour ->
+            drawLine(
+                dangerColor,
+                onArc(edgeHour, 43.8f),
+                onArc(edgeHour, 47f),
+                strokeWidth = 1.1f * unit,
+                cap = StrokeCap.Butt,
+            )
+        }
     }
-    // Sun by day, moon by night, where the hour actually is.
-    val angle = dialAngle(hour) * PI / 180.0
-    val body = q(
-        50f + 46f * cos(angle).toFloat(),
-        86f + 46f * sin(angle).toFloat(),
-    )
+    // Sun by day, crescent moon by night, where the hour actually is.
+    // Ringed in the hero ground so the body reads on the hairline;
+    // no halo, no glow.
+    val body = onArc(hour, 47f)
+    drawCircle(palette.hero, radius = 3.1f * unit, center = body)
     if (hour in 6f..18f) {
-        drawCircle(palette.accent, radius = 2.6f * unit, center = body)
-        drawCircle(
-            palette.accent.copy(alpha = 0.5f),
-            radius = 4f * unit,
-            center = body,
-            style = Stroke(width = 1f * unit),
-        )
+        drawCircle(palette.sun, radius = 2.5f * unit, center = body)
     } else {
-        drawCircle(palette.onHeroMuted, radius = 2.2f * unit, center = body)
+        drawCircle(palette.moon, radius = 2.5f * unit, center = body)
+        drawCircle(
+            palette.hero,
+            radius = 2.1f * unit,
+            center = body + Offset(1.3f * unit, -0.7f * unit),
+        )
     }
     if (inDanger) {
-        drawCircle(palette.danger, radius = 1.4f * unit, center = body)
+        drawCircle(palette.danger, radius = 1.1f * unit, center = body)
     }
 }
 
@@ -387,76 +430,93 @@ private fun DrawScope.drawShadow(
     hour: Float,
     palette: CanopyPalette,
 ) {
-    // Shadow falls away from the sun, longer at the day's edges.
+    // Shadow falls away from the sun, longer at the day's edges, and
+    // stays a wash of the ground rather than a dark blob under a
+    // clip-art tree.
     val dayFraction = ((hour - 6f) / 12f).coerceIn(0f, 1f)
-    val offsetX = if (hour in 6f..18f) (0.5f - dayFraction) * 18f else 0f
+    val offsetX = if (hour in 6f..18f) (0.5f - dayFraction) * 16f else 0f
     val width = if (hour in 6f..18f) {
-        26f + 14f * kotlin.math.abs(dayFraction - 0.5f) * 2f
+        30f + 16f * abs(dayFraction - 0.5f) * 2f
     } else {
-        22f
+        26f
     }
     drawOval(
-        color = palette.hero.copy(alpha = if (hour in 6f..18f) 0.14f else 0.08f),
-        topLeft = q(50f + offsetX - width / 2f, 84.6f),
-        size = Size(width * unit, 3.2f * unit),
+        color = palette.hero.copy(alpha = if (hour in 6f..18f) 0.10f else 0.06f),
+        topLeft = q(50f + offsetX - width / 2f, 87.2f),
+        size = Size(width * unit, 3.6f * unit),
     )
 }
 
 private fun DrawScope.drawGround(
     q: (Float, Float) -> Offset,
     unit: Float,
-    stage: Int,
     rings: Int,
+    ringFraction: Float,
     slipDays: Int,
+    fallenFruit: Boolean,
     palette: CanopyPalette,
     light: Light,
 ) {
-    // Growth rings: one ellipse per week behind the user.
+    // Soil mound the trunk actually stands in.
+    drawOval(
+        color = lerp(palette.trunk, palette.hero, 0.35f).copy(alpha = 0.55f),
+        topLeft = q(41f, 85.4f),
+        size = Size(18f * unit, 4.6f * unit),
+    )
+    // Growth rings: one arc per week behind the user, drawn on the
+    // ground plane below the line, fading outward. The outermost is
+    // partial — the week in progress, not yet a whole ring.
     for (i in 0 until rings) {
-        val rx = 9f + i * 3.4f
-        val ry = 2.2f + i * 0.85f
-        drawOval(
-            color = palette.groundLine.copy(alpha = 0.4f),
-            topLeft = q(50f - rx, 86f - ry),
+        val rx = 10f + i * 3.2f
+        val ry = 2.4f + i * 0.8f
+        val isOuter = i == rings - 1
+        drawArc(
+            color = palette.groundLine.copy(alpha = 0.42f - i * 0.022f),
+            startAngle = 8f,
+            sweepAngle = if (isOuter) 164f * ringFraction.coerceIn(0.08f, 1f) else 164f,
+            useCenter = false,
+            topLeft = q(50f - rx, 88f - ry),
             size = Size(rx * 2f * unit, ry * 2f * unit),
-            style = Stroke(width = 0.9f * unit),
+            style = Stroke(width = 0.85f * unit, cap = StrokeCap.Round),
         )
     }
-    // Ground line.
-    drawLine(
-        palette.groundLine.copy(alpha = 0.8f),
-        q(18f, 86f),
-        q(82f, 86f),
-        strokeWidth = 1.4f * unit,
-        cap = StrokeCap.Round,
+    // Ground line, hand-drawn: three segments, a breath of unevenness.
+    val groundColor = palette.groundLine.copy(alpha = 0.80f)
+    val points = listOf(
+        q(14f, 88.2f), q(38f, 87.8f), q(62f, 88.1f), q(86f, 87.9f),
     )
-    // Grass ticks, fixed positions.
-    listOf(26f, 33f, 40f, 61f, 68f, 75f).forEachIndexed { i, x ->
-        val lean = if (i % 2 == 0) -1.2f else 1.2f
+    for (i in 0 until points.lastIndex) {
         drawLine(
-            lerp(palette.leaf, light.color, light.fraction).copy(alpha = 0.8f),
-            q(x, 86f),
-            q(x + lean, 82.5f),
-            strokeWidth = 1.1f * unit,
+            groundColor,
+            points[i],
+            points[i + 1],
+            strokeWidth = 1.3f * unit,
             cap = StrokeCap.Round,
         )
     }
-    // Fallen leaves for slips. History on the ground, not hidden.
-    FallenSpots.take(slipDays).forEachIndexed { i, x ->
+    // Fallen leaves for slips, each at its own angle and shade.
+    // History on the ground, not hidden and not shamed.
+    FallenSpots.take(slipDays).forEachIndexed { i, spot ->
         drawLeaf(
-            base = q(x, 86.5f),
-            length = 5f * unit,
-            width = 2.4f * unit,
-            angleDeg = if (i % 2 == 0) 78f else -78f,
-            color = lerp(palette.leafDeep, light.color, light.fraction)
-                .copy(alpha = 0.75f),
+            base = q(spot.x, spot.y),
+            length = (4.6f + jitter(i * 13 + 1) * 1.6f) * unit,
+            width = 2.2f * unit,
+            angleDeg = (if (i % 2 == 0) 72f else -68f) + jitter(i * 17 + 2) * 22f,
+            color = lerp(
+                lerp(palette.leafDeep, palette.trunk, 0.35f),
+                light.color,
+                light.fraction,
+            ).copy(alpha = 0.80f),
         )
     }
-    // Fallen fruit under a mature tree.
-    if (stage >= 4) {
-        listOf(38f, 63f).forEach { x ->
-            drawCircle(palette.fruit, radius = 1.8f * unit, center = q(x, 84.2f))
-        }
+    if (fallenFruit) {
+        drawFruit(
+            centre = q(61f, 86.6f),
+            unit = unit,
+            seed = 5,
+            palette = palette,
+            light = light,
+        )
     }
 }
 
@@ -467,76 +527,127 @@ private fun DrawScope.drawSprout(
     light: Light,
 ) {
     fun lit(color: Color) = lerp(color, light.color, light.fraction)
-    drawOval(
-        color = palette.trunk,
-        topLeft = q(46.5f, 82.5f),
-        size = Size(7f * unit, 4.5f * unit),
-    )
+    // Split seed husk at the base, two halves leaning apart.
+    drawLeaf(q(49.4f, 86.8f), 5.5f * unit, 3f * unit, -64f, palette.trunk)
+    drawLeaf(q(50.6f, 86.8f), 5f * unit, 2.8f * unit, 58f, palette.trunk)
     val stem = Path().apply {
-        moveTo(q(50f, 84f).x, q(50f, 84f).y)
-        quadraticBezierTo(
-            q(49f, 70f).x, q(49f, 70f).y,
-            q(50f, 58f).x, q(50f, 58f).y,
+        moveTo(q(50f, 87f).x, q(50f, 87f).y)
+        cubicTo(
+            q(48.6f, 76f).x, q(48.6f, 76f).y,
+            q(51.2f, 68f).x, q(51.2f, 68f).y,
+            q(50.4f, 59f).x, q(50.4f, 59f).y,
         )
     }
     drawPath(
         stem,
         color = lit(palette.leafDeep),
-        style = Stroke(width = 2.6f * unit, cap = StrokeCap.Round),
+        style = Stroke(width = 2.2f * unit, cap = StrokeCap.Round),
     )
+    // Two true leaves, uneven, and the next one still furled.
     drawLeaf(
-        q(50f, 59f), 16f * unit, 7f * unit, -42f,
+        q(50.2f, 60f), 15f * unit, 6.4f * unit, -46f,
         lit(palette.leaf), lit(palette.leafDeep).copy(alpha = 0.45f),
     )
     drawLeaf(
-        q(50f, 57f), 18f * unit, 7.5f * unit, 40f,
+        q(50.4f, 58.4f), 17.5f * unit, 7f * unit, 38f,
         lit(palette.leafLight), lit(palette.leafDeep).copy(alpha = 0.45f),
     )
-    drawLeaf(q(50f, 56f), 10f * unit, 4.5f * unit, 0f, lit(palette.leaf))
+    drawLeaf(q(50.4f, 57.6f), 9f * unit, 3.6f * unit, -6f, lit(palette.leaf))
 }
 
 private fun DrawScope.drawTrunk(
     q: (Float, Float) -> Offset,
     unit: Float,
+    topX: Float,
     topY: Float,
     maturity: Float,
     palette: CanopyPalette,
 ) {
-    val half = 1.6f + 0.5f * maturity
+    val half = 1.5f + 0.5f * maturity
+    // Tapered, leaning, root-flared. The two sides curve differently;
+    // a symmetric trunk is what made v3 read as a lollipop stick.
     val trunk = Path().apply {
-        moveTo(q(50f - half - 1.6f, 86f).x, q(50f - half - 1.6f, 86f).y)
-        quadraticBezierTo(
-            q(50f - half, 70f).x, q(50f - half, 70f).y,
-            q(50f - half * 0.5f, topY).x, q(50f - half * 0.5f, topY).y,
+        moveTo(q(50f - half - 2.2f, 88f).x, q(50f - half - 2.2f, 88f).y)
+        cubicTo(
+            q(50f - half - 0.4f, 80f).x, q(50f - half - 0.4f, 80f).y,
+            q(topX - half * 0.72f, topY + 12f).x, q(topX - half * 0.72f, topY + 12f).y,
+            q(topX - half * 0.42f, topY).x, q(topX - half * 0.42f, topY).y,
         )
-        lineTo(q(50f + half * 0.5f, topY).x, q(50f + half * 0.5f, topY).y)
-        quadraticBezierTo(
-            q(50f + half, 70f).x, q(50f + half, 70f).y,
-            q(50f + half + 1.6f, 86f).x, q(50f + half + 1.6f, 86f).y,
+        lineTo(q(topX + half * 0.42f, topY).x, q(topX + half * 0.42f, topY).y)
+        cubicTo(
+            q(topX + half * 0.85f, topY + 14f).x, q(topX + half * 0.85f, topY + 14f).y,
+            q(50f + half + 0.2f, 79f).x, q(50f + half + 0.2f, 79f).y,
+            q(50f + half + 1.8f, 88f).x, q(50f + half + 1.8f, 88f).y,
         )
         close()
     }
     drawPath(trunk, color = palette.trunk)
-    listOf(-0.45f, 0.35f).forEach { offset ->
+    // Root toes gripping the mound.
+    listOf(-3.4f, 3.1f).forEach { toeX ->
+        drawLine(
+            palette.trunk,
+            q(50f + toeX * 0.4f, 86.4f),
+            q(50f + toeX, 88.3f),
+            strokeWidth = 1.5f * unit,
+            cap = StrokeCap.Round,
+        )
+    }
+    // Bark lines follow the lean, in the hero ground at low alpha.
+    listOf(-0.42f, 0.30f).forEach { offset ->
         val bark = Path().apply {
-            moveTo(q(50f + half * offset, 84f).x, q(50f + half * offset, 84f).y)
-            quadraticBezierTo(
-                q(50f + half * offset * 0.8f, 72f).x, q(50f + half * offset * 0.8f, 72f).y,
-                q(50f + half * offset * 0.5f, topY + 4f).x,
-                q(50f + half * offset * 0.5f, topY + 4f).y,
+            moveTo(q(50f + half * offset, 86f).x, q(50f + half * offset, 86f).y)
+            cubicTo(
+                q(50f + half * offset * 0.9f, 78f).x, q(50f + half * offset * 0.9f, 78f).y,
+                q(topX + half * offset * 0.7f, topY + 10f).x,
+                q(topX + half * offset * 0.7f, topY + 10f).y,
+                q(topX + half * offset * 0.45f, topY + 3f).x,
+                q(topX + half * offset * 0.45f, topY + 3f).y,
             )
         }
         drawPath(
             bark,
-            color = palette.hero.copy(alpha = 0.25f),
-            style = Stroke(width = 0.7f * unit, cap = StrokeCap.Round),
+            color = palette.hero.copy(alpha = 0.28f),
+            style = Stroke(width = 0.65f * unit, cap = StrokeCap.Round),
         )
     }
+}
+
+/** One tapered limb segment, thick at [start], thin at [end], bowed. */
+private fun DrawScope.drawLimb(
+    start: Offset,
+    end: Offset,
+    width: Float,
+    bow: Float,
+    color: Color,
+) {
+    val dx = end.x - start.x
+    val dy = end.y - start.y
+    val length = kotlin.math.hypot(dx, dy).coerceAtLeast(1f)
+    val px = -dy / length
+    val py = dx / length
+    val mid = Offset(
+        start.x + dx * 0.52f + px * bow,
+        start.y + dy * 0.52f + py * bow,
+    )
+    val limb = Path().apply {
+        moveTo(start.x + px * width / 2f, start.y + py * width / 2f)
+        quadraticBezierTo(
+            mid.x + px * width * 0.30f, mid.y + py * width * 0.30f,
+            end.x, end.y,
+        )
+        quadraticBezierTo(
+            mid.x - px * width * 0.30f, mid.y - py * width * 0.30f,
+            start.x - px * width / 2f, start.y - py * width / 2f,
+        )
+        close()
+    }
+    drawPath(limb, color)
 }
 
 private fun DrawScope.drawBranches(
     clusters: List<Cluster>,
     stage: Int,
+    trunkTopX: Float,
     trunkTopY: Float,
     unit: Float,
     maturity: Float,
@@ -549,21 +660,32 @@ private fun DrawScope.drawBranches(
         stage == 3 -> listOf(1, 2, 3, 4, 5)
         else -> listOf(1, 2, 3)
     }
-    val baseWidth = (1.5f + 0.35f * maturity) * unit
+    val baseWidth = (2.6f + 0.45f * maturity) * unit
     limbIndices.forEachIndexed { i, clusterIndex ->
         val cluster = clusters.getOrNull(clusterIndex) ?: return@forEachIndexed
-        val start = q(50f, trunkTopY + 10f - (i % 3) * 3f)
+        val start = q(trunkTopX, trunkTopY + 9f - (i % 3) * 3.5f)
         val end = point(cluster.x, cluster.y)
         val joint = Offset(
-            start.x + (end.x - start.x) * 0.55f,
-            start.y + (end.y - start.y) * 0.55f - 2f * unit,
+            start.x + (end.x - start.x) * (0.48f + jitter(cluster.seed) * 0.14f),
+            start.y + (end.y - start.y) * 0.52f - 1.6f * unit,
         )
-        drawLine(palette.trunk, start, joint, baseWidth, StrokeCap.Round)
-        drawLine(palette.trunk, joint, end, baseWidth * 0.55f, StrokeCap.Round)
+        val bow = (jitter(cluster.seed + 1) - 0.5f) * 3f * unit
+        drawLimb(start, joint, baseWidth, bow, palette.trunk)
+        drawLimb(joint, end, baseWidth * 0.52f, bow * 0.6f, palette.trunk)
+        // A twig forks off the joint toward the neighbouring foliage.
+        val twigEnd = Offset(
+            joint.x + (end.x - joint.x) * 0.55f + (jitter(cluster.seed + 2) - 0.5f) * 7f * unit,
+            joint.y + (end.y - joint.y) * 0.55f - 2.4f * unit,
+        )
+        drawLimb(joint, twigEnd, baseWidth * 0.30f, bow * 0.4f, palette.trunk)
     }
 }
 
-/** One pointed leaf: base at [base], tip up, rotated by [angleDeg]. */
+/**
+ * One leaf: base at [base], tip up, rotated by [angleDeg]. Asymmetric
+ * — one shoulder fuller than the other, tip off-axis — so a fan of
+ * them never reads as stamped clip-art.
+ */
 private fun DrawScope.drawLeaf(
     base: Offset,
     length: Float,
@@ -575,12 +697,14 @@ private fun DrawScope.drawLeaf(
     withTransform({ rotate(angleDeg, base) }) {
         val leaf = Path().apply {
             moveTo(base.x, base.y)
-            quadraticBezierTo(
-                base.x - width / 2f, base.y - length * 0.42f,
-                base.x, base.y - length,
+            cubicTo(
+                base.x - width * 0.58f, base.y - length * 0.30f,
+                base.x - width * 0.34f, base.y - length * 0.72f,
+                base.x + width * 0.07f, base.y - length,
             )
-            quadraticBezierTo(
-                base.x + width / 2f, base.y - length * 0.42f,
+            cubicTo(
+                base.x + width * 0.42f, base.y - length * 0.68f,
+                base.x + width * 0.40f, base.y - length * 0.28f,
                 base.x, base.y,
             )
             close()
@@ -590,8 +714,8 @@ private fun DrawScope.drawLeaf(
             drawLine(
                 vein,
                 Offset(base.x, base.y - length * 0.08f),
-                Offset(base.x, base.y - length * 0.86f),
-                strokeWidth = length * 0.045f,
+                Offset(base.x + width * 0.05f, base.y - length * 0.84f),
+                strokeWidth = length * 0.04f,
                 cap = StrokeCap.Round,
             )
         }
@@ -600,37 +724,127 @@ private fun DrawScope.drawLeaf(
 
 private fun DrawScope.drawCluster(
     centre: Offset,
-    designX: Float,
-    designY: Float,
+    cluster: Cluster,
     leafLength: Float,
-    index: Int,
     front: Boolean,
+    sunSide: Float,
     palette: CanopyPalette,
     light: Light,
 ) {
-    // Leaves fan outward from the canopy centre, reaching for light.
-    val outward = (atan2(designX - 50f, -(designY - 34f)) * 180.0 / PI).toFloat()
-    val fan = if (front) listOf(-30f, 0f, 30f) else listOf(-55f, -28f, 0f, 28f, 55f)
-    val colours = if (front) {
-        listOf(palette.leaf, palette.leafLight, palette.leaf, palette.leafLight)
-    } else {
-        listOf(palette.leafDeep, palette.leaf, palette.leafDeep, palette.leaf)
+    // How much sun this cluster catches: the side facing the sun and
+    // the top of the canopy take the light, the far side sits in shade.
+    val facing = ((cluster.x - 49f) / 24f * sunSide).coerceIn(-1f, 1f)
+    val height = ((40f - cluster.y) / 30f).coerceIn(-0.4f, 1f)
+    val sunlit = (0.5f + facing * 0.34f + height * 0.22f).coerceIn(0f, 1f)
+    fun shade(base: Color): Color {
+        val bySun = lerp(
+            lerp(base, palette.leafDeep, (1f - sunlit) * 0.45f),
+            palette.leafLight,
+            sunlit * if (front) 0.38f else 0.14f,
+        )
+        return lerp(bySun, light.color, light.fraction)
     }
-    fan.forEachIndexed { j, offset ->
-        val edgeFactor = 1f - 0.22f * (kotlin.math.abs(offset) / 55f)
-        val variation = 1f + 0.07f * sin(index * 2.39f + j * 1.71f)
-        val length = leafLength * edgeFactor * variation
+    if (!front) {
+        // Under-canopy mass: a rotated, uneven ellipse so gaps between
+        // leaves read as depth, not as holes in a lollipop.
+        val massW = leafLength * (1.55f + jitter(cluster.seed) * 0.35f)
+        val massH = leafLength * (1.05f + jitter(cluster.seed + 4) * 0.30f)
+        withTransform({
+            rotate((jitter(cluster.seed + 8) - 0.5f) * 36f, centre)
+        }) {
+            drawOval(
+                color = shade(palette.leafDeep).copy(alpha = 0.92f),
+                topLeft = Offset(centre.x - massW / 2f, centre.y - massH / 2f),
+                size = Size(massW, massH),
+            )
+        }
+    }
+    // Leaves reach outward from the canopy heart, each at its own
+    // angle and length. No equal fan, no stamped rosette.
+    val outward = (atan2(cluster.x - 49f, -(cluster.y - 34f)) * 180.0 / PI).toFloat()
+    val leafCount = if (front) 5 else 8
+    for (j in 0 until leafCount) {
+        val spread = (j.toFloat() / (leafCount - 1) - 0.5f) *
+            if (front) 96f else 132f
+        val angle = outward + spread +
+            (jitter(cluster.seed + j * 3) - 0.5f) * 26f
+        val length = leafLength *
+            (0.72f + jitter(cluster.seed + j * 5 + 1) * 0.5f) *
+            (1f - abs(spread) / 320f)
+        val baseColor = when ((cluster.seed + j) % 3) {
+            0 -> if (front) palette.leafLight else palette.leaf
+            1 -> palette.leaf
+            else -> if (front) palette.leaf else palette.leafDeep
+        }
+        // Leaf bases scatter inside the cluster instead of sharing
+        // one stamped centre point.
+        val base = Offset(
+            centre.x + (jitter(cluster.seed + j * 7 + 2) - 0.5f) * leafLength * 0.36f,
+            centre.y + (jitter(cluster.seed + j * 11 + 3) - 0.5f) * leafLength * 0.30f,
+        )
         drawLeaf(
-            base = centre,
+            base = base,
             length = length,
-            width = length * if (front) 0.40f else 0.44f,
-            angleDeg = outward + offset,
-            color = lerp(colours[(index + j) % colours.size], light.color, light.fraction),
-            vein = if (front) {
-                lerp(palette.leafDeep, light.color, light.fraction).copy(alpha = 0.45f)
+            width = length * if (front) 0.38f else 0.42f,
+            angleDeg = angle,
+            color = shade(baseColor),
+            vein = if (front && j % 2 == 0) {
+                shade(palette.leafDeep).copy(alpha = 0.40f)
             } else {
                 null
             },
         )
     }
+}
+
+/**
+ * A persimmon, not a glossy dot: squat fruit, a four-lobed calyx on
+ * top, a short stem. No specular highlight.
+ */
+private fun DrawScope.drawFruit(
+    centre: Offset,
+    unit: Float,
+    seed: Int,
+    palette: CanopyPalette,
+    light: Light,
+) {
+    val r = (2.3f + jitter(seed) * 0.5f) * unit
+    val body = lerp(palette.fruit, light.color, light.fraction * 0.5f)
+    drawOval(
+        color = body,
+        topLeft = Offset(centre.x - r, centre.y - r * 0.88f),
+        size = Size(r * 2f, r * 1.76f),
+    )
+    // Shade crescent on the side away from the light.
+    drawArc(
+        color = lerp(body, palette.hero, 0.22f).copy(alpha = 0.55f),
+        startAngle = 55f,
+        sweepAngle = 95f,
+        useCenter = false,
+        topLeft = Offset(centre.x - r * 0.82f, centre.y - r * 0.72f),
+        size = Size(r * 1.64f, r * 1.44f),
+        style = Stroke(width = r * 0.34f, cap = StrokeCap.Round),
+    )
+    // Calyx: four small lobes and a stem, in leaf-deep.
+    val calyx = lerp(palette.leafDeep, light.color, light.fraction)
+    for (k in 0 until 4) {
+        val angle = (k * 90f + 24f + jitter(seed + k) * 18f) * PI / 180.0
+        drawLine(
+            calyx,
+            Offset(centre.x, centre.y - r * 0.82f),
+            Offset(
+                centre.x + (r * 0.62f * cos(angle)).toFloat(),
+                centre.y - r * 0.82f + (r * 0.30f * sin(angle)).toFloat(),
+            ),
+            strokeWidth = r * 0.30f,
+            cap = StrokeCap.Round,
+        )
+    }
+    drawLine(
+        palette.trunk,
+        Offset(centre.x, centre.y - r * 0.85f),
+        Offset(centre.x + r * 0.22f, centre.y - r * 1.45f),
+        strokeWidth = r * 0.26f,
+        cap = StrokeCap.Round,
+    )
 }

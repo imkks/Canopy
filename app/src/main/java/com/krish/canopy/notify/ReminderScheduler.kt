@@ -130,7 +130,7 @@ object ReminderScheduler {
             "Check-in reminders",
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Gentle morning and evening check-in nudges from Canopy."
+            description = "One reminder in the morning, one in the evening, at the times you set"
             enableVibration(false)
         }
         manager.createNotificationChannel(channel)

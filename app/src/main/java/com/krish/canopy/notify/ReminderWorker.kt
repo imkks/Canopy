@@ -39,15 +39,17 @@ class ReminderWorker(
     private fun postNotification(context: Context, kind: String) {
         val morning = kind == ReminderScheduler.KIND_MORNING
         val day = java.time.LocalDate.now().toEpochDay()
+        // Plain and specific. The worker only knows morning or evening,
+        // so no copy here names a hard hour it does not have.
         val morningCopy = listOf(
-            "Set today's intention" to "One line: what are you protecting today? Takes 30 seconds.",
-            "Check your danger window" to "Open Today and look at your plan before the hard hour, not during it.",
-            "Water, walk, then phone" to "Start with the body. Your first task is on the Today screen.",
+            "One line for today" to "What are you protecting today? Write it before the hard hour, not during it",
+            "Today's plan" to "Look at your plan now, while the day is still easy to arrange",
+            "Start with the body" to "Water and a short walk first. Your first task is on Today",
         )
         val eveningCopy = listOf(
-            "Evening check-in" to "Mood, temptation, why and when. Two minutes, keeps the pattern honest.",
-            "Close the day" to "Log today while you remember it. Tomorrow's plan uses this.",
-            "One honest line" to "What helped today? Write it in the check-in so future-you can reuse it.",
+            "Evening check-in" to "Mood, temptation, why and when. Two minutes",
+            "Close the day" to "Log today while you remember it. Tomorrow's plan uses this line",
+            "One honest line" to "What helped today? Put it in the check-in for the next hard hour",
         )
         val (title, body) = (if (morning) morningCopy else eveningCopy)[(day % 3).toInt()]
 

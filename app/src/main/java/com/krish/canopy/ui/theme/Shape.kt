@@ -4,20 +4,24 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 
 // Geometry tokens. Design standard: unslop by Damir Sokolovsky
 // (@heydamir), CC BY 4.0 — spacing, radius and motion values adapted
 // from tokens.md to dp.
 //
-// Pass 1, spacing: everything on a 4dp grid. Same thing, same size.
-// Space inside a group is smaller than space between groups, so a list
-// reads as one block and sections read as separate ones. A section
-// label sits 24dp above its items' gap and 8dp below itself.
+// v4 second cycle: v3 was clean but templated — Dawn ran a second
+// radius system (10/16) against Editorial/Midnight (8/12), panels
+// collapsed into cards, and nothing encoded nested radius, so screens
+// improvised 4/6/10/50dp. One geometry now serves all three themes;
+// themes differ in ramp, accent and type voice, not in corner maths.
 
 /** The 4dp spacing scale. No one-off values like 13dp or 18dp. */
 object CanopySpace {
+    val s2: Dp = 2.dp // optical nudge inside a small control only
     val s4: Dp = 4.dp // inside a control, icon to label nudges
     val s8: Dp = 8.dp // between related items, label to its list
     val s12: Dp = 12.dp // between groups
@@ -34,6 +38,52 @@ object CanopySpace {
 
     /** Card padding. One padding for every sibling card. */
     val cardPadding: Dp = s20
+
+    /** Minimum height of a ledger/list row. Same row, same height. */
+    val rowMinHeight: Dp = 56.dp
+
+    /** Height of the one bar-chart plot area. */
+    val chartHeight: Dp = 80.dp
+}
+
+/**
+ * Radius by size, one system: control 8, card 12, panel 16. A pill is
+ * not a radius choice; [track] exists only where the shape truly is a
+ * track or ring (progress track, day line, switch thumb path).
+ * Nested radius: inner = outer - padding, never below 4 — a control
+ * inside a card with 4dp between them takes [nested] of 8, not a
+ * fresh guess.
+ */
+object CanopyRadius {
+    val control: Dp = 8.dp
+    val card: Dp = 12.dp
+    val panel: Dp = 16.dp
+
+    val controlShape: RoundedCornerShape = RoundedCornerShape(control)
+    val cardShape: RoundedCornerShape = RoundedCornerShape(card)
+    val panelShape: RoundedCornerShape = RoundedCornerShape(panel)
+
+    /** Full-round, for tracks and rings only. Never buttons or cards. */
+    val trackShape: Shape = RoundedCornerShape(percent = 50)
+
+    /** Inner radius for an element [padding] inside an [outer] corner. */
+    fun nested(outer: Dp, padding: Dp): Dp = max(4.dp, outer - padding)
+
+    /** [nested] as a shape, ready to clip or border with. */
+    fun nestedShape(outer: Dp, padding: Dp): Shape =
+        RoundedCornerShape(nested(outer, padding))
+}
+
+/** Stroke weights. Hairlines carry separation; nothing thicker shouts. */
+object CanopyStroke {
+    /** Divider and card border. Pair with text colour at 8% opacity. */
+    val hairline: Dp = 1.dp
+
+    /** Marginal rule beside a note. The thickest line in the chrome. */
+    val rule: Dp = 2.dp
+
+    /** Progress/day-line track weight. */
+    val track: Dp = 4.dp
 }
 
 /**
@@ -62,45 +112,40 @@ object CanopyMotion {
     const val menuMs: Int = 200 // menus, popovers, small reveals
     const val enterMs: Int = 400 // entrances, sheets, layout changes
 
+    /** Stagger between entering items, at most six items. */
+    const val staggerMs: Int = 48
+
     /** Life Tree growth. Longer because growth is the point. */
     const val growthMs: Int = 500
 }
 
-// Pass 7, details: radius by size, two radii per theme. Controls 8 to
-// 10, cards 12 to 16. Nested radius: inner = outer - padding, never
-// below 4. Not everything is a pill — in fact nothing is, any more.
-internal fun canopyShapes(choice: CanopyThemeChoice): Shapes = when (choice) {
-    // Editorial and Midnight share the tighter print/instrument radii.
-    CanopyThemeChoice.EDITORIAL, CanopyThemeChoice.MIDNIGHT -> Shapes(
-        extraSmall = RoundedCornerShape(8.dp),
-        small = RoundedCornerShape(8.dp), // controls: buttons, chips, rows
-        medium = RoundedCornerShape(12.dp), // cards
-        large = RoundedCornerShape(12.dp),
-        extraLarge = RoundedCornerShape(12.dp), // panels
-    )
-    // Dawn is the same system with a softer hand.
-    CanopyThemeChoice.DAWN -> Shapes(
-        extraSmall = RoundedCornerShape(10.dp),
-        small = RoundedCornerShape(10.dp),
-        medium = RoundedCornerShape(16.dp),
-        large = RoundedCornerShape(16.dp),
-        extraLarge = RoundedCornerShape(16.dp),
-    )
-}
+// Material shape roles mapped onto the one radius system, identical
+// for Editorial, Midnight and Dawn. extraSmall/small are controls,
+// medium is a card, large/extraLarge are panels (hero, sheet).
+internal fun canopyShapes(choice: CanopyThemeChoice): Shapes = Shapes(
+    extraSmall = CanopyRadius.controlShape,
+    small = CanopyRadius.controlShape,
+    medium = CanopyRadius.cardShape,
+    large = CanopyRadius.panelShape,
+    extraLarge = CanopyRadius.panelShape,
+)
 
 /** Editorial shapes, for call sites that read the token directly. */
 val CanopyShapes: Shapes = canopyShapes(CanopyThemeChoice.EDITORIAL)
 
 /** Card radius token. Prefer MaterialTheme.shapes.medium in new code. */
-val CardShape = RoundedCornerShape(12.dp)
+val CardShape = RoundedCornerShape(CanopyRadius.card)
 
-/** Hero radius token. Prefer MaterialTheme.shapes.medium in new code. */
-val HeroShape = RoundedCornerShape(12.dp)
+/** Hero/panel radius token. Prefer MaterialTheme.shapes.large in new code. */
+val HeroShape = RoundedCornerShape(CanopyRadius.panel)
+
+/** Track/ring shape. The only full-round shape in the system. */
+val TrackShape = RoundedCornerShape(percent = 50)
 
 /**
- * Former pill radius. Pills everywhere were a slop sign, so this now
+ * Former pill radius. Pills everywhere were a slop sign, so this
  * resolves to the control radius and existing call sites quietly join
- * the system. Prefer MaterialTheme.shapes.small in new code.
+ * the system. A true track should read [TrackShape] and say so.
  */
-@Deprecated("Pills are out; use MaterialTheme.shapes.small")
-val PillShape = RoundedCornerShape(8.dp)
+@Deprecated("Pills are out; use MaterialTheme.shapes.small, or TrackShape for a real track")
+val PillShape = RoundedCornerShape(CanopyRadius.control)

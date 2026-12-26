@@ -1,8 +1,8 @@
 package com.krish.canopy.ui.screens
 
 /*
- * Lane D: Progress / open-info / Profile, unslop rebuild.
- * Direction, audit and per-pass report: UNSLOP-AUDIT-lane-d.md (unslop by
+ * Lane C, Canopy v4 unslop second cycle: Progress / open-info / Profile.
+ * Direction, signs and per-pass report: UNSLOP-V4-lane-c.md (unslop by
  * Damir Sokolovsky, CC BY 4.0).
  *
  * Everything is derived from AppState on-device: no fake stats, no
@@ -23,7 +23,6 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -41,38 +40,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -104,6 +91,11 @@ import com.krish.canopy.ui.AppViewModel
 import com.krish.canopy.ui.theme.CanopyThemeChoice
 import com.krish.canopy.ui.Route
 import com.krish.canopy.ui.components.LifeTree
+import com.krish.canopy.ui.components.PrimaryButton
+import com.krish.canopy.ui.components.QuietButton
+import com.krish.canopy.ui.components.SecondaryButton
+import com.krish.canopy.ui.theme.CanopyIcon
+import com.krish.canopy.ui.theme.canopy
 import com.krish.canopy.ui.components.lifeTreeStageName
 import java.time.Instant
 import java.time.LocalDate
@@ -159,9 +151,9 @@ private fun PColumn(content: @Composable () -> Unit) {
         Modifier.fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) { content(); Spacer(Modifier.height(40.dp)) }
+            .padding(horizontal = 24.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { content(); Spacer(Modifier.height(32.dp)) }
 }
 
 @Composable
@@ -169,9 +161,9 @@ private fun PHeader(title: String, sub: String, back: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (back != null) {
             IconButton(onClick = back, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back",
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp))
+                    modifier = Modifier.size(CanopyIcon.size))
             }
             Spacer(Modifier.width(4.dp))
         }
@@ -191,7 +183,7 @@ private fun PHeader(title: String, sub: String, back: (() -> Unit)? = null) {
 /** Plain group on the background. Grouping is space and hairlines. */
 @Composable
 private fun PCard(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp),
+    Column(Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         content()
     }
@@ -201,18 +193,17 @@ private fun PCard(content: @Composable () -> Unit) {
 @Composable
 private fun PSection(title: String, sub: String? = null) {
     Column {
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onBackground)
         if (sub != null) {
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(4.dp))
             Text(sub, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(Modifier.height(4.dp))
     }
 }
 
@@ -223,58 +214,36 @@ private fun PPrimaryButton(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    Button(
-        onClick = onClick, enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        shape = RoundedCornerShape(10.dp),
-        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold)
-    }
+    PrimaryButton(text, onClick, Modifier.fillMaxWidth(), enabled, icon)
 }
 
 @Composable
 private fun PSecondaryButton(text: String, icon: ImageVector? = null, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        shape = RoundedCornerShape(10.dp),
-        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium)
-    }
+    SecondaryButton(text, onClick, Modifier.fillMaxWidth(), true, icon)
 }
 
 @Composable
-private fun EmptyNote(icon: ImageVector, title: String, body: String) {
-    Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp).padding(top = 2.dp))
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground)
-            Text(body, style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun EmptyNote(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    // Icon parameter kept for call sites; empty states are type and,
+    // where one exists, the next action.
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground)
+        Text(body, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.height(4.dp))
+            PPrimaryButton(actionLabel, onClick = onAction)
         }
     }
 }
@@ -289,8 +258,8 @@ private fun MetricRow(label: String, value: String, sub: String? = null) {
             },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(label, style = MaterialTheme.typography.bodyLarge,
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onBackground)
                 if (sub != null) {
@@ -299,18 +268,19 @@ private fun MetricRow(label: String, value: String, sub: String? = null) {
                 }
             }
             Spacer(Modifier.width(16.dp))
-            Text(value, fontWeight = FontWeight.SemiBold,
+            Text(value, fontWeight = FontWeight.Medium,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFeatureSettings = "tnum"),
-                color = MaterialTheme.colorScheme.onBackground)
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
 /**
- * Thin count bar. Neutral steps, with the accent only on the leading
- * item, so one thing per chart leads.
+ * Count as a ledger row: label, then count with its reference. The
+ * leading row carries the accent in its figure only. No bar per row.
  */
 @Composable
 private fun CountBar(
@@ -320,27 +290,28 @@ private fun CountBar(
     total: Int,
     accent: Boolean = false,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics {
+                contentDescription = "$label logged $count times" +
+                    if (total > 0) " of $total" else ""
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(label, Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (accent) FontWeight.SemiBold else FontWeight.Normal,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (accent) FontWeight.Medium else FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onBackground)
             Text(
                 if (total > 0) "$count of $total" else "$count",
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontFeatureSettings = "tnum"),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (accent) FontWeight.Medium else FontWeight.Normal,
+                color = if (accent) MaterialTheme.canopy.accent
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        LinearProgressIndicator(
-            progress = { if (max <= 0) 0f else count.toFloat() / max.toFloat() },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50.dp))
-                .semantics { contentDescription = "$label logged $count times" },
-            color = if (accent) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -372,7 +343,8 @@ private fun LineChart(
             yTicks.sortedDescending().forEach { tick ->
                 Text(
                     if (tick == tick.roundToInt().toFloat()) "${tick.roundToInt()}" else fmt1(tick.toDouble()),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -388,8 +360,7 @@ private fun LineChart(
                 yTicks.forEach { tick ->
                     drawLine(grid, Offset(0f, yFor(tick)), Offset(size.width, yFor(tick)), 1f)
                 }
-                drawLine(axis, Offset(0f, 0f), Offset(0f, size.height), 2f)
-                drawLine(axis, Offset(0f, size.height), Offset(size.width, size.height), 2f)
+                drawLine(axis, Offset(0f, size.height), Offset(size.width, size.height), 1f)
                 series.forEach { s ->
                     val n = s.points.size
                     if (n == 0) return@forEach
@@ -402,9 +373,11 @@ private fun LineChart(
                         } else {
                             val p = Offset(xFor(i), yFor(v.coerceIn(minY, maxY)))
                             prev?.let {
-                                drawLine(s.color, it, p, strokeWidth = 3f, cap = StrokeCap.Round)
+                                drawLine(s.color, it, p, strokeWidth = 2f, cap = StrokeCap.Butt)
                             }
-                            drawCircle(s.color, radius = 5f, center = p)
+                            if (i == s.points.lastIndex) {
+                                drawCircle(s.color, radius = 4f, center = p)
+                            }
                             prev = p
                         }
                     }
@@ -423,7 +396,7 @@ private fun LineChart(
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             series.forEach { s ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(s.color))
+                    Box(Modifier.width(16.dp).height(2.dp).background(s.color))
                     Spacer(Modifier.width(8.dp))
                     Text(s.label, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -452,7 +425,7 @@ private data class Adaptation(
 private fun GrowthRings(dims: List<Pair<String, Int>>, overall: Int) {
     val track = MaterialTheme.colorScheme.surfaceVariant
     val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.canopy.accent
     val weakest = dims.minByOrNull { it.second }?.first
     Box(
         Modifier.size(152.dp).semantics {
@@ -463,7 +436,7 @@ private fun GrowthRings(dims: List<Pair<String, Int>>, overall: Int) {
     ) {
         Canvas(Modifier.size(152.dp)) {
             val stroke = 8.dp.toPx()
-            val gap = 5.dp.toPx()
+            val gap = 4.dp.toPx()
             dims.forEachIndexed { index, (label, value) ->
                 val inset = stroke / 2 + index * (stroke + gap)
                 val ringSize = androidx.compose.ui.geometry.Size(
@@ -473,7 +446,7 @@ private fun GrowthRings(dims: List<Pair<String, Int>>, overall: Int) {
                 drawArc(track, -90f, 360f, false,
                     topLeft = Offset(inset, inset), size = ringSize,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(
-                        width = stroke, cap = StrokeCap.Round))
+                        width = stroke, cap = StrokeCap.Butt))
                 drawArc(
                     if (label == weakest) accent else neutral,
                     -90f, 360f * value.coerceIn(0, 100) / 100f, false,
@@ -487,7 +460,7 @@ private fun GrowthRings(dims: List<Pair<String, Int>>, overall: Int) {
             Text("$overall%",
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onBackground)
             Text("overall", style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
@@ -552,7 +525,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     title = "Move a reminder before your $peakWhen window",
                     body = "Most urges this week landed in the $peakWhen. A " +
                         "${timeLabel(hour, 0)} reminder puts your reasons in front of you " +
-                        "before that window opens, instead of after it.",
+                        "before that window opens, instead of after it",
                     actionLabel = if (already) "Already in place" else "Set ${timeLabel(hour, 0)} reminder",
                     alreadyInPlace = already,
                 ) {
@@ -571,7 +544,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     title = "Turn on the evening check-in reminder",
                     body = "You checked in ${weekCheckIns.size} of the last 7 days. " +
                         "The weekly review only gets sharper with daily entries, and the " +
-                        "evening check-in is where when/why gets logged.",
+                        "evening check-in is where when and why get logged",
                     actionLabel = if (already) "Already in place" else "Enable evening reminder",
                     alreadyInPlace = already,
                 ) {
@@ -584,7 +557,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 Adaptation(
                     title = "Add a $peakWhy plan to your reasons",
                     body = "$peakWhy was your most-logged trigger this week. Adding " +
-                        "\"$line\" to your reasons makes it resurface on the SOS screen.",
+                        "\"$line\" to your reasons makes it resurface on the SOS screen",
                     actionLabel = if (already) "Already in place" else "Add to my reasons",
                     alreadyInPlace = already,
                 ) {
@@ -601,7 +574,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 Adaptation(
                     title = "Keep the morning reminder on",
                     body = "Nothing in this week points to one fix. A morning reminder " +
-                        "keeps your reasons visible at the start of the day.",
+                        "keeps your reasons visible at the start of the day",
                     actionLabel = if (already) "Already in place" else "Enable morning reminder",
                     alreadyInPlace = already,
                 ) {
@@ -613,7 +586,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     var adaptationApplied by remember(adaptation.title) { mutableStateOf(false) }
 
     PColumn {
-        PHeader("Progress", "From your own logs, on this phone")
+        PHeader("Progress", "Day $streak, from your own logs on this phone")
 
         // The moment: day numeral and the Life Tree. Everything else on
         // this screen is quiet chrome around them.
@@ -631,7 +604,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 Text(
                     "${lifeTreeStageName(stage)}, stage ${stage + 1} of 6",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
@@ -648,35 +621,28 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         }
 
         if (reachedToday != null) {
-            Row(Modifier.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.Top) {
-                Icon(Icons.Filled.EmojiEvents, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp).padding(top = 2.dp))
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f),
+            Column(Modifier.padding(vertical = 8.dp)) {
+                Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Milestone reached today, $reachedToday days",
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground)
                     Text(
                         if (state.profile.letter.isNotBlank())
-                            "Your letter to future you is in Profile. Today is a good day to reread it."
-                        else "Write a short letter to future you in Profile, so a hard day has something concrete to reread.",
+                            "Your letter to future you is in Profile, today is a good day to reread it"
+                        else "Write a short letter to future you in Profile, so a hard day has something concrete to reread",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(onClick = { nav(Route.Profile) }) {
-                        Text("Open Profile")
-                    }
+                    QuietButton("Open Profile", onClick = { nav(Route.Profile) })
                 }
             }
         }
 
         // -------------------------------------------------- growth rings
         PSection("Growth rings",
-            "Five dimensions from what you log. The accent ring is the weakest")
+            "Five dimensions from what you log, weakest ring in the accent")
         Row(verticalAlignment = Alignment.CenterVertically) {
             GrowthRings(dims = dims, overall = overall)
             Spacer(Modifier.width(20.dp))
@@ -695,13 +661,13 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             Text(label, Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (label == weakest)
-                                    FontWeight.SemiBold else FontWeight.Normal,
+                                    FontWeight.Medium else FontWeight.Normal,
                                 color = MaterialTheme.colorScheme.onBackground)
                             Text("$value%",
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontFeatureSettings = "tnum"),
                                 color = if (label == weakest)
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.canopy.accent
                                 else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         HorizontalDivider(
@@ -711,10 +677,10 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             }
         }
         Text(
-            "Honest note: \"rewired\" is a metaphor, not a brain measurement. " +
-                "These percentages are an activity score from your streak, " +
-                "check-ins, SOS wins, lessons, exercises, worksheets, journal " +
-                "and blocker use. A low number early on just means few logs so far.",
+            "\"Rewired\" is a metaphor, not a brain measurement. These " +
+                "percentages are an activity score from your streak, check-ins, " +
+                "SOS wins, lessons, exercises, worksheets, journal and blocker " +
+                "use. A low number early on just means few logs so far",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -725,34 +691,22 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         PCard {
             if (weekCheckIns.isEmpty() && weekSos.isEmpty()) {
                 EmptyNote(
-                    Icons.Filled.CalendarMonth,
+                    Icons.Outlined.CalendarMonth,
                     "Nothing logged in the last 7 days",
-                    "One check-in starts the review: it records mood, and " +
+                    "One check-in starts the review, it records mood and " +
                         "whether you were tempted, when, and why. SOS " +
-                        "sessions count here too.",
+                        "sessions count here too",
+                    actionLabel = "Do today's check-in",
+                    onAction = { nav(Route.CheckIn) },
                 )
-                PPrimaryButton("Do today's check-in") { nav(Route.CheckIn) }
             } else {
-                Text(
-                    "${weekCheckIns.size} of 7 check-ins, tempted $temptedDays " +
-                        "days, ${weekSos.size} SOS sessions " +
-                        "($weekWins ridden out, $weekSlips supportive resets)" +
-                        (weekWhy.firstOrNull()?.let {
-                            ". Most urges were ${it.first}"
-                        } ?: "") +
-                        (weekWhen.firstOrNull()?.let {
-                            ", clustered in the ${it.first}"
-                        } ?: ""),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 Text("One change for next week",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(adaptation.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onBackground)
                 Text(adaptation.body, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -760,18 +714,30 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     text = if (adaptationApplied) "Applied" else adaptation.actionLabel,
                     enabled = !adaptation.alreadyInPlace && !adaptationApplied,
                     icon = if (adaptationApplied || adaptation.alreadyInPlace)
-                        Icons.Filled.Check else Icons.Filled.Notifications,
+                        Icons.Outlined.Check else Icons.Outlined.Notifications,
                 ) {
                     adaptation.apply()
                     adaptationApplied = true
                 }
                 Text(
-                    "Derived from the last 7 days each time you open this " +
-                        "screen, so it updates as your logs change",
+                    "From the last 7 days, recomputed each time you open this screen",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
+                Text(
+                    "${weekCheckIns.size} of 7 check-ins, tempted $temptedDays " +
+                        "days, ${weekSos.size} SOS sessions " +
+                        "($weekWins ridden out, $weekSlips supportive resets)" +
+                        (weekWhy.firstOrNull()?.let {
+                            ", most urges were ${it.first}"
+                        } ?: "") +
+                        (weekWhen.firstOrNull()?.let {
+                            ", clustered in the ${it.first.lowercase()}"
+                        } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Column {
                     MetricRow("Check-ins", "${weekCheckIns.size} of 7 days")
                     MetricRow("Days you were tempted", "$temptedDays",
@@ -788,12 +754,11 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             "Across ${weekCheckIns.size} check-ins this week")
                     }
                 }
-                Text("Why urges showed up", fontWeight = FontWeight.SemiBold,
+                Text("Why urges showed up", fontWeight = FontWeight.Medium,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground)
                 if (weekWhy.isEmpty()) {
-                    Text("No why logged yet. Marking tempted in a check-in, " +
-                        "or naming a trigger in SOS, fills this in.",
+                    Text("No why logged yet, marking tempted in a check-in or naming a trigger in SOS fills this in",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
@@ -803,7 +768,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             accent = index == 0)
                     }
                 }
-                Text("When they showed up", fontWeight = FontWeight.SemiBold,
+                Text("When they showed up", fontWeight = FontWeight.Medium,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground)
                 if (weekWhen.isEmpty()) {
@@ -821,16 +786,18 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         }
 
         // ------------------------------------------------ calendar heatmap
-        PSection("Last 35 days", "Darker means more logged activity that day")
+        PSection("Last 35 days", "Darker means more logged that day, reset days keep their history")
         PCard {
             val checkInDays = state.checkIns.map { it.dateEpochDay }.toSet()
             val sosByDay = state.sosSessions.groupBy { epochDayOf(it.timestampMillis) }
             val slipDays = state.sosSessions.filter { it.outcome == "slipped" }
                 .map { epochDayOf(it.timestampMillis) }.toSet()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("M", "T", "W", "T", "F", "S", "S").forEach { d ->
-                    Text(d, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach { d ->
+                    Text(d, Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
             // Align the 35-day window to weeks starting Monday.
@@ -870,11 +837,11 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             } + if (day == today) ", today" else ""
                             Box(
                                 Modifier.weight(1f).height(40.dp)
-                                    .clip(RoundedCornerShape(6.dp)).background(bg)
+                                    .clip(MaterialTheme.shapes.small).background(bg)
                                     .then(
                                         if (day == today) Modifier.border(
-                                            2.dp, MaterialTheme.colorScheme.primary,
-                                            RoundedCornerShape(6.dp),
+                                            2.dp, MaterialTheme.canopy.accent,
+                                            MaterialTheme.shapes.small,
                                         ) else Modifier,
                                     )
                                     .semantics { contentDescription = label },
@@ -882,7 +849,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             ) {
                                 Text("${LocalDate.ofEpochDay(day).dayOfMonth}",
                                     style = MaterialTheme.typography.labelMedium, color = fg,
-                                    fontWeight = if (day == today) FontWeight.SemiBold
+                                    fontWeight = if (day == today) FontWeight.Medium
                                         else FontWeight.Normal)
                             }
                         }
@@ -897,31 +864,45 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     "Two or more logged entries")
                 LegendSwatch(MaterialTheme.colorScheme.errorContainer,
                     "Supportive reset day, history kept")
-                Text("Pale cell is a clean day with nothing logged. " +
-                    "The outlined cell is today.",
+                Text("Pale cell is a clean day with nothing logged, outlined cell is today",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
-        // ------------------------------------------------ charts
-        PSection("Mood, last 14 days", "From check-ins, scale 1 to 5, gaps are days with no check-in")
+        // ------------------------------------------------ mood ledger
+        PSection("Mood, last 14 days", "From check-ins, scale 1 to 5")
         PCard {
-            val moodByDay = state.checkIns.associate { it.dateEpochDay to it.mood.coerceIn(1, 5) }
-            val moodPoints = ((today - 13)..today).map { moodByDay[it]?.toFloat() }
-            if (moodPoints.all { it == null }) {
-                EmptyNote(Icons.Filled.BarChart, "No mood data yet",
-                    "Check in this evening and your mood line starts here.")
-                PSecondaryButton("Do today's check-in") { nav(Route.CheckIn) }
+            val moodNow = state.checkIns.filter { it.dateEpochDay in (today - 13)..today }
+            val moodBefore = state.checkIns.filter {
+                it.dateEpochDay in (today - 27)..(today - 14)
+            }
+            if (moodNow.isEmpty()) {
+                EmptyNote(Icons.Outlined.BarChart, "No mood logged yet",
+                    "Check in tonight and the first mood figure lands here, " +
+                        "with the previous 14 days as its reference",
+                    actionLabel = "Do today's check-in",
+                    onAction = { nav(Route.CheckIn) })
             } else {
-                LineChart(
-                    series = listOf(ChartSeries("Mood", moodPoints,
-                        MaterialTheme.colorScheme.primary)),
-                    minY = 1f, maxY = 5f, yTicks = listOf(1f, 2f, 3f, 4f, 5f),
-                    xStart = dayLabel(today - 13), xEnd = dayLabel(today),
-                    description = "Mood chart, last 14 days, " +
-                        "${moodPoints.count { it != null }} check-ins plotted",
-                )
+                val avgNow = moodNow.map { it.mood.coerceIn(1, 5) }.average()
+                Column {
+                    MetricRow(
+                        "Average mood", "${fmt1(avgNow)} of 5",
+                        if (moodBefore.isEmpty()) {
+                            "Across ${moodNow.size} check-ins, no earlier 14 days to compare"
+                        } else {
+                            val avgBefore = moodBefore.map {
+                                it.mood.coerceIn(1, 5)
+                            }.average()
+                            "Across ${moodNow.size} check-ins, " +
+                                "${fmt1(avgBefore)} of 5 in the 14 days before"
+                        },
+                    )
+                    MetricRow(
+                        "Days checked in", "${moodNow.size} of 14",
+                        "Tempted on ${moodNow.count { it.tempted }} of those days",
+                    )
+                }
             }
         }
 
@@ -929,16 +910,18 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         PCard {
             val recent = state.sosSessions.sortedBy { it.timestampMillis }.takeLast(10)
             if (recent.isEmpty()) {
-                EmptyNote(Icons.Filled.Bolt, "No SOS sessions yet",
+                EmptyNote(Icons.Outlined.Bolt, "No SOS sessions yet",
                     "When you ride out an urge with SOS, the before and after " +
-                        "intensity lands here so you can see the drop.")
+                        "intensity lands here so you can see the drop",
+                    actionLabel = "Open Tools",
+                    onAction = { nav(Route.Tools) })
             } else {
                 LineChart(
                     series = listOf(
                         ChartSeries("Before", recent.map { it.intensityBefore.toFloat() },
                             MaterialTheme.colorScheme.onSurfaceVariant),
                         ChartSeries("After", recent.map { it.intensityAfter.toFloat() },
-                            MaterialTheme.colorScheme.primary),
+                            MaterialTheme.canopy.accent),
                     ),
                     minY = 0f, maxY = 10f, yTicks = listOf(0f, 5f, 10f),
                     xStart = dayLabel(epochDayOf(recent.first().timestampMillis)),
@@ -964,32 +947,35 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 limit = 4,
             )
             if (allWhy.isEmpty() && allWhen.isEmpty()) {
-                EmptyNote(Icons.Filled.Schedule, "No patterns yet",
-                    "Patterns need a few logged urges. Naming the trigger in SOS " +
-                        "and marking tempted in check-ins is all it takes.")
+                EmptyNote(Icons.Outlined.Schedule, "No patterns yet",
+                    "Patterns need a few logged urges, naming the trigger in " +
+                        "SOS and marking tempted in check-ins is all it takes",
+                    actionLabel = "Do today's check-in",
+                    onAction = { nav(Route.CheckIn) })
             } else {
                 if (allWhy.isNotEmpty()) {
-                    Text("Why", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+                    Text("Why", fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                     val total = allWhy.sumOf { it.second }
                     allWhy.forEachIndexed { index, (label, count) ->
                         CountBar(label, count, allWhy.first().second, total,
                             accent = index == 0)
                     }
-                    Text("Plan support around ${allWhy.first().first} first, it is " +
+                    Text("Plan support around ${allWhy.first().first} first, " +
                         "your most-logged trigger",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (allWhen.isNotEmpty()) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("When", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+                    Text("When", fontWeight = FontWeight.Medium, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                     val total = allWhen.sumOf { it.second }
                     allWhen.forEachIndexed { index, (label, count) ->
                         CountBar(label, count, allWhen.first().second, total,
                             accent = index == 0)
                     }
-                    Text("Danger window is the ${allWhen.first().first}. A reminder just " +
-                        "before it is set from the weekly checkup above, or in Profile",
+                    Text("Danger window is the ${allWhen.first().first.lowercase()}, " +
+                        "a reminder just before it is set from the weekly checkup " +
+                        "above, or in Profile",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -997,61 +983,70 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         }
 
         // ------------------------------------------------ milestones ladder
-        PSection("Milestones", "Earned by streak days, a reset restarts the streak, not your history")
+        PSection("Milestones", "Earned by streak days, a reset restarts the streak, not the history")
         PCard {
             milestones.forEachIndexed { index, (days, earned) ->
-                Row(
-                    Modifier.fillMaxWidth().semantics {
-                        contentDescription = "$days day milestone" +
-                            if (earned) ", earned" else ", $streak of $days days"
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        if (earned) Icons.Filled.EmojiEvents else Icons.Filled.Schedule,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row {
-                            Text("$days days", Modifier.weight(1f),
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface)
-                            Text(
-                                when {
-                                    earned && days == streak -> "Reached today"
-                                    earned -> "Earned"
-                                    else -> "$streak of $days"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (earned) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (earned) FontWeight.SemiBold else FontWeight.Normal,
-                            )
-                        }
-                        if (!earned) {
-                            LinearProgressIndicator(
-                                progress = { (streak.toFloat() / days).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth().height(6.dp)
-                                    .clip(RoundedCornerShape(50.dp)),
-                                color = if (days == nextMilestone)
-                                    MaterialTheme.colorScheme.primary
+                Column(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics {
+                            contentDescription = "$days day milestone" +
+                                if (earned) ", earned" else ", $streak of $days days"
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("$days days", Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            when {
+                                earned && days == streak -> "Reached today"
+                                earned -> "Earned"
+                                else -> "$streak of $days"
+                            },
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = "tnum"),
+                            color = if (earned) MaterialTheme.canopy.accent
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    if (!earned && days == nextMilestone) {
+                        val track = MaterialTheme.colorScheme.outlineVariant
+                        val accent = MaterialTheme.canopy.accent
+                        Canvas(
+                            Modifier.fillMaxWidth().height(8.dp).semantics {
+                                contentDescription =
+                                    "$streak of $days days to the next milestone"
+                            },
+                        ) {
+                            val y = size.height / 2f
+                            drawLine(
+                                track,
+                                androidx.compose.ui.geometry.Offset(0f, y),
+                                androidx.compose.ui.geometry.Offset(size.width, y), 2f,
+                            )
+                            drawLine(
+                                accent,
+                                androidx.compose.ui.geometry.Offset(0f, y),
+                                androidx.compose.ui.geometry.Offset(
+                                    size.width * (streak.toFloat() / days)
+                                        .coerceIn(0f, 1f), y,
+                                ), 4f,
                             )
                         }
+                        Spacer(Modifier.height(12.dp))
                     }
-                }
-                if (index < milestones.lastIndex) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    if (index < milestones.lastIndex) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant)
+                    }
                 }
             }
         }
 
         // ------------------------------------------------ local metrics
-        PSection("Local metrics", "Counters from this phone only, nothing is uploaded")
+        PSection("Local metrics", "Counters from this phone only, nothing uploaded")
         PCard {
             val checkInDayCount = state.checkIns.map { it.dateEpochDay }.distinct().count()
             val checkInPct = if (streak <= 0) 0
@@ -1068,23 +1063,24 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 else "${fmt1(avgBefore)} to ${fmt1(avgAfter)}")
             MetricRow("Top trigger",
                 Logic.topTrigger(state.sosSessions) ?: "No data yet")
-            MetricRow("Journal entries", "${state.journal.size}")
-            MetricRow("Lessons completed", "${state.completedLessons.size}")
-            MetricRow("Exercises completed", "${state.completedExercises.size}")
-            MetricRow("Worksheets answered", "${state.worksheetAnswers.size}")
+            MetricRow("Journal entries", "${state.journal.size}", "On this phone only")
+            MetricRow("Lessons completed", "${state.completedLessons.size}", "In the Learn library")
+            MetricRow("Exercises completed", "${state.completedExercises.size}", "Logged from Tools")
+            MetricRow("Worksheets answered", "${state.worksheetAnswers.size}", "Answers stay on this phone")
             MetricRow("Blocker entries on",
-                "${state.blockerItems.count { it.enabled && !it.allowed }}")
-            MetricRow("Mind points", "${state.profile.mindPoints}")
+                "${state.blockerItems.count { it.enabled && !it.allowed }}",
+                "Guarded sites and keywords")
+            MetricRow("Mind points", "${state.profile.mindPoints}",
+                "Earned from check-ins, SOS wins and lessons")
             }
-            PSecondaryButton("Share metrics summary", Icons.Filled.Share) {
+            PSecondaryButton("Share metrics summary", Icons.Outlined.Share) {
                 shareText(context, "Canopy metrics", metricsSummary(state, today))
             }
-            PSecondaryButton("Share full data export (JSON)", Icons.Filled.Share) {
-                shareText(context, "Canopy data export", vm.exportJson())
-            }
+            QuietButton("Share full data export as JSON",
+                onClick = { shareText(context, "Canopy data export", vm.exportJson()) })
             Text("Sharing sends the text to an app you pick. The full export " +
-                "contains your journal and check-ins, so pick the destination carefully. " +
-                "Saving to a file instead is in Profile.",
+                "contains your journal and check-ins, so pick the destination " +
+                "carefully, saving to a file instead is in Profile",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -1094,7 +1090,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         val history = buildList {
             state.sosSessions.forEach { s ->
                 add(epochDayOf(s.timestampMillis) to Triple(
-                    Icons.Filled.Bolt,
+                    Icons.Outlined.Bolt,
                     "SOS, ${s.trigger.ifBlank { "urge" }}",
                     "Intensity ${s.intensityBefore} to ${s.intensityAfter}, " + when (s.outcome) {
                         "slipped" -> "supportive reset"
@@ -1105,7 +1101,7 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             }
             state.checkIns.forEach { c ->
                 add(c.dateEpochDay to Triple(
-                    Icons.Filled.CheckCircle,
+                    Icons.Outlined.CheckCircle,
                     "Check-in, mood ${c.mood} of 5",
                     if (c.tempted) "Tempted" +
                         (if (c.whenLabel.isNotBlank()) ", ${c.whenLabel}" else "") +
@@ -1116,23 +1112,25 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         }.sortedByDescending { it.first }.take(30)
         PCard {
             if (history.isEmpty()) {
-                EmptyNote(Icons.Filled.CalendarMonth, "Nothing logged yet",
-                    "SOS sessions and check-ins will appear here, newest first.")
-                PPrimaryButton("Do today's check-in") { nav(Route.CheckIn) }
+                EmptyNote(Icons.Outlined.CalendarMonth, "Nothing logged yet",
+                    "SOS sessions and check-ins will appear here, newest first",
+                    actionLabel = "Do today's check-in",
+                    onAction = { nav(Route.CheckIn) })
             } else {
                 history.forEachIndexed { index, (day, entry) ->
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(entry.first, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
                         Column(Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(entry.second, color = MaterialTheme.colorScheme.onSurface)
                             Text(entry.third, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(dayLabel(day), style = MaterialTheme.typography.bodySmall,
+                        Text(dayLabel(day),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (index < history.lastIndex) {
@@ -1148,8 +1146,9 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
 private fun LegendSwatch(color: Color, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(12.dp).clip(RoundedCornerShape(4.dp)).background(color)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(4.dp)),
+            Modifier.size(12.dp).clip(MaterialTheme.shapes.small).background(color)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant,
+                    MaterialTheme.shapes.small),
         )
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodySmall,
@@ -1200,57 +1199,40 @@ fun PaywallScreen(vm: AppViewModel, back: () -> Unit) {
     val state by vm.state.collectAsState()
     val today = Logic.todayEpochDay()
     val streak = Logic.streakDays(state.profile.startDateEpochDay, today)
+    val content = state.content
 
     PColumn {
-        PHeader("Everything is open", "Day $streak in this build", back)
-        PCard {
-            Row(verticalAlignment = Alignment.Top) {
-                Icon(Icons.Filled.LockOpen, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Everything is open in this build",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "Every lesson, course, exercise, worksheet and insight is " +
-                            "open. There is no paid tier in this build, nothing to " +
-                            "buy, and no account. SOS and the blocker are never " +
-                            "behind a gate.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        PCard {
-            Text("Open in this build", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+        PHeader("Everything is open", "Day $streak, no account, works offline", back)
+        Text(
+            "There is no paid tier in this build and nothing to buy. " +
+                "${content.lessons.size} lessons, ${content.courses.size} courses " +
+                "and ${content.worksheets.size} worksheets are open, and SOS " +
+                "and the blocker are never behind a gate",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        PSection("Open in this build")
+        Column {
             listOf(
-                "SOS Ride the Urge, with intensity tracking",
-                "Streak, Life Tree, milestones and weekly checkup",
+                "SOS, ride the urge, with intensity tracking",
+                "Streak, Life Tree, growth rings and weekly checkup",
                 "Daily check-in, mood and trigger patterns",
-                "All lessons, courses, exercises and worksheets",
-                "Journal, letters and reasons",
+                "Journal, letters and your contract reasons",
                 "Blocker, reminders and PIN lock",
                 "Export, import and delete your data",
             ).forEach { item ->
                 Column(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Filled.Check, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(item, Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onBackground)
-                    }
+                    Text(item,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(vertical = 12.dp))
                     HorizontalDivider(
                         color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
-        PPrimaryButton("Back") { back() }
+        PSecondaryButton("Back") { back() }
     }
 }
 
@@ -1268,8 +1250,9 @@ private fun ReminderRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(label, fontWeight = FontWeight.SemiBold,
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface)
                 Text(explanation, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1278,11 +1261,11 @@ private fun ReminderRow(
                 modifier = Modifier.semantics { contentDescription = label })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Schedule, contentDescription = null,
+            Icon(Icons.Outlined.Schedule, contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp))
+                modifier = Modifier.size(CanopyIcon.size))
             Spacer(Modifier.width(8.dp))
-            Text(timeLabel(hour, minute), fontWeight = FontWeight.SemiBold,
+            Text(timeLabel(hour, minute), fontWeight = FontWeight.Medium,
                 style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onBackground)
             Spacer(Modifier.weight(1f))
@@ -1290,35 +1273,34 @@ private fun ReminderRow(
                 onClick = { onTime((hour + 23) % 24, minute) },
                 modifier = Modifier.size(48.dp)
                     .semantics { contentDescription = "$label, one hour earlier" },
-            ) { Icon(Icons.Filled.Remove, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CanopyIcon.size)) }
             Text("hour", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             IconButton(
                 onClick = { onTime((hour + 1) % 24, minute) },
                 modifier = Modifier.size(48.dp)
                     .semantics { contentDescription = "$label, one hour later" },
-            ) { Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
+            ) { Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CanopyIcon.size)) }
             IconButton(
                 onClick = { onTime(hour, (minute + 45) % 60) },
                 modifier = Modifier.size(48.dp)
                     .semantics { contentDescription = "$label, 15 minutes earlier" },
-            ) { Icon(Icons.Filled.Remove, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
+            ) { Icon(Icons.Outlined.Remove, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CanopyIcon.size)) }
             Text("min", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             IconButton(
                 onClick = { onTime(hour, (minute + 15) % 60) },
                 modifier = Modifier.size(48.dp)
                     .semantics { contentDescription = "$label, 15 minutes later" },
-            ) { Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
+            ) { Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CanopyIcon.size)) }
         }
     }
 }
 
 /**
- * ANCHOR for the coordinator: theme picker UI integration goes here.
- * Lane D deliberately does not implement theme persistence. Until the
- * picker lands, this row states the current truth: the theme follows
- * the phone. Replace the body, keep the call site in Profile.
+ * Appearance ledger: Editorial by default, Midnight and Dawn switchable,
+ * persisted through the view model. Selected theme carries the accent
+ * rule, like the selected day on the day line.
  */
 @Composable
 private fun ThemePicker(vm: AppViewModel) {
@@ -1328,24 +1310,34 @@ private fun ThemePicker(vm: AppViewModel) {
             val selected = choice == current
             Row(
                 Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .clickable { vm.setThemeChoice(choice) }
                     .heightIn(min = 56.dp).padding(vertical = 12.dp)
-                    .semantics { contentDescription = "${choice.label} theme" },
+                    .semantics {
+                        contentDescription = "${choice.label} theme" +
+                            if (selected) ", selected" else ""
+                    },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Box(
+                    Modifier.width(2.dp).height(40.dp).background(
+                        if (selected) MaterialTheme.canopy.accent
+                        else Color.Transparent,
+                    ),
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(choice.label, style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onBackground)
                     Text(choice.description,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (selected) {
-                    Icon(Icons.Filled.Check, contentDescription = "Selected",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp))
+                    Text("In use", style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.canopy.accent)
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -1364,13 +1356,13 @@ private fun DataActionRow(
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.small)
                 .clickable { onClick() }
                 .heightIn(min = 56.dp).padding(vertical = 12.dp)
                 .semantics { contentDescription = title },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = if (danger) MaterialTheme.colorScheme.error
@@ -1380,13 +1372,11 @@ private fun DataActionRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Icon(
-                if (danger) Icons.Filled.Delete else Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = if (danger) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
+            if (danger) {
+                Text("Delete", style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.error)
+            }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -1452,11 +1442,11 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 null
             }
             if (json.isNullOrBlank()) {
-                dataMsg = "Import failed: could not read that file."
+                dataMsg = "Import failed, could not read that file"
             } else {
                 vm.importJson(json) { ok ->
                     dataMsg = if (ok) "Imported"
-                    else "Import failed: that file does not look like a Canopy export."
+                    else "Import failed, that file does not look like a Canopy export"
                     Toast.makeText(context, dataMsg, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -1464,81 +1454,82 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
     }
 
     PColumn {
-        PHeader("Profile",
-            "Day $streak, ${lifeTreeStageName(stage)}, ${state.profile.mindPoints} mind points",
-            back)
+        PHeader("Profile", "Your contract, reminders and data, on this phone", back)
 
-        // Identity, flat. The only tree visual on this screen.
-        PCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LifeTree(stage = stage, growth = Logic.treeGrowth(streak, wins),
-                    modifier = Modifier.size(72.dp))
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(state.profile.name.ifBlank { "Your canopy" },
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold)
-                    Text(
-                        (if (state.profile.pattern.isNotBlank())
-                            "${state.profile.pattern}, " else "") +
-                            "day $streak, ${lifeTreeStageName(stage)}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (state.profile.reasons.isEmpty()) {
-                        Text("No reasons saved yet. Add them below and they resurface during SOS.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+        // Identity as a ledger. The tree stays small here; its moment
+        // is Today and Progress.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LifeTree(stage = stage, growth = Logic.treeGrowth(streak, wins),
+                modifier = Modifier.size(64.dp))
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(state.profile.name.ifBlank { "Your tree" },
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground)
+                Text(
+                    (if (state.profile.pattern.isNotBlank())
+                        "${state.profile.pattern}, " else "") +
+                        "day $streak, ${lifeTreeStageName(stage)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-
-        // Open-build note. One quiet line, not a link, nothing to buy.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.LockOpen, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text("Everything is open in this build, no account, works offline",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column {
+            MetricRow("Day", "$streak",
+                "Since ${dayLabel(state.profile.startDateEpochDay)}")
+            MetricRow("Stage", "${stage + 1} of 6", lifeTreeStageName(stage))
+            MetricRow("Contract reasons", "${state.profile.reasons.size}",
+                if (state.profile.reasons.isEmpty()) {
+                    "None saved yet, add them below for SOS"
+                } else {
+                    "Resurface during SOS, in your words"
+                })
+            MetricRow("Letter to future you",
+                if (state.profile.letter.isBlank()) "Not written" else "Written",
+                "Resurfaces at milestones and during SOS")
+            MetricRow("Mind points", "${state.profile.mindPoints}",
+                "Earned from check-ins, SOS wins and lessons")
         }
+        Text("Everything is open in this build, no account, works offline",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         // Appearance: three switchable themes, persisted in prefs.
         PSection("Appearance")
         ThemePicker(vm)
 
         // Edit profile
-        PSection("You")
+        PSection("Your contract", "Reasons and letter, in your words")
         PCard {
             OutlinedTextField(
                 value = name, onValueChange = { name = it; profileSaved = false },
                 singleLine = true, label = { Text("Name") },
-                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small,
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Clean start date: ${LocalDate.ofEpochDay(startDay)} " +
-                    "(Day ${Logic.streakDays(startDay, today)})",
-                    fontWeight = FontWeight.SemiBold,
+                Text("Clean start date ${LocalDate.ofEpochDay(startDay)}, " +
+                    "day ${Logic.streakDays(startDay, today)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
                     listOf(-7L to "-7d", -1L to "-1d", 1L to "+1d", 7L to "+7d")
                         .forEach { (off, label) ->
-                            OutlinedButton(
-                                onClick = {
-                                    startDay = (startDay + off).coerceAtMost(today)
-                                    profileSaved = false
-                                },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                                shape = RoundedCornerShape(10.dp),
-                            ) { Text(label, fontWeight = FontWeight.SemiBold) }
+                            QuietButton(label, onClick = {
+                                startDay = (startDay + off).coerceAtMost(today)
+                                profileSaved = false
+                            })
                         }
+                    QuietButton("Today", onClick = {
+                        startDay = today; profileSaved = false
+                    })
                 }
-                PSecondaryButton("Start date is today") {
-                    startDay = today; profileSaved = false
-                }
-                Text("Changing the start date changes the streak and milestones. " +
-                    "Check-ins, SOS history and journal are not touched.",
+                Text("Changing the start date changes the streak and milestones, " +
+                    "check-ins, SOS history and journal are not touched",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -1547,24 +1538,24 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 label = { Text("Reasons, one per line") },
                 supportingText = {
                     Text(if (reasons.isBlank())
-                        "Empty for now. One concrete reason beats a slogan; these resurface during SOS."
-                    else "These resurface during SOS.")
+                        "Empty for now, one concrete reason beats a slogan, these resurface during SOS"
+                    else "These resurface during SOS")
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp),
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.small,
             )
             OutlinedTextField(
                 value = letter, onValueChange = { letter = it; profileSaved = false },
                 label = { Text("Letter to future you") },
                 supportingText = {
                     Text(if (letter.isBlank())
-                        "Empty for now. Write what you want to read on a hard day; it resurfaces at milestones."
-                    else "Saved on this phone only.")
+                        "Empty for now, write what you want to read on a hard day, it resurfaces at milestones"
+                    else "Saved on this phone only")
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.small,
             )
-            PPrimaryButton("Save profile", icon = Icons.Filled.Check) {
+            PPrimaryButton("Save profile", icon = Icons.Outlined.Check) {
                 vm.updateProfile(
                     name.trim(),
                     reasons.lines().map { it.trim() }.filter { it.isNotEmpty() },
@@ -1573,12 +1564,14 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 profileSaved = true
             }
             if (profileSaved) {
-                Text("Saved on this phone only", fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary)
+                Text("Saved on this phone only",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text("Slipped? A supportive reset restarts the streak at today and " +
-                "keeps your points, history and journal.",
+                "keeps your points, history and journal",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             PSecondaryButton("Supportive reset, restart streak today") { confirmSlip = true }
@@ -1589,13 +1582,13 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
         PCard {
             Text(
                 if (dangerWhen != null)
-                    "Danger-time idea: your logs cluster in the ${dangerWhen.first} " +
+                    "Your logs cluster in the ${dangerWhen.first.lowercase()} " +
                         "(${dangerWhen.second} logged urges). A reminder just before " +
                         "that window, around ${timeLabel(reminderHourFor(dangerWhen.first), 0)}, " +
                         "puts your reasons in front of you before the urge, not after it. " +
-                        "The weekly checkup on Progress can set this in one tap."
+                        "The weekly checkup on Progress can set this in one tap"
                 else
-                    "Danger-time idea: once you log a few urges, Canopy can see which " +
+                    "Once you log a few urges, Canopy can see which " +
                         "part of the day they cluster in. A reminder just before that " +
                         "window puts your reasons in front of you before the urge, not after it.",
                 style = MaterialTheme.typography.bodySmall,
@@ -1628,7 +1621,7 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     remindersSaved = false
                 },
             )
-            PPrimaryButton("Save reminders", icon = Icons.Filled.Notifications) {
+            PPrimaryButton("Save reminders", icon = Icons.Outlined.Notifications) {
                 vm.setReminders(
                     Reminders(
                         morningEnabled = reminders.morningEnabled,
@@ -1643,11 +1636,12 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 Toast.makeText(context, "Reminders saved", Toast.LENGTH_SHORT).show()
             }
             if (remindersSaved) {
-                Text("Reminders saved", fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary)
+                Text("Reminders saved", style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("Reminders are scheduled on this phone. If Android asks for " +
-                "notification permission, allowing it is what lets them appear.",
+            Text("Reminders are scheduled on this phone, if Android asks for " +
+                "notification permission, allowing it is what lets them appear",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -1655,22 +1649,16 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
         // PIN and language
         PSection("App lock and language")
         PCard {
-            Row(verticalAlignment = Alignment.Top) {
-                Icon(Icons.Filled.Lock, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    if (state.pinHash != null)
-                        "PIN lock is on. It keeps casual eyes out of your journal and " +
-                            "history. SOS is never locked."
-                    else
-                        "PIN lock is off. Turning it on keeps casual eyes out of your " +
-                            "journal and history. SOS is never locked.",
-                    Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                if (state.pinHash != null)
+                    "PIN lock is on, it keeps casual eyes out of your journal " +
+                        "and history. SOS is never locked"
+                else
+                    "PIN lock is off, turning it on keeps casual eyes out of " +
+                        "your journal and history. SOS is never locked",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (state.pinHash != null) {
                 OutlinedTextField(
                     value = currentPin,
@@ -1678,7 +1666,7 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     singleLine = true, label = { Text("Current PIN") },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small,
                 )
             }
             OutlinedTextField(
@@ -1687,40 +1675,41 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 singleLine = true, label = { Text("New PIN, 4 to 8 digits") },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.weight(1.4f)) {
                     PPrimaryButton("Set PIN", enabled = newPin.length in 4..8) {
                         if (state.pinHash != null && !vm.verifyPin(currentPin)) {
                             pinError = true
-                            pinMsg = "Current PIN does not match. PIN unchanged."
+                            pinMsg = "Current PIN does not match, PIN unchanged"
                         } else {
                             vm.setPin(newPin)
                             currentPin = ""; newPin = ""
-                            pinError = false; pinMsg = "PIN set."
+                            pinError = false; pinMsg = "PIN set"
                         }
                     }
                 }
                 Box(Modifier.weight(1f)) {
                     PSecondaryButton("Remove PIN") {
                         if (state.pinHash == null) {
-                            pinError = false; pinMsg = "No PIN is set."
+                            pinError = false; pinMsg = "No PIN is set"
                         } else if (!vm.verifyPin(currentPin)) {
                             pinError = true
-                            pinMsg = "Enter your current PIN first. PIN unchanged."
+                            pinMsg = "Enter your current PIN first, PIN unchanged"
                         } else {
                             vm.setPin(null)
                             currentPin = ""; newPin = ""
-                            pinError = false; pinMsg = "PIN removed."
+                            pinError = false; pinMsg = "PIN removed"
                         }
                     }
                 }
             }
             pinMsg?.let {
-                Text(it, fontWeight = FontWeight.SemiBold,
+                Text(it, style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
                     color = if (pinError) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary)
+                        else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             MetricRow("Language", "English",
@@ -1730,9 +1719,10 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
         // Your data
         PSection("Your data")
         PCard {
-            Text("Local only: no account, no analytics, nothing leaves this phone " +
-                "unless you export or share it yourself.",
-                fontWeight = FontWeight.SemiBold,
+            Text("Local only, no account, no analytics, nothing leaves this " +
+                "phone unless you export or share it yourself",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface)
             Text(
                 "${state.checkIns.size} check-ins, ${state.sosSessions.size} SOS sessions, " +
@@ -1768,18 +1758,19 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 }
             }
             dataMsg?.let {
-                Text(it, fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary)
+                Text(it, style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
         // Privacy and crisis
         PSection("Privacy")
         PCard {
-            Text("Canopy works fully offline. Your streak, journal, check-ins and " +
-                "blocker list live only on this phone. There is no account and " +
-                "nothing to leak. Export creates a file you control; delete " +
-                "removes everything here.",
+            Text("Canopy works fully offline. Your streak, journal, check-ins " +
+                "and blocker list live only on this phone, there is no account " +
+                "and nothing to leak. Export creates a file you control, " +
+                "delete removes everything here",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PSection("Help and crisis resources")
@@ -1790,8 +1781,9 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 "a clinician, or your local emergency services right away. You " +
                 "deserve support from people, not just an app.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Reaching out is a strong move, not a failure",
-                fontWeight = FontWeight.SemiBold,
+            Text("People can help in ways an app cannot",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onBackground)
         }
     }
@@ -1821,7 +1813,7 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             text = {
                 Text("Your streak, journal, check-ins, SOS history and settings will " +
                     "be removed from this phone. Export first if you might want them " +
-                    "back. This cannot be undone.")
+                    "back, this cannot be undone")
             },
             confirmButton = {
                 TextButton(onClick = { vm.deleteAll(); confirmDelete = false }) {
@@ -1839,7 +1831,7 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             title = { Text("Load demo data?") },
             text = {
                 Text("This replaces your current local data with a labelled " +
-                    "demo (Day 12) so every screen has something to show.")
+                    "demo (Day 12) so every screen has something to show")
             },
             confirmButton = {
                 TextButton(onClick = { vm.seedDemo(); confirmDemo = false }) {

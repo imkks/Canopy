@@ -1,51 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Canopy home-screen widget. Canopy palette: forest-teal #0B2E2A,
-     amber #E8A33D, cream #FAF6EE. RemoteViews-safe views only. -->
+<!-- Canopy home-screen widget: the day arc in miniature on Editorial
+     paper. Streak figure, stage, hard hours when the app has published
+     them, and the SOS decision in the one accent. RemoteViews-safe
+     views only; the arc is a bitmap drawn by CanopyWidgetProvider. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B2E2A"
+    android:background="@color/paper"
     android:orientation="vertical"
     android:padding="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="🌿 CANOPY"
-        android:textColor="#E8A33D"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Canopy"
+            android:textColor="@color/ink_secondary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/widget_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/ink_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_streak"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="8dp"
+        android:fontFamily="serif"
+        android:fontFeatureSettings="tnum"
         android:text="Day 1"
-        android:textColor="#FAF6EE"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        android:textColor="@color/ink"
+        android:textSize="32sp" />
 
     <TextView
         android:id="@+id/widget_stage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Seedling · your tree is growing"
-        android:textColor="#FAF6EE"
+        android:text="Seedling"
+        android:textColor="@color/ink_secondary"
         android:textSize="13sp" />
+
+    <ImageView
+        android:id="@+id/widget_arc"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:contentDescription="Day arc, 06:00 to 24:00"
+        android:minHeight="24dp"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/widget_danger"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/danger"
+        android:textSize="12sp"
+        android:visibility="gone" />
 
     <Button
         android:id="@+id/widget_sos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:backgroundTint="#E8A33D"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@color/accent"
+        android:elevation="0dp"
         android:minHeight="48dp"
-        android:text="SOS — Ride the urge"
+        android:stateListAnimator="@null"
+        android:text="SOS — ride the urge"
         android:textAllCaps="false"
-        android:textColor="#0B2E2A"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:textColor="@color/on_accent"
+        android:textSize="15sp" />
 
 </LinearLayout>

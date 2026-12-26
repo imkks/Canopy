@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base theme; Compose (CanopyTheme) draws everything. Cream window so
-         cold start never flashes white/black. -->
+    <!-- Base theme; Compose (CanopyTheme) draws everything. The window
+         is Editorial paper, so cold start and the system splash sit on
+         the same ground the app opens on — no flash, no splash art. -->
     <style name="Theme.Canopy" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/cream</item>
-        <item name="android:statusBarColor">@color/cream</item>
-        <item name="android:navigationBarColor">@color/cream</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>

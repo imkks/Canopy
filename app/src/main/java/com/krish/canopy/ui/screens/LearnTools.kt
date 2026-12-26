@@ -1,8 +1,8 @@
 package com.krish.canopy.ui.screens
 
-/* Lane D: Learn / Tools / Blocker / Journal, unslop rebuild.
- * Direction, audit and per-pass report: UNSLOP-AUDIT-lane-d.md (unslop by
- * Damir Sokolovsky, CC BY 4.0). Everything is open in this build: no
+/* Lane C, Canopy v4 unslop second cycle: Learn / Tools / Blocker /
+ * Journal. Direction, signs and per-pass report: UNSLOP-V4-lane-c.md
+ * (unslop by Damir Sokolovsky, CC BY 4.0). Everything is open: no
  * gates, no badges, no locked states. Audio is the dummy-tone engine in
  * com.krish.canopy.audio until real content packs land; the blocker is
  * the local DNS VPN in com.krish.canopy.blocker with honest status copy.
@@ -31,69 +31,50 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Assignment
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.filled.Article
-import androidx.compose.material.icons.filled.Assignment
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LibraryBooks
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.Spa
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.Assignment
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Article
+import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.SkipPrevious
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -126,7 +107,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.krish.canopy.audio.AudioTrackInfo
 import com.krish.canopy.audio.CanopyAudioPlayer
 import com.krish.canopy.audio.DummyTracks
@@ -138,6 +118,12 @@ import com.krish.canopy.blocker.DomainRules
 import com.krish.canopy.blocker.ScheduleRules
 import com.krish.canopy.data.JournalEntry
 import com.krish.canopy.ui.AppViewModel
+import com.krish.canopy.ui.components.PrimaryButton
+import com.krish.canopy.ui.components.QuietButton
+import com.krish.canopy.ui.components.SecondaryButton
+import com.krish.canopy.ui.theme.CanopyIcon
+import com.krish.canopy.ui.theme.CanopyMotion
+import com.krish.canopy.ui.theme.canopy
 import com.krish.canopy.ui.Route
 import java.time.Instant
 import java.time.LocalDate
@@ -147,7 +133,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // ---------------------------------------------------------------- system
-// Unslop system for these screens (see UNSLOP-AUDIT-lane-d.md): neutral
+// Unslop system for these screens (see UNSLOP-V4-lane-c.md): neutral
 // surfaces from the scheme, hairlines instead of cards, one accent
 // (primary) for the primary action and selection, sentence case, weights
 // 400-600, icons 18dp muted in a fixed box, 4dp spacing grid, controls
@@ -159,9 +145,9 @@ private fun ScreenColumn(content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) { content(); Spacer(Modifier.height(40.dp)) }
+            .padding(horizontal = 24.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { content(); Spacer(Modifier.height(32.dp)) }
 }
 
 @Composable
@@ -169,14 +155,14 @@ private fun Header(title: String, sub: String, back: (() -> Unit)? = null) {
     Column(Modifier.padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (back != null) {
             Row(
-                Modifier.clip(RoundedCornerShape(10.dp)).clickable { back() }
+                Modifier.clip(MaterialTheme.shapes.small).clickable { back() }
                     .heightIn(min = 48.dp).padding(end = 12.dp)
                     .semantics { contentDescription = "Back" },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null,
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp))
+                    modifier = Modifier.size(CanopyIcon.size))
                 Spacer(Modifier.width(8.dp))
                 Text("Back", style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
@@ -196,12 +182,12 @@ private fun Header(title: String, sub: String, back: (() -> Unit)? = null) {
 @Composable
 private fun SectionTitle(text: String, meta: String? = null) {
     Column {
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text, style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f))
             if (meta != null) {
@@ -210,7 +196,6 @@ private fun SectionTitle(text: String, meta: String? = null) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Spacer(Modifier.height(4.dp))
     }
 }
 
@@ -226,11 +211,10 @@ private fun FlatCard(
     content: @Composable () -> Unit,
 ) {
     var m = modifier.fillMaxWidth()
-    if (onClick != null) m = m.clip(RoundedCornerShape(10.dp)).clickable { onClick() }
-    Column(m.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (onClick != null) m = m.clip(MaterialTheme.shapes.small).clickable { onClick() }
+    Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         content()
         if (hairline) {
-            Spacer(Modifier.height(8.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
@@ -242,8 +226,8 @@ private fun HeroCard(onClick: (() -> Unit)? = null, content: @Composable () -> U
     Column(Modifier.fillMaxWidth()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         var m = Modifier.fillMaxWidth()
-        if (onClick != null) m = m.clip(RoundedCornerShape(10.dp)).clickable { onClick() }
-        Column(m.padding(vertical = 20.dp),
+        if (onClick != null) m = m.clip(MaterialTheme.shapes.small).clickable { onClick() }
+        Column(m.padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -257,22 +241,7 @@ private fun AmberButton(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    Button(
-        onClick = onClick, enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold)
-    }
+    PrimaryButton(text, onClick, modifier.fillMaxWidth(), enabled, icon)
 }
 
 @Composable
@@ -283,65 +252,49 @@ private fun GhostButton(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onClick, enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium)
-    }
+    SecondaryButton(text, onClick, modifier.fillMaxWidth(), enabled, icon)
 }
 
-/** Quiet text selector: active item gets a surface step, never a pill. */
+/** Text selector: selected item carries a short accent rule, like a
+ * journal underline. No filled chip, no pill. */
 @Composable
 private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.clip(RoundedCornerShape(8.dp))
-            .background(
-                if (selected) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.background,
-            )
+    val accent = MaterialTheme.canopy.accent
+    Column(
+        Modifier.width(IntrinsicSize.Max)
+            .clip(MaterialTheme.shapes.small)
             .clickable { onClick() }.heightIn(min = 48.dp)
-            .padding(horizontal = 12.dp, vertical = 12.dp)
-            .semantics { contentDescription = "$label${if (selected) ", selected" else ""}" },
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = 8.dp, vertical = 8.dp)
+            .semantics {
+                contentDescription = "$label${if (selected) ", selected" else ""}"
+            },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = FontWeight.Medium,
             color = if (selected) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(
+            Modifier.fillMaxWidth().height(2.dp)
+                .background(if (selected) accent else Color.Transparent),
+        )
     }
 }
 
 @Composable
 private fun DoneMark(done: Boolean) {
     if (done) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Check, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text("Done", style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(4.dp))
-        }
+        Text("Done", style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(8.dp))
     }
 }
 
 /**
- * The one list row: 18dp muted icon in a fixed box, title, concrete meta,
- * status or chevron at the right, hairline below. Min 56dp.
+ * The one ledger row: title, concrete meta, status or count at the
+ * right, hairline below. Icons only where they explain, 18dp muted in
+ * one column. Min 56dp.
  */
 @Composable
 private fun IconRow(
@@ -354,20 +307,18 @@ private fun IconRow(
 ) {
     Column(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
                 .clickable { onClick() }.heightIn(min = 56.dp)
                 .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Box(Modifier.width(24.dp), contentAlignment = Alignment.CenterStart) {
-                    Icon(icon, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp))
-                }
-                Spacer(Modifier.width(8.dp))
+                Icon(icon, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(CanopyIcon.size))
+                Spacer(Modifier.width(CanopyIcon.gap))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onBackground)
@@ -383,9 +334,6 @@ private fun IconRow(
                 Spacer(Modifier.width(8.dp))
             }
             DoneMark(done)
-            Icon(Icons.Filled.ChevronRight, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp))
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -399,52 +347,109 @@ private fun EmptyState(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
+    // The icon parameter stays for call-site compatibility; empty states
+    // here are type and one action, not an icon in a box.
     Column(Modifier.fillMaxWidth().padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground)
-        }
+        Text(title, style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground)
         Text(message, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(4.dp))
-            GhostButton(actionLabel, onClick = onAction)
+            Spacer(Modifier.height(8.dp))
+            AmberButton(actionLabel, onClick = onAction)
         }
     }
 }
 
 /**
- * Signature detail: a tree-ring arc carrying real completion. Track in a
- * neutral step, value in the one accent, tabular figure in the middle.
+ * The day line, straightened from the day arc: 00:00 to 24:00 on one
+ * hairline. Elapsed time in the secondary role, the danger or schedule
+ * segment in the accent, now as a dot, an optional tonight tick. Used
+ * only where the hour is the decision: before tonight, before the
+ * danger window, inside the blocker schedule.
  */
 @Composable
-private fun GrowthRing(progress: Float, label: String, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val value = MaterialTheme.colorScheme.primary
-    Box(modifier.size(64.dp).semantics { contentDescription = label },
-        contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(64.dp)) {
-            val stroke = 6.dp.toPx()
-            val inset = stroke / 2
-            drawArc(track, -90f, 360f, false,
-                topLeft = Offset(inset, inset),
-                size = Size(size.width - stroke, size.height - stroke),
-                style = Stroke(width = stroke, cap = StrokeCap.Round))
-            drawArc(value, -90f, 360f * progress.coerceIn(0f, 1f), false,
-                topLeft = Offset(inset, inset),
-                size = Size(size.width - stroke, size.height - stroke),
-                style = Stroke(width = stroke, cap = StrokeCap.Round))
+private fun DayLine(
+    nowMinute: Int,
+    segmentStart: Int? = null,
+    segmentEnd: Int? = null,
+    markerMinute: Int? = null,
+    markerLabel: String? = null,
+    description: String,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val accent = MaterialTheme.canopy.accent
+    Column(
+        Modifier.fillMaxWidth().semantics { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+            val y = size.height / 2f
+            fun x(minute: Int) = size.width * (minute.coerceIn(0, 1440) / 1440f)
+            drawLine(scheme.outlineVariant, Offset(0f, y), Offset(size.width, y), 2f)
+            drawLine(
+                scheme.onSurfaceVariant, Offset(0f, y),
+                Offset(x(nowMinute), y), 2f,
+            )
+            if (segmentStart != null && segmentEnd != null) {
+                // Segments that cross midnight arrive pre-split by callers
+                // as start > end; draw both pieces.
+                if (segmentStart <= segmentEnd) {
+                    drawLine(accent, Offset(x(segmentStart), y),
+                        Offset(x(segmentEnd), y), 4f)
+                } else {
+                    drawLine(accent, Offset(x(segmentStart), y),
+                        Offset(size.width, y), 4f)
+                    drawLine(accent, Offset(0f, y), Offset(x(segmentEnd), y), 4f)
+                }
+            }
+            if (markerMinute != null) {
+                drawLine(
+                    scheme.onSurface, Offset(x(markerMinute), y - 6.dp.toPx()),
+                    Offset(x(markerMinute), y + 6.dp.toPx()), 2f,
+                )
+            }
+            drawCircle(accent, radius = 4.dp.toPx(), center = Offset(x(nowMinute), y))
         }
-        Text("${(progress.coerceIn(0f, 1f) * 100).toInt()}%",
-            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground)
+        Row(Modifier.fillMaxWidth()) {
+            Text("00:00", style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            if (markerLabel != null) {
+                Text(markerLabel, style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant)
+                Spacer(Modifier.width(16.dp))
+            }
+            Text("24:00", style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun nowMinuteOfDay(): Int {
+    val now = java.time.LocalTime.now()
+    return now.hour * 60 + now.minute
+}
+
+private fun clockLabel(minute: Int): String =
+    "%02d:%02d".format((minute / 60) % 24, minute % 60)
+
+/** Hairline progress: square caps, accent fill, no pill bar. */
+@Composable
+private fun HairlineProgress(progress: Float, description: String) {
+    val scheme = MaterialTheme.colorScheme
+    val accent = MaterialTheme.canopy.accent
+    Canvas(
+        Modifier.fillMaxWidth().height(8.dp)
+            .semantics { contentDescription = description },
+    ) {
+        val y = size.height / 2f
+        drawLine(scheme.outlineVariant, Offset(0f, y), Offset(size.width, y), 2f)
+        drawLine(
+            accent, Offset(0f, y),
+            Offset(size.width * progress.coerceIn(0f, 1f), y), 4f,
+        )
     }
 }
 
@@ -469,26 +474,22 @@ private fun PlayerCard(track: AudioTrackInfo) {
 
     FlatCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Headphones, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(track.title, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Text(track.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(track.title, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground)
+                if (track.subtitle.isNotBlank()) {
+                    Text(track.subtitle, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            }
-            if (track.isDummy) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Info, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Dummy tone generated on this phone. Real audio comes with content packs",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                if (track.isDummy) {
+                    Text("Dummy tone made on this phone, real audio arrives with content packs",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (isCurrent && player.error != null) {
-                Text(player.error ?: "", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                Text(player.error ?: "", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             val fraction = scrubFraction
                 ?: if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
@@ -508,7 +509,9 @@ private fun PlayerCard(track: AudioTrackInfo) {
                     .semantics { contentDescription = "Seek in ${track.title}" },
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(mmssMs((fraction * durationMs).toLong()), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                Text(mmssMs((fraction * durationMs).toLong()),
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     when {
                         isCurrent && player.completed -> "Finished"
@@ -516,9 +519,13 @@ private fun PlayerCard(track: AudioTrackInfo) {
                         isCurrent -> "Paused"
                         else -> "Ready"
                     },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(mmssMs(durationMs), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                Text(mmssMs(durationMs),
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(
                 Modifier.fillMaxWidth(),
@@ -528,13 +535,14 @@ private fun PlayerCard(track: AudioTrackInfo) {
                 IconButton(
                     onClick = { if (isCurrent) CanopyAudioPlayer.skipBy(-15_000) },
                     enabled = isCurrent,
-                    modifier = Modifier.size(52.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
-                    Icon(Icons.Filled.SkipPrevious, contentDescription = "Back 15 seconds",
-                        tint = if (isCurrent) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.SkipPrevious, contentDescription = "Back 15 seconds",
+                        tint = if (isCurrent) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CanopyIcon.size))
                 }
                 Box(
-                    Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                    Modifier.size(48.dp).clip(MaterialTheme.shapes.small)
+                        .background(MaterialTheme.colorScheme.primary)
                         .clickable { CanopyAudioPlayer.toggle(context, track) }
                         .semantics {
                             contentDescription =
@@ -543,26 +551,28 @@ private fun PlayerCard(track: AudioTrackInfo) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        if (isCurrent && player.isPlaying) Icons.Filled.Pause
-                        else Icons.Filled.PlayArrow,
-                        contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp),
+                        if (isCurrent && player.isPlaying) Icons.Outlined.Pause
+                        else Icons.Outlined.PlayArrow,
+                        contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(CanopyIcon.size),
                     )
                 }
                 IconButton(
                     onClick = { if (isCurrent) CanopyAudioPlayer.skipBy(15_000) },
                     enabled = isCurrent,
-                    modifier = Modifier.size(52.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
-                    Icon(Icons.Filled.SkipNext, contentDescription = "Forward 15 seconds",
-                        tint = if (isCurrent) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.SkipNext, contentDescription = "Forward 15 seconds",
+                        tint = if (isCurrent) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CanopyIcon.size))
                 }
                 if (isCurrent) {
                     IconButton(
                         onClick = { CanopyAudioPlayer.stop() },
-                        modifier = Modifier.size(52.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(Icons.Filled.Stop, contentDescription = "Stop playback",
-                            tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.Stop, contentDescription = "Stop playback",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(CanopyIcon.size))
                     }
                 }
             }
@@ -572,7 +582,7 @@ private fun PlayerCard(track: AudioTrackInfo) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Speed", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Speed", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     listOf(0.75f, 1f, 1.25f, 1.5f).forEach { speed ->
                         Chip("${speed}x", player.speed == speed) {
                             CanopyAudioPlayer.setSpeed(speed)
@@ -584,10 +594,9 @@ private fun PlayerCard(track: AudioTrackInfo) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Filled.Bedtime, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    Text("Sleep timer", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold)
+                    Text("Sleep timer", style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Chip("Off", player.sleepTimerEndsAtMs == null) {
                         CanopyAudioPlayer.setSleepTimer(null)
                     }
@@ -600,54 +609,60 @@ private fun PlayerCard(track: AudioTrackInfo) {
                         }
                     }
                     player.sleepRemainingMs?.let { remaining ->
-                        Text("pauses in ${mmssMs(remaining)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                        Text("pauses in ${mmssMs(remaining)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                Text("Keeps playing if you leave this screen. Pause or stop from the notification.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text("Keeps playing if you leave this screen, pause or stop from the notification",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
 }
 
-/** Mini now-playing bar for the Tools screen. */
+/** Now-playing ledger row for Learn and Tools. */
 @Composable
 private fun NowPlayingCard() {
     val context = LocalContext.current
     val player by CanopyAudioPlayer.state.collectAsState()
     val track = player.track ?: return
-    FlatCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Headphones, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                Text(track.title, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(track.title, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground)
                 Text(
                     "${if (player.isPlaying) "Playing" else "Paused"} · " +
                         "${mmssMs(player.positionMs)} of ${mmssMs(player.durationMs)}" +
                         if (track.isDummy) " · dummy tone" else "",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             IconButton(
                 onClick = { CanopyAudioPlayer.toggle(context, track) },
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(48.dp),
             ) {
                 Icon(
-                    if (player.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    if (player.isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                     contentDescription = if (player.isPlaying) "Pause" else "Resume",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(CanopyIcon.size),
                 )
             }
             IconButton(
                 onClick = { CanopyAudioPlayer.stop() },
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(48.dp),
             ) {
-                Icon(Icons.Filled.Stop, contentDescription = "Stop playback",
-                    tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Stop, contentDescription = "Stop playback",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(CanopyIcon.size))
             }
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -685,6 +700,11 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     val nothingDone = state.completedLessons.isEmpty() &&
         state.completedSessions.isEmpty() && state.worksheetAnswers.isEmpty()
 
+    val tonightMinute = if (state.reminders.eveningEnabled) {
+        state.reminders.eveningHour * 60 + state.reminders.eveningMinute
+    } else {
+        null
+    }
     val categories = (content.lessons.map { it.category } +
         content.worksheets.map { it.category })
         .filter { it.isNotBlank() }.distinct()
@@ -693,13 +713,18 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             content.worksheets.count { it.category == name }
 
     ScreenColumn {
-        Header("Learn", "On this phone, nothing locked, nothing to download")
+        Header(
+            "Learn",
+            if (libraryEmpty) "The library on this phone"
+            else "${content.lessons.size} lessons, ${content.courses.size} courses, " +
+                "${content.worksheets.size} worksheets, on this phone",
+        )
         if (libraryEmpty) {
             EmptyState(
-                Icons.AutoMirrored.Filled.LibraryBooks, "Library is still loading",
-                "The bundled content pack has not loaded yet. If this stays " +
-                    "empty, restart the app. Nothing here needs a connection " +
-                    "or an account.",
+                Icons.AutoMirrored.Outlined.LibraryBooks, "The shelves are empty",
+                "Lessons, courses and worksheets ship inside the app and need " +
+                    "no connection or account. Close and reopen Canopy; if the " +
+                    "shelves stay empty, this build is missing its content pack.",
             )
             return@ScreenColumn
         }
@@ -713,68 +738,75 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     it.id in state.completedSessions
                 }
                 val index = courseInProgress.sessions.indexOf(nextSession)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Continue listening",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(nextSession.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onBackground)
-                        Text(
-                            "${courseInProgress.title}, session ${index + 1} of " +
-                                "${courseInProgress.sessions.size}, " +
-                                "${nextSession.minutes} min",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    GrowthRing(
-                        progress = done.toFloat() / courseInProgress.sessions.size,
-                        label = "$done of ${courseInProgress.sessions.size} sessions done",
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        if (tonightMinute != null) {
+                            "Continue before tonight's ${clockLabel(tonightMinute)} check-in"
+                        } else {
+                            "Continue listening"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(nextSession.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    Text(
+                        "${courseInProgress.title}, session ${index + 1} of " +
+                            "${courseInProgress.sessions.size}, " +
+                            "${nextSession.minutes} min, $done done",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                AmberButton("Continue session", icon = Icons.Filled.PlayArrow) {
+                DayLine(
+                    nowMinute = nowMinuteOfDay(),
+                    markerMinute = tonightMinute,
+                    markerLabel = tonightMinute?.let { "tonight ${clockLabel(it)}" },
+                    description = "Day line, now ${clockLabel(nowMinuteOfDay())}" +
+                        (tonightMinute?.let { ", check-in at ${clockLabel(it)}" } ?: ""),
+                )
+                AmberButton("Continue session ${index + 1}", icon = Icons.Outlined.PlayArrow) {
                     nav(Route.SessionPlayer(courseInProgress.id, nextSession.id))
                 }
             }
             nextLesson != null -> {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(if (nothingDone) "Start here" else "Continue reading",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(nextLesson.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onBackground)
-                        Text(
-                            "${nextLesson.category}, ${nextLesson.minutes} min read, " +
-                                "${state.completedLessons.size} of " +
-                                "${content.lessons.size} lessons done",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (!nothingDone && content.lessons.isNotEmpty()) {
-                        Spacer(Modifier.width(16.dp))
-                        GrowthRing(
-                            progress = state.completedLessons.size.toFloat() /
-                                content.lessons.size,
-                            label = "${state.completedLessons.size} of " +
-                                "${content.lessons.size} lessons done",
-                        )
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        when {
+                            nothingDone -> "Start here"
+                            tonightMinute != null ->
+                                "Read before tonight's ${clockLabel(tonightMinute)} check-in"
+                            else -> "Continue reading"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(nextLesson.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    Text(
+                        "${nextLesson.category}, ${nextLesson.minutes} min read, " +
+                            "${state.completedLessons.size} of " +
+                            "${content.lessons.size} lessons done",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+                DayLine(
+                    nowMinute = nowMinuteOfDay(),
+                    markerMinute = tonightMinute,
+                    markerLabel = tonightMinute?.let { "tonight ${clockLabel(it)}" },
+                    description = "Day line, now ${clockLabel(nowMinuteOfDay())}" +
+                        (tonightMinute?.let { ", check-in at ${clockLabel(it)}" } ?: ""),
+                )
                 AmberButton(
                     if (nothingDone) "Read the first lesson" else "Read lesson",
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
+                    icon = Icons.AutoMirrored.Outlined.MenuBook,
                 ) { nav(Route.LessonDetail(nextLesson.id)) }
             }
             else -> {
@@ -785,14 +817,14 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("Every lesson and course session is done",
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onBackground)
                     Text("Reread the field guide, or redo a worksheet with " +
                         "fresh eyes",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                AmberButton("Reread The Quiet Comeback", icon = Icons.AutoMirrored.Filled.MenuBook) {
+                AmberButton("Reread The Quiet Comeback", icon = Icons.AutoMirrored.Outlined.MenuBook) {
                     nav(Route.Ebook)
                 }
             }
@@ -804,27 +836,27 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             value = query, onValueChange = { query = it }, singleLine = true,
             label = { Text("Search") },
             leadingIcon = {
-                Icon(Icons.Filled.Search, contentDescription = null,
+                Icon(Icons.Outlined.Search, contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp))
+                    modifier = Modifier.size(CanopyIcon.size))
             },
             trailingIcon = if (query.isNotEmpty()) {
                 {
                     IconButton(onClick = { query = "" }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Clear search",
-                            modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.Close, contentDescription = "Clear search",
+                            modifier = Modifier.size(CanopyIcon.size))
                     }
                 }
             } else null,
             modifier = Modifier.fillMaxWidth()
                 .semantics { contentDescription = "Search the library" },
-            shape = RoundedCornerShape(10.dp),
+            shape = MaterialTheme.shapes.small,
         )
 
         if (noResults) {
             EmptyState(
-                Icons.Filled.Search, "No matches for \"$query\"",
-                "Try a shorter word, or clear the search to browse the index.",
+                Icons.Outlined.Search, "No matches for \"$query\"",
+                "Try a shorter word, or clear the search and browse by subject",
                 actionLabel = "Clear search", onAction = { query = "" },
             )
             return@ScreenColumn
@@ -887,7 +919,7 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         }
 
         // --------------------------------------------------------- index
-        SectionTitle("Index", "${categories.size} subjects")
+        SectionTitle("Subjects", "${categories.size} in the library")
         Column {
             IndexRow("All subjects",
                 content.lessons.size + content.worksheets.size,
@@ -922,7 +954,7 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             }
         }
         if (category == null && content.courses.isNotEmpty()) {
-            SectionTitle("Courses", "Audio is a labelled dummy tone for now")
+            SectionTitle("Courses", "Audio is a dummy tone in this build")
             Column {
                 content.courses.forEach { course ->
                     val done = course.sessions.count { it.id in state.completedSessions }
@@ -956,16 +988,16 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             SectionTitle("Ebook")
             Column {
                 IconRow(null, "The Quiet Comeback",
-                    "A short field guide, ${content.ebookChapters.size} chapters, " +
-                        "${content.ebookChapters.sumOf { it.minutes }} min") {
+                    "${content.ebookChapters.size} chapters, " +
+                        "${content.ebookChapters.sumOf { it.minutes }} min read") {
                     nav(Route.Ebook)
                 }
             }
         }
         if (shownLessons.isEmpty() && shownSheets.isEmpty()) {
             EmptyState(
-                Icons.AutoMirrored.Filled.LibraryBooks, "Nothing under this subject",
-                "Pick another subject in the index above.",
+                Icons.AutoMirrored.Outlined.LibraryBooks, "Nothing under this subject",
+                "Pick another subject above, or show them all",
                 actionLabel = "Show all subjects", onAction = { category = null },
             )
         }
@@ -977,7 +1009,7 @@ fun LearnScreen(vm: AppViewModel, nav: (Route) -> Unit) {
 private fun IndexRow(name: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
                 .background(
                     if (selected) MaterialTheme.colorScheme.surfaceVariant
                     else MaterialTheme.colorScheme.background,
@@ -991,7 +1023,7 @@ private fun IndexRow(name: String, count: Int, selected: Boolean, onClick: () ->
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(name, style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (selected) FontWeight.Medium else FontWeight.Medium,
                 color = if (selected) MaterialTheme.colorScheme.onSurface
                     else MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f))
@@ -1008,34 +1040,33 @@ fun LessonDetailScreen(vm: AppViewModel, id: String, nav: (Route) -> Unit, back:
     val state by vm.state.collectAsState()
     val lesson = state.content.lessons.firstOrNull { it.id == id }
     ScreenColumn {
-        Header(lesson?.category ?: "Lesson",
-            lesson?.let { "${it.minutes} min read" } ?: "", back)
+        Header(lesson?.title ?: "Lesson",
+            lesson?.let { "${it.category}, ${it.minutes} min read" } ?: "", back)
         if (lesson == null) {
             EmptyState(
-                Icons.AutoMirrored.Filled.Article, "Lesson not found",
-                "This lesson is not in the current content pack.",
+                Icons.AutoMirrored.Outlined.Article, "Lesson not in this pack",
+                "This lesson is missing from the content bundled with this " +
+                    "build. The rest of the library is still under Learn",
                 actionLabel = "Back to Learn", onAction = back,
             )
             return@ScreenColumn
         }
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(lesson.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-                lesson.body.split("\n\n").filter { it.isNotBlank() }.forEach {
-                    Text(it.trim(), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp, lineHeight = 24.sp)
-                }
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            lesson.body.split("\n\n").filter { it.isNotBlank() }.forEach {
+                Text(it.trim(), style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground)
             }
         }
         val done = lesson.id in state.completedLessons
         AmberButton(
-            if (done) "Completed, tap to undo" else "Mark complete",
-            icon = Icons.Filled.Check,
+            if (done) "Done, tap to undo" else "Mark lesson done",
+            icon = Icons.Outlined.Check,
         ) { vm.toggleLesson(lesson.id) }
         val lessons = state.content.lessons
         val next = lessons.getOrNull(lessons.indexOf(lesson) + 1)
         if (next != null) {
             Column {
-                IconRow(null, next.title, "Next lesson, ${next.minutes} min read") {
+                IconRow(null, next.title, "Next, ${next.category}, ${next.minutes} min read") {
                     nav(Route.LessonDetail(next.id))
                 }
             }
@@ -1061,26 +1092,36 @@ fun WorksheetScreen(vm: AppViewModel, id: String, back: () -> Unit) {
     }
     var savedMsg by remember { mutableStateOf(false) }
     ScreenColumn {
-        Header("Worksheet", sheet?.let { "${it.minutes} min, answers stay on this phone" } ?: "", back)
+        Header(sheet?.title ?: "Worksheet",
+            sheet?.let {
+                "${it.category}, ${it.minutes} min, answers stay on this phone"
+            } ?: "", back)
         if (sheet == null) {
             EmptyState(
-                Icons.AutoMirrored.Filled.Assignment, "Worksheet not found",
-                "This worksheet is not in the current content pack.",
+                Icons.AutoMirrored.Outlined.Assignment, "Worksheet not in this pack",
+                "This worksheet is missing from the content bundled with " +
+                    "this build. Other worksheets are still under Learn",
                 actionLabel = "Back to Learn", onAction = back,
             )
             return@ScreenColumn
         }
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(sheet.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    "${sheet.category} · ${answers.count { it.isNotBlank() }} of " +
+                    "${answers.count { it.isNotBlank() }} of " +
                         "${sheet.prompts.size} prompts answered",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 sheet.prompts.forEachIndexed { i, prompt ->
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("${i + 1}. $prompt", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+                        Text("Prompt ${i + 1} of ${sheet.prompts.size}",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(prompt, style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground)
                         OutlinedTextField(
                             value = answers.getOrElse(i) { "" },
                             onValueChange = { value ->
@@ -1089,29 +1130,26 @@ fun WorksheetScreen(vm: AppViewModel, id: String, back: () -> Unit) {
                             },
                             modifier = Modifier.fillMaxWidth().height(96.dp)
                                 .semantics { contentDescription = prompt },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.small,
                         )
                     }
                 }
-            }
         }
-        AmberButton("Save worksheet", icon = Icons.Filled.Check) {
+        AmberButton("Save worksheet", icon = Icons.Outlined.Check) {
             vm.saveWorksheet(sheet.id, answers.joinToString("\n---\n"))
             savedMsg = true
         }
         if (savedMsg) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.CheckCircle, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Saved on this phone only", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-            }
+            Text("Saved on this phone only",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (answers.any { it.isNotBlank() }) {
-            GhostButton("Clear all answers", icon = Icons.Filled.Delete) {
+            QuietButton("Clear all answers", onClick = {
                 answers = List(sheet.prompts.size) { "" }
                 savedMsg = false
-            }
+            })
         }
     }
 }
@@ -1121,39 +1159,33 @@ fun CourseDetailScreen(vm: AppViewModel, id: String, nav: (Route) -> Unit, back:
     val state by vm.state.collectAsState()
     val course = state.content.courses.firstOrNull { it.id == id }
     ScreenColumn {
-        Header("Guided course", course?.subtitle ?: "", back)
+        Header(course?.title ?: "Course", course?.subtitle ?: "", back)
         if (course == null) {
             EmptyState(
-                Icons.Filled.Headphones, "Course not found",
-                "This course is not in the current content pack.",
+                Icons.Outlined.Headphones, "Course not in this pack",
+                "This course is missing from the content bundled with this " +
+                    "build. Other courses are still under Learn",
                 actionLabel = "Back to Learn", onAction = back,
             )
             return@ScreenColumn
         }
         val done = course.sessions.count { it.id in state.completedSessions }
-        HeroCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Guided course, all sessions open", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Text(course.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-                Text(course.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                LinearProgressIndicator(
-                    progress = {
-                        if (course.sessions.isEmpty()) 0f
-                        else done.toFloat() / course.sessions.size
-                    },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50.dp))
-                        .semantics {
-                            contentDescription = "$done of ${course.sessions.size} sessions done"
-                        },
-                    color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
-                Text(
-                    "$done of ${course.sessions.size} sessions done. Session text " +
-                        "is included; audio is a dummy tone until content packs land",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
-                )
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Guided course, every session open",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            HairlineProgress(
+                progress = if (course.sessions.isEmpty()) 0f
+                    else done.toFloat() / course.sessions.size,
+                description = "$done of ${course.sessions.size} sessions done",
+            )
+            Text(
+                "$done of ${course.sessions.size} sessions done, session text " +
+                    "included, audio a dummy tone until content packs land",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         val nextSession = course.sessions.firstOrNull {
             it.id !in state.completedSessions
@@ -1161,21 +1193,25 @@ fun CourseDetailScreen(vm: AppViewModel, id: String, nav: (Route) -> Unit, back:
         if (nextSession != null) {
             AmberButton(
                 if (done == 0) "Start session 1" else "Continue, session ${done + 1}",
-                icon = Icons.Filled.PlayArrow,
+                icon = Icons.Outlined.PlayArrow,
             ) { nav(Route.SessionPlayer(course.id, nextSession.id)) }
         }
         val downloaded = course.id in state.downloadedCourses
-        FlatCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Download, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Keep offline", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Keep offline", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
                     Text(
-                        if (downloaded) "Kept on this device"
+                        if (downloaded) "Kept on this phone"
                         else "Mark this course to keep with your content packs",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Switch(
@@ -1184,17 +1220,20 @@ fun CourseDetailScreen(vm: AppViewModel, id: String, nav: (Route) -> Unit, back:
                     modifier = Modifier.semantics { contentDescription = "Keep course offline" },
                 )
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
         if (course.sessions.isEmpty()) {
-            EmptyState(Icons.Filled.Headphones, "No sessions yet",
-                "This course has no sessions in the current content pack.")
+            EmptyState(Icons.Outlined.Headphones, "No sessions in this pack",
+                "This course arrived without sessions in this build. " +
+                    "Lessons and worksheets under Learn still work",
+                actionLabel = "Back to Learn", onAction = back)
         }
         Column {
         course.sessions.forEachIndexed { i, session ->
             IconRow(
                 null,
                 session.title,
-                "${session.minutes} min, dummy-tone audio, text included",
+                "${session.minutes} min, text included",
                 done = session.id in state.completedSessions,
                 meta = "%02d".format(i + 1),
             ) { nav(Route.SessionPlayer(course.id, session.id)) }
@@ -1209,33 +1248,34 @@ fun SessionPlayerScreen(vm: AppViewModel, courseId: String, sessionId: String, b
     val course = state.content.courses.firstOrNull { it.id == courseId }
     val session = course?.sessions?.firstOrNull { it.id == sessionId }
     ScreenColumn {
-        Header(course?.title ?: "Session", session?.let { "${it.minutes} min" } ?: "", back)
+        Header(session?.title ?: "Session",
+            if (course != null && session != null) {
+                "${course.title}, session ${course.sessions.indexOf(session) + 1} " +
+                    "of ${course.sessions.size}, ${session.minutes} min"
+            } else {
+                ""
+            }, back)
         if (course == null || session == null) {
             EmptyState(
-                Icons.Filled.Headphones, "Session not found",
-                "This session is not in the current content pack.",
-                actionLabel = "Back", onAction = back,
+                Icons.Outlined.Headphones, "Session not in this pack",
+                "This session is missing from the content bundled with this build",
+                actionLabel = "Back to course", onAction = back,
             )
             return@ScreenColumn
         }
         val index = course.sessions.indexOf(session)
-        Text(
-            "Session ${index + 1} of ${course.sessions.size}",
-            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-        )
         PlayerCard(DummyTracks.session(course.id, session.id, session.title, session.minutes))
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Session text", color = MaterialTheme.colorScheme.onBackground, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                session.body.split("\n\n").filter { it.isNotBlank() }.forEach {
-                    Text(it.trim(), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp, lineHeight = 24.sp)
-                }
+        SectionTitle("Session text", "${index + 1} of ${course.sessions.size}")
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            session.body.split("\n\n").filter { it.isNotBlank() }.forEach {
+                Text(it.trim(), style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground)
             }
         }
         val done = session.id in state.completedSessions
         AmberButton(
-            if (done) "Session completed" else "Complete session",
-            icon = Icons.Filled.Check,
+            if (done) "Session done" else "Mark session done",
+            icon = Icons.Outlined.Check,
         ) {
             vm.completeSession(session.id)
             back()
@@ -1250,23 +1290,20 @@ fun EbookScreen(vm: AppViewModel, back: () -> Unit) {
     var expanded by remember { mutableStateOf(setOf<String>()) }
     ScreenColumn {
         Header(
-            "Ebook",
-            "${chapters.size} chapters, ${chapters.sumOf { it.minutes }} min",
+            "The Quiet Comeback",
+            "${chapters.size} chapters, ${chapters.sumOf { it.minutes }} min read",
             back,
         )
-        HeroCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("The Quiet Comeback", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold)
-                Text("A short field guide to changing a habit that has had too much of your time.",
-                    color = MaterialTheme.colorScheme.onBackground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
-                    lineHeight = 28.sp)
-            }
-        }
+        Text("A short field guide to changing a habit that has had too much of your time",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground)
         if (chapters.isEmpty()) {
             EmptyState(
-                Icons.AutoMirrored.Filled.MenuBook, "Ebook is still loading",
-                "Chapters come from the bundled content pack. If this stays empty, restart the app.",
+                Icons.AutoMirrored.Outlined.MenuBook, "No chapters in this pack",
+                "The field guide ships inside the app. Close and reopen " +
+                    "Canopy; if chapters stay missing, this build is missing " +
+                    "its content pack",
                 actionLabel = "Back to Learn", onAction = back,
             )
             return@ScreenColumn
@@ -1278,23 +1315,31 @@ fun EbookScreen(vm: AppViewModel, back: () -> Unit) {
             }, hairline = true) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Chapter ${i + 1}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold)
-                            Text(chapter.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 18.sp,
-                                fontWeight = FontWeight.SemiBold)
-                            Text("${chapter.minutes} min read", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                        Text("%02d".format(i + 1),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(chapter.title, style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onBackground)
+                            Text("Chapter ${i + 1}, ${chapter.minutes} min read",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(
-                            if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            if (isOpen) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                             contentDescription = if (isOpen) "Collapse chapter" else "Read chapter",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CanopyIcon.size),
                         )
                     }
                     if (isOpen) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         chapter.body.split("\n\n").filter { it.isNotBlank() }.forEach {
-                            Text(it.trim(), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp, lineHeight = 24.sp)
+                            Text(it.trim(), style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 }
@@ -1318,32 +1363,86 @@ fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     }
     val favCount = state.favouriteAffirmations.size
 
+    // Danger window from the user's own logs only: tempted check-ins by
+    // their when-label, SOS sessions by the hour they started. Shown
+    // only with at least two logged urges, never invented.
+    fun bucketOf(hour: Int) = when (hour) {
+        in 5..11 -> "Morning"
+        in 12..16 -> "Afternoon"
+        in 17..20 -> "Evening"
+        else -> "Night"
+    }
+    val urgeBuckets = state.checkIns.filter { it.tempted }
+        .map { it.whenLabel.trim() }.filter { it.isNotEmpty() } +
+        state.sosSessions.map {
+            bucketOf(
+                Instant.ofEpochMilli(it.timestampMillis)
+                    .atZone(ZoneId.systemDefault()).hour,
+            )
+        }
+    val peak = urgeBuckets.groupingBy { it }.eachCount().entries
+        .maxByOrNull { it.value }
+    val danger = peak?.takeIf { it.value >= 2 }
+    val dangerRange = when (danger?.key) {
+        "Morning" -> 5 * 60 to 12 * 60
+        "Afternoon" -> 12 * 60 to 17 * 60
+        "Evening" -> 17 * 60 to 21 * 60
+        "Night" -> 21 * 60 to 5 * 60
+        else -> null
+    }
+    val tonightMinute = if (state.reminders.eveningEnabled) {
+        state.reminders.eveningHour * 60 + state.reminders.eveningMinute
+    } else {
+        null
+    }
+
     ScreenColumn {
-        Header("Tools", "Pick by the moment you are in")
+        Header(
+            "Tools",
+            if (danger != null) {
+                "${danger.value} of ${urgeBuckets.size} logged urges landed " +
+                    "in the ${danger.key.lowercase()}"
+            } else {
+                "SOS first, then tonight, then tomorrow's guard"
+            },
+        )
+        DayLine(
+            nowMinute = nowMinuteOfDay(),
+            segmentStart = dangerRange?.first,
+            segmentEnd = dangerRange?.second,
+            markerMinute = tonightMinute,
+            markerLabel = tonightMinute?.let { "tonight ${clockLabel(it)}" },
+            description = "Day line, now ${clockLabel(nowMinuteOfDay())}" +
+                (danger?.let { ", danger window ${it.key.lowercase()}" } ?: "") +
+                (tonightMinute?.let { ", check-in at ${clockLabel(it)}" } ?: ""),
+        )
         NowPlayingCard()
 
-        // ----------------------------------------------------- urge now
-        SectionTitle("Urge now")
+        // ----------------------------------------------------- right now
+        SectionTitle("Right now")
         Text("Three minutes: breathe, surf, remember, act",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        AmberButton("SOS, ride the urge", icon = Icons.Filled.Spa) { nav(Route.Sos) }
+        AmberButton("SOS, ride the urge", icon = Icons.Outlined.Spa) { nav(Route.Sos) }
         Column {
-            IconRow(Icons.Filled.Air, "Breathing",
+            IconRow(null, "Breathing",
                 "4-4-6, box, or 4-7-8, with a pacer") { nav(Route.Breathing) }
-            IconRow(Icons.Filled.FitnessCenter, "Move",
+            IconRow(null, "Move",
                 "7 min urge-buster circuit, no equipment") { nav(Route.Fitness) }
-            IconRow(Icons.Filled.Favorite, "Affirmations",
+            IconRow(null, "Affirmations",
                 if (favCount > 0) "$favCount favourited for hard moments"
                 else "${state.content.affirmations.size} cards, none favourited yet",
             ) { nav(Route.Affirmations) }
         }
 
         // ------------------------------------------------------- tonight
-        SectionTitle("Tonight")
+        SectionTitle(
+            "Tonight",
+            tonightMinute?.let { "Check-in reminder ${clockLabel(it)}" },
+        )
         Column {
             IconRow(
-                Icons.Filled.Psychology, "Check-in",
+                null, "Check-in",
                 when {
                     lastCheckIn == null ->
                         "No check-ins yet, tonight's starts the pattern"
@@ -1355,17 +1454,17 @@ fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             "days ago, mood ${lastCheckIn.mood} of 5"
                 },
             ) { nav(Route.CheckIn) }
-            IconRow(Icons.Filled.Edit, "Journal and letters",
+            IconRow(null, "Journal and letters",
                 if (state.journal.isEmpty()) "No entries yet, on this phone only"
                 else "${state.journal.size} entries, on this phone only",
             ) { nav(Route.Journal) }
         }
 
-        // ----------------------------------------------- protect tomorrow
-        SectionTitle("Protect tomorrow")
+        // ----------------------------------------------- before tomorrow
+        SectionTitle("Before tomorrow")
         Column {
             IconRow(
-                Icons.Filled.Shield, "Blocker",
+                null, "Blocker",
                 if (blockerStatus.running) {
                     "On, ${blockerStatus.blockedQueries} queries blocked this session"
                 } else if (enabledBlocker > 0) {
@@ -1375,16 +1474,16 @@ fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 },
             ) { nav(Route.Blocker) }
         }
+
+        // ---------------------------------------------------- contract
+        SectionTitle("Your contract", "Resurfaces during SOS")
         if (state.profile.reasons.isEmpty()) {
-            Text("Your reasons resurface during SOS. None are saved yet.",
+            Text("No reasons saved yet. One concrete reason, in your words, " +
+                "is what SOS shows you before the danger window",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             GhostButton("Add your reasons in Profile") { nav(Route.Profile) }
         } else {
-            Text("Your reasons, in your words",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
             Column {
                 state.profile.reasons.forEach { reason ->
                     Column(Modifier.fillMaxWidth()) {
@@ -1410,17 +1509,17 @@ private data class ToolBreathPattern(
 private val breathPatterns = listOf(
     ToolBreathPattern(
         "Calm 4-4-6",
-        "In for 4, hold for 4, out for 6. A gentle everyday pattern for settling down.",
+        "In for 4, hold for 4, out for 6, an everyday pattern for settling down",
         listOf("Breathe in" to 4, "Hold" to 4, "Breathe out slowly" to 6),
     ),
     ToolBreathPattern(
         "Box 4-4-4-4",
-        "Equal sides. A steady, structured pattern to refocus before a hard moment.",
+        "Equal sides, a steady pattern to refocus before a hard moment",
         listOf("Breathe in" to 4, "Hold" to 4, "Breathe out" to 4, "Hold, empty" to 4),
     ),
     ToolBreathPattern(
         "Slow 4-7-8",
-        "In for 4, hold for 7, out for 8. An evening wind-down pattern. Breathe normally if dizzy.",
+        "In for 4, hold for 7, out for 8, an evening wind-down. Breathe normally if dizzy",
         listOf("Breathe in" to 4, "Hold" to 7, "Breathe out slowly" to 8),
     ),
 )
@@ -1469,7 +1568,10 @@ fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
     }
     val scale by animateFloatAsState(
         targetValue = targetScale,
-        animationSpec = tween(durationMillis = if (running) phase.second * 1000 else 400),
+        animationSpec = tween(
+            durationMillis = if (running) phase.second * 1000 else CanopyMotion.enterMs,
+            easing = CanopyMotion.easing,
+        ),
         label = "breathScale",
     )
 
@@ -1481,89 +1583,98 @@ fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
                 Chip(p.name, i == patternIdx) { patternIdx = i; reset(p) }
             }
         }
-        FlatCard {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(pattern.desc, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                Box(Modifier.size(232.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(204.dp).scale(scale).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))
-                    Box(
-                        Modifier.size(160.dp).scale(scale).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                if (running) phase.first else "Ready",
-                                color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
-                                textAlign = TextAlign.Center,
-                            )
-                            if (running) {
-                                Text("$phaseLeft", color = MaterialTheme.colorScheme.onPrimary, fontSize = 28.sp,
-                                    fontWeight = FontWeight.SemiBold)
-                            }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(pattern.desc, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth())
+            Box(Modifier.size(224.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(192.dp).scale(scale).clip(CircleShape)
+                        .border(2.dp, MaterialTheme.canopy.accent, CircleShape),
+                )
+                Box(
+                    Modifier.size(160.dp).clip(CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            if (running) phase.first else "Ready",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            textAlign = TextAlign.Center,
+                        )
+                        if (running) {
+                            Text("$phaseLeft",
+                                style = MaterialTheme.typography.displaySmall.copy(
+                                    fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onBackground)
                         }
                     }
                 }
-                Text(
-                    "${mmss(elapsed)} elapsed, $cycles full cycles",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            }
+            Text(
+                "${mmss(elapsed)} elapsed, $cycles full cycles",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics {
+                    contentDescription = "Elapsed ${mmss(elapsed)}, $cycles cycles"
+                },
+            )
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    AmberButton(
+                        if (running) "Pause" else "Start",
+                        icon = if (running) Icons.Outlined.Pause
+                            else Icons.Outlined.PlayArrow,
+                    ) {
+                        running = !running
+                        if (toneFollowsPacer) {
+                            if (running) CanopyAudioPlayer.play(context, toneTrack)
+                            else CanopyAudioPlayer.pause()
+                        }
+                    }
+                }
+                QuietButton("Reset", onClick = { reset(pattern) })
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Tone follows pacer",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    Text("Start and pause the dummy breathing tone with the pacer",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(
+                    checked = toneFollowsPacer,
+                    onCheckedChange = { toneFollowsPacer = it },
                     modifier = Modifier.semantics {
-                        contentDescription = "Elapsed ${mmss(elapsed)}, $cycles cycles"
+                        contentDescription = "Tone follows pacer"
                     },
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = {
-                            running = !running
-                            if (toneFollowsPacer) {
-                                if (running) CanopyAudioPlayer.play(context, toneTrack)
-                                else CanopyAudioPlayer.pause()
-                            }
-                        },
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                    ) {
-                        Icon(
-                            if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            contentDescription = null, modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(if (running) "Pause" else "Start", fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = { reset(pattern) },
-                        modifier = Modifier.heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Icon(Icons.Filled.Replay, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Reset", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Tone follows pacer", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
-                        Text("Start/pause the dummy breathing tone with the pacer",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                    }
-                    Switch(
-                        checked = toneFollowsPacer,
-                        onCheckedChange = { toneFollowsPacer = it },
-                        modifier = Modifier.semantics {
-                            contentDescription = "Tone follows pacer"
-                        },
-                    )
-                }
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
-        SectionTitle("Breathing audio")
+        SectionTitle("Breathing tone")
         PlayerCard(toneTrack)
-        SectionTitle("Ambient audio")
+        SectionTitle("Ambient tones")
         PlayerCard(DummyTracks.ambient())
         PlayerCard(DummyTracks.rain())
     }
@@ -1581,11 +1692,13 @@ fun AffirmationsScreen(vm: AppViewModel, back: () -> Unit) {
     val deck = all.filter { category == "All" || it.category == category }
     var idx by remember { mutableIntStateOf(0) }
     ScreenColumn {
-        Header("Affirmations", "Favourite the ones that land", back)
+        Header("Affirmations", "${state.favouriteAffirmations.size} favourited, kept for hard moments", back)
         if (all.isEmpty()) {
             EmptyState(
-                Icons.Filled.Favorite, "Affirmations are still loading",
-                "Cards come from the bundled content pack. If this stays empty, restart the app.",
+                Icons.Outlined.Favorite, "No cards in this pack",
+                "Affirmation cards ship inside the app. Close and reopen " +
+                    "Canopy; if they stay missing, this build is missing its " +
+                    "content pack",
                 actionLabel = "Back to Tools", onAction = back,
             )
             return@ScreenColumn
@@ -1600,95 +1713,76 @@ fun AffirmationsScreen(vm: AppViewModel, back: () -> Unit) {
         }
         if (deck.isEmpty()) {
             EmptyState(
-                Icons.Filled.Favorite, "No cards in this category",
-                "Pick another category above.",
+                Icons.Outlined.Favorite, "No cards in this category",
+                "Pick another category above, or show every card",
                 actionLabel = "Show all", onAction = { category = "All"; idx = 0 },
             )
             return@ScreenColumn
         }
         val aff = deck[((idx % deck.size) + deck.size) % deck.size]
         val fav = aff.id in state.favouriteAffirmations
-        FlatCard {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-            ) {
+        HeroCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (aff.category.isNotBlank()) {
-                    Text(aff.category.replaceFirstChar { it.uppercase() }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold)
+                    Text(aff.category.replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(
-aff.text, color = MaterialTheme.colorScheme.onBackground, fontSize = 24.sp,
+                Text(aff.text, style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Medium,
-                    lineHeight = 32.sp,
-                )
+                    color = MaterialTheme.colorScheme.onBackground)
                 Text("Card ${((idx % deck.size) + deck.size) % deck.size + 1} of ${deck.size}",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                onClick = { idx-- },
-                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Icon(Icons.Filled.SkipPrevious, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Text("Prev", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            QuietButton("Prev", onClick = { idx-- })
+            Box(Modifier.weight(1f)) {
+                GhostButton(
+                    if (fav) "Favourited" else "Favourite",
+                    icon = if (fav) Icons.Outlined.Favorite
+                        else Icons.Outlined.FavoriteBorder,
+                ) { vm.toggleFavouriteAffirmation(aff.id) }
             }
-            Button(
-                onClick = { vm.toggleFavouriteAffirmation(aff.id) },
-                modifier = Modifier.weight(1.2f).heightIn(min = 52.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
-            ) {
-                Icon(
-                    if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = null, modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(if (fav) "Favourited" else "Favourite", fontWeight = FontWeight.SemiBold)
-            }
-            Button(
-                onClick = { idx++ },
-                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-            ) {
-                Text("Next", fontWeight = FontWeight.SemiBold)
-                Icon(Icons.Filled.SkipNext, contentDescription = null,
-                    modifier = Modifier.size(18.dp))
+            Box(Modifier.weight(1f)) {
+                AmberButton("Next", icon = Icons.Outlined.SkipNext) { idx++ }
             }
         }
         val favs = all.filter { it.id in state.favouriteAffirmations }
         SectionTitle("Your favourites")
         if (favs.isEmpty()) {
-            EmptyState(
-                Icons.Filled.FavoriteBorder, "No favourites yet",
-                "Tap Favourite on a card and it will be kept here for hard moments.",
-            )
+            Text("None yet. Favourite a card above and it stays here, " +
+                "one tap from Tools on a hard night",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
-            FlatCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    favs.forEach { favourite ->
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(Icons.Filled.Favorite, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp).padding(top = 2.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(favourite.text, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+            Column {
+                favs.forEach { favourite ->
+                    Column(Modifier.fillMaxWidth()) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(favourite.text,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.weight(1f))
                             IconButton(
                                 onClick = { vm.toggleFavouriteAffirmation(favourite.id) },
                                 modifier = Modifier.size(48.dp),
                             ) {
-                                Icon(Icons.Filled.Close,
+                                Icon(Icons.Outlined.Close,
                                     contentDescription = "Remove favourite",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(CanopyIcon.size))
                             }
                         }
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -1710,7 +1804,7 @@ private data class SeedWorkout(
 private val seedWorkouts = listOf(
     SeedWorkout(
         "Five-minute wake-up", 5, "Easy",
-        "A gentle morning circuit, no equipment. Stop if anything hurts.",
+        "A gentle morning circuit, no equipment. Stop if anything hurts",
         listOf(
             "March in place - 60 seconds", "Arm circles - 10 each direction",
             "Bodyweight squats - 12 reps", "Wall push-ups - 12 reps",
@@ -1719,7 +1813,7 @@ private val seedWorkouts = listOf(
     ),
     SeedWorkout(
         "Urge-buster circuit", 7, "Medium",
-        "A brisk circuit for restless moments. Rest between moves as needed.",
+        "A brisk circuit for restless moments, rest between moves as needed",
         listOf(
             "Jumping jacks or step-outs - 40 seconds", "Squats - 15 reps",
             "Push-ups, wall or floor - 10 reps", "Glute bridges - 15 reps",
@@ -1729,7 +1823,7 @@ private val seedWorkouts = listOf(
     ),
     SeedWorkout(
         "Evening stretch and unwind", 10, "Easy",
-        "Slow stretches to close the day. Never force a stretch.",
+        "Slow stretches to close the day, never force a stretch",
         listOf(
             "Neck half-circles - 5 each side", "Shoulder and chest opener - 45 seconds",
             "Standing forward fold - 60 seconds", "Hip flexor stretch - 45 seconds each side",
@@ -1738,7 +1832,7 @@ private val seedWorkouts = listOf(
     ),
     SeedWorkout(
         "Desk break reset", 6, "Easy",
-        "Posture, circulation, and a mental reset in six minutes.",
+        "Posture, circulation, and a mental reset in six minutes",
         listOf(
             "Stand and roll shoulders - 10 each way", "Chair squats - 12 reps",
             "Calf raises - 15 reps", "Standing knee lifts - 10 each side",
@@ -1762,7 +1856,7 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
         if (remaining == 0) running = false
     }
     ScreenColumn {
-        Header("Fitness resets", "Placeholder seed workouts, no equipment", back)
+        Header("Move", "Seed workouts in this build, no equipment", back)
         seedWorkouts.forEachIndexed { i, workout ->
             IconRow(
                 null, workout.title,
@@ -1777,68 +1871,56 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
             }
         }
         if (selected < 0) {
-            Text("Choose a workout to see the moves and start the timer",
+            Text("Choose a workout, the moves and timer open below",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             val workout = seedWorkouts[selected]
-            FlatCard {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(workout.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold)
-                    Text(workout.desc, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(workout.title, style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    Text(workout.desc, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        mmss(remaining), color = MaterialTheme.colorScheme.onBackground, fontSize = 44.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                        mmss(remaining),
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier
                             .semantics {
                                 contentDescription = "Workout time remaining ${mmss(remaining)}"
                             },
                     )
-                    LinearProgressIndicator(
+                    HairlineProgress(
                         progress = {
                             val total = workout.minutes * 60
                             if (total == 0) 0f else 1f - remaining.toFloat() / total
-                        },
-                        modifier = Modifier.fillMaxWidth().height(8.dp)
-                            .clip(RoundedCornerShape(50.dp)),
-                        color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        }(),
+                        description = "Workout progress, ${mmss(remaining)} left",
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) {
+                            AmberButton(
+                                if (running) "Pause timer" else "Start timer",
+                                icon = if (running) Icons.Outlined.Pause
+                                    else Icons.Outlined.PlayArrow,
+                            ) {
                                 if (remaining == 0) remaining = workout.minutes * 60
                                 running = !running
-                            },
-                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                        ) {
-                            Icon(
-                                if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                contentDescription = null, modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(if (running) "Pause timer" else "Start timer",
-                                fontWeight = FontWeight.SemiBold)
+                            }
                         }
-                        OutlinedButton(
-                            onClick = { running = false; remaining = workout.minutes * 60 },
-                            modifier = Modifier.heightIn(min = 52.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Icon(Icons.Filled.Replay, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Reset", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                        }
+                        QuietButton("Reset", onClick = {
+                            running = false; remaining = workout.minutes * 60
+                        })
                     }
-                    Text("Tap a move to tick it off", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    Text("Tap a move when it is done", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     workout.steps.forEachIndexed { i, step ->
                         val checked = i in checkedSteps
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
                                 .clickable {
                                     checkedSteps =
                                         if (checked) checkedSteps - i else checkedSteps + i
@@ -1850,33 +1932,29 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
                                 },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(
-                                Modifier.size(24.dp).clip(CircleShape)
-                                    .background(if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                if (checked) {
-                                    Icon(Icons.Filled.Check, contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
-                                } else {
-                                    Text("${i + 1}", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                }
+                            Text("%02d".format(i + 1),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFeatureSettings = "tnum"),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.width(16.dp))
+                            Text(step, style = MaterialTheme.typography.bodyLarge,
+                                color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant
+                                    else MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.weight(1f))
+                            if (checked) {
+                                Text("Done",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Spacer(Modifier.width(8.dp))
-                            Text(step, color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onBackground)
                         }
                     }
                     if (remaining == 0 && checkedSteps.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Done. Notice how your body feels now",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                        }
+                        Text("Done, notice how your body feels now",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                }
             }
         }
     }
@@ -1884,31 +1962,36 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
 
 // ----------------------------------------------------------------- blocker
 @Composable
-private fun HonestRow(icon: ImageVector, text: String, tint: Color) {
-    Row(verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = tint,
-            modifier = Modifier.size(18.dp).padding(top = 1.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(text, color = MaterialTheme.colorScheme.onBackground, fontSize = 14.sp, lineHeight = 20.sp,
-            modifier = Modifier.weight(1f))
+private fun HonestRow(text: String) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(text, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(vertical = 12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
 @Composable
 private fun MinuteStepper(label: String, minute: Int, onChange: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(
                 onClick = { onChange((minute - 30 + 1440) % 1440) },
                 modifier = Modifier.size(48.dp),
             ) {
-                Icon(Icons.Filled.Remove, contentDescription = "$label 30 minutes earlier",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Outlined.Remove, contentDescription = "$label 30 minutes earlier",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(CanopyIcon.size))
             }
             Text(
-                ScheduleRules.formatMinute(minute), color = MaterialTheme.colorScheme.onBackground, fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
+                ScheduleRules.formatMinute(minute),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.width(72.dp).semantics {
                     contentDescription = "$label ${ScheduleRules.formatMinute(minute)}"
                 },
@@ -1918,8 +2001,9 @@ private fun MinuteStepper(label: String, minute: Int, onChange: (Int) -> Unit) {
                 onClick = { onChange((minute + 30) % 1440) },
                 modifier = Modifier.size(48.dp),
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "$label 30 minutes later",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Outlined.Add, contentDescription = "$label 30 minutes later",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(CanopyIcon.size))
             }
         }
     }
@@ -2001,7 +2085,7 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
         if (result.resultCode == Activity.RESULT_OK) {
             startVpnService()
         } else {
-            dnsNote = "VPN permission was not granted, so the blocker did not start."
+            dnsNote = "VPN permission was not granted, so the blocker did not start"
         }
     }
 
@@ -2024,19 +2108,32 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
     }
 
     ScreenColumn {
-        Header("Blocker", "Local DNS filtering, nothing leaves this phone", back)
+        Header(
+            "Blocker",
+            "${guarded.count { it.enabled }} guarded, ${allowed.size} always " +
+                "allowed, filtering stays on this phone",
+            back,
+        )
 
         // ---------------------------------------------------------- status
         if (status.running) {
             HeroCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Shield, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            if (scheduleActiveNow) "Blocker is on" else "Blocker on, outside schedule",
-                            color = MaterialTheme.colorScheme.onBackground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
+                    Text(
+                        if (scheduleActiveNow) "Blocker is on" else "Blocker on, outside its window",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    if (scheduleEnabled) {
+                        DayLine(
+                            nowMinute = nowMinuteOfDay(),
+                            segmentStart = scheduleStart,
+                            segmentEnd = scheduleEnd,
+                            description = "Schedule day line, blocking " +
+                                "${ScheduleRules.formatMinute(scheduleStart)} to " +
+                                "${ScheduleRules.formatMinute(scheduleEnd)}, " +
+                                "now ${clockLabel(nowMinuteOfDay())}",
                         )
                     }
                     Text(
@@ -2049,20 +2146,20 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                                 "${ScheduleRules.formatMinute(scheduleEnd)}. Queries are " +
                                 "forwarded unfiltered until the window starts."
                         },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
                     )
                     status.lastBlockedDomain?.let {
-                        Text("Last blocked: $it", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                        Text("Last blocked: $it", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                     if (status.failedQueries > 0) {
                         Text(
                             "${status.failedQueries} lookups failed to forward. If browsing " +
                                 "breaks, stop the blocker and use Private DNS below instead.",
-                            color = MaterialTheme.colorScheme.error, fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                         )
                     }
                     AmberButton(
-                        "Stop blocker", icon = Icons.Filled.Stop,
+                        "Stop blocker", icon = Icons.Outlined.Stop,
                         enabled = pinSet || !timerLocked,
                     ) {
                         guardedChange {
@@ -2076,20 +2173,27 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         Text(
                             "Timer lock is active, so Stop is disabled here until it ends. " +
                                 "Android Settings (Network, VPN) can always stop it.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
             }
         } else {
-            FlatCard {
+            HeroCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Shield, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Blocker is off", color = MaterialTheme.colorScheme.onBackground, fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold)
+                    Text("Blocker is off", style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    if (scheduleEnabled) {
+                        DayLine(
+                            nowMinute = nowMinuteOfDay(),
+                            segmentStart = scheduleStart,
+                            segmentEnd = scheduleEnd,
+                            description = "Schedule day line, blocking " +
+                                "${ScheduleRules.formatMinute(scheduleStart)} to " +
+                                "${ScheduleRules.formatMinute(scheduleEnd)}, " +
+                                "now ${clockLabel(nowMinuteOfDay())}",
+                        )
                     }
                     Text(
                         "${guarded.count { it.enabled }} guarded items ready · " +
@@ -2098,72 +2202,63 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                                 " · schedule ${ScheduleRules.formatMinute(scheduleStart)}-" +
                                     ScheduleRules.formatMinute(scheduleEnd)
                             } else "",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
                     )
-                    status.lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+                    status.lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     AmberButton(
-                        if (checkingForwarding) "Checking this device..." else "Start blocker",
-                        icon = Icons.Filled.Shield,
+                        if (checkingForwarding) "Checking forwarding on this phone" else "Start blocker",
+                        icon = Icons.Outlined.Shield,
                         enabled = !checkingForwarding,
                     ) { startWithPreflight() }
                     Text(
                         "Android will ask for VPN permission. Canopy uses it only to answer " +
-                            "DNS lookups on this phone - no traffic is sent to Canopy or anyone else.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                            "DNS lookups on this phone, no traffic is sent to Canopy or anyone else",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
         }
 
         // --------------------------------------------------- honest limits
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("What this does and does not do", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                HonestRow(
-                    Icons.Filled.Check,
-                    "Blocks the domains and domain keywords on your list, in every app that " +
-                        "uses normal DNS, by answering \"no such domain\".",
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                HonestRow(
-                    Icons.Filled.Check,
-                    "Allow-list entries always win, so banking, maps and work tools stay reachable.",
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                HonestRow(
-                    Icons.Filled.Close,
-                    "Cannot see page content, searches or in-app feeds. Keywords match domain " +
-                        "names only.",
-                    MaterialTheme.colorScheme.error,
-                )
-                HonestRow(
-                    Icons.Filled.Close,
-                    "Apps with built-in encrypted DNS, and Android Private DNS, bypass local " +
-                        "VPN filtering. So does typing an IP address directly.",
-                    MaterialTheme.colorScheme.error,
-                )
-                HonestRow(
-                    Icons.Filled.Close,
-                    "App entries are saved but not enforced - DNS cannot reliably tell which " +
-                        "app asked. Only one VPN can run at a time, so starting this stops " +
-                        "any other VPN.",
-                    MaterialTheme.colorScheme.error,
-                )
-                HonestRow(
-                    Icons.Filled.Warning,
-                    "Canopy requests no INTERNET permission, so forwarding allowed lookups " +
-                        "depends on Android's system resolver. The start check tests this on " +
-                        "your device first and warns if it may fail.",
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        SectionTitle("What DNS blocking does")
+        Column {
+            HonestRow(
+                "Blocks the domains and domain keywords on your list, in every " +
+                    "app that uses normal DNS, by answering \"no such domain\"",
+            )
+            HonestRow(
+                "Allow-list entries always win, so banking, maps and work " +
+                    "tools stay reachable",
+            )
+        }
+        SectionTitle("What it cannot do")
+        Column {
+            HonestRow(
+                "It cannot see page content, searches or in-app feeds. " +
+                    "Keywords match domain names only",
+            )
+            HonestRow(
+                "Apps with built-in encrypted DNS, and Android Private DNS, " +
+                    "bypass local VPN filtering. So does typing an IP address " +
+                    "directly",
+            )
+            HonestRow(
+                "App entries are saved but not enforced, DNS cannot reliably " +
+                    "tell which app asked. Only one VPN can run at a time, so " +
+                    "starting this stops any other VPN",
+            )
+            HonestRow(
+                "Canopy requests no INTERNET permission, so forwarding allowed " +
+                    "lookups depends on Android's system resolver. The start " +
+                    "check tests this on your phone first and warns if it may fail",
+            )
         }
 
         // ------------------------------------------------------ guard list
         SectionTitle("Guarded sites and keywords")
         if (guarded.isEmpty()) {
             EmptyState(
-                Icons.Filled.Block, "Nothing guarded yet",
+                Icons.Outlined.Block, "Nothing guarded yet",
                 "Add the sites or domain keywords that pull you in. Subdomains of a " +
                     "blocked site are blocked too.",
             )
@@ -2171,10 +2266,16 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
         guarded.forEach { item ->
             val parsesAsDomain = item.kind != "site" ||
                 DomainRules.normalizeDomain(item.label) != null
-            FlatCard(hairline = true) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(item.label, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+            Column(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(item.label, style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground)
                         Text(
                             when {
                                 item.kind == "app" -> "app · saved, not enforced by DNS"
@@ -2183,7 +2284,7 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                                 else -> "site · includes subdomains"
                             },
                             color = if (parsesAsDomain) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.bodySmall,
                         )
                     }
                     Switch(
@@ -2202,15 +2303,16 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         enabled = pinSet || !timerLocked,
                         modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(Icons.Filled.Delete,
+                        Icon(Icons.Outlined.Delete,
                             contentDescription = "Remove ${item.label}",
-                            tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(CanopyIcon.size))
                     }
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("site", "keyword", "app").forEach { kind ->
                         Chip(kind, newKind == kind) { newKind = kind; addError = null }
@@ -2218,27 +2320,26 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                 }
                 Text(
                     when (newKind) {
-                        "site" -> "A domain like example.com. Subdomains are blocked too."
-                        "keyword" -> "Matches any domain name containing this word."
-                        else -> "Saved for reference. DNS filtering cannot enforce app blocks."
+                        "site" -> "A domain like example.com, subdomains are blocked too"
+                        "keyword" -> "Matches any domain name containing this word"
+                        else -> "Saved for reference, DNS filtering cannot enforce app blocks"
                     },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(
                     value = newLabel, onValueChange = { newLabel = it; addError = null },
                     singleLine = true,
                     label = { Text("Add $newKind to guard") },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small,
                 )
-                addError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+                addError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 AmberButton(
-                    "Add to blocker list", icon = Icons.Filled.Add,
+                    "Add to blocker list", icon = Icons.Outlined.Add,
                     enabled = newLabel.isNotBlank(),
                 ) {
                     val label = newLabel.trim()
                     if (newKind == "site" && DomainRules.normalizeDomain(label) == null) {
-                        addError = "\"$label\" does not look like a domain. " +
-                            "Try the form example.com."
+                        addError = "\"$label\" does not look like a domain, try example.com"
                     } else {
                         vm.addBlocker(
                             if (newKind == "site") {
@@ -2249,21 +2350,28 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         newLabel = ""
                     }
                 }
-            }
         }
 
         // ------------------------------------------------------ allow list
         SectionTitle("Always allowed")
-        Text("These always win over the guard list", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        Text("These always win over the guard list", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         if (allowed.isEmpty()) {
-            Text("No allow-list entries yet", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+            Text("No allow-list entries yet", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         allowed.forEach { item ->
-            FlatCard(hairline = true) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(item.label, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
-                        Text("Always allowed, ${item.kind}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Column(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(item.label, style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground)
+                        Text("Always allowed, ${item.kind}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = item.enabled,
@@ -2276,53 +2384,50 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         onClick = { vm.removeBlocker(item.id) },
                         modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(Icons.Filled.Delete,
+                        Icon(Icons.Outlined.Delete,
                             contentDescription = "Remove ${item.label}",
-                            tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(CanopyIcon.size))
                     }
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = allowLabel,
                     onValueChange = { allowLabel = it; addError = null },
                     singleLine = true,
                     label = { Text("Add always-allowed domain") },
-                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small,
                 )
-                GhostButton("Add to allow-list", icon = Icons.Filled.Add) {
+                GhostButton("Add to allow-list", icon = Icons.Outlined.Add) {
                     val normalized = DomainRules.normalizeDomain(allowLabel)
                     if (normalized == null) {
-                        addError = "\"${allowLabel.trim()}\" does not look like a domain. " +
-                            "Try the form example.com."
+                        addError = "\"${allowLabel.trim()}\" does not look like a domain, try example.com"
                     } else {
                         vm.addBlocker(normalized, "site", true)
                         allowLabel = ""
                     }
                 }
-            }
         }
 
         // -------------------------------------------------------- schedule
         SectionTitle("Schedule and lock")
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Schedule, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Schedule", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp)
+                    Column(Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Schedule", style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground)
                         Text(
                             if (scheduleEnabled) {
                                 "Blocking ${ScheduleRules.formatMinute(scheduleStart)}-" +
                                     "${ScheduleRules.formatMinute(scheduleEnd)}" +
                                     if (scheduleActiveNow) " · active now" else " · not active now"
                             } else "Blocking whenever the blocker is on",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                         )
                     }
                     Switch(
@@ -2380,24 +2485,19 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         }
                     }
                     Text(
-                        "Outside the window the VPN stays connected but forwards everything " +
-                            "unfiltered. Windows that cross midnight work as expected.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                        "Outside the window the VPN stays connected but forwards " +
+                            "everything unfiltered. Windows that cross midnight " +
+                            "work as expected",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            }
         }
 
-        // ------------------------------------------------------- lock / PIN
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Lock, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Lock my list", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp)
-                }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Lock my list", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground)
                 Text(
                     when {
                         timerLocked && pinSet ->
@@ -2412,35 +2512,29 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                                 "guards off and weakening the schedule ask for it."
                         else ->
                             "Timer lock adds friction when willpower is low. No PIN is set " +
-                                "yet - set one in Profile so changes ask for it."
+                                "yet, set one in Profile so changes ask for it"
                     },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column {
                     listOf(1L, 6L, 24L).forEach { hours ->
-                        OutlinedButton(
-                            onClick = {
-                                val until = System.currentTimeMillis() + hours * 3_600_000L
-                                BlockerStore.setLockUntil(context, until)
-                                vm.addBlocker("Lock until ${formatLockTime(until)}", "lock", false)
-                                configTick++
-                            },
-                            modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                            shape = RoundedCornerShape(10.dp),
+                        val until = System.currentTimeMillis() + hours * 3_600_000L
+                        IconRow(
+                            null,
+                            "Lock for ${hours}h",
+                            "Until ${formatLockTime(until)}, weakening changes ask for your PIN",
                         ) {
-                            Icon(Icons.Filled.Timer, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("${hours}h", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                            BlockerStore.setLockUntil(context, until)
+                            vm.addBlocker("Lock until ${formatLockTime(until)}", "lock", false)
+                            configTick++
                         }
                     }
                 }
                 locks.forEach { item ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Lock, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(item.label, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+                        Text(item.label, style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f))
                         TextButton(
                             onClick = {
                                 guardedChange {
@@ -2451,41 +2545,43 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                             },
                             enabled = pinSet || !timerLocked,
                         ) {
-                            Text("Remove", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                            Text("Remove", style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
-            }
         }
 
         // ----------------------------------------------------- private DNS
-        SectionTitle("Fallback")
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Guided Private DNS (fallback)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
+        SectionTitle("If forwarding fails")
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Guided Private DNS", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground)
                 Text(
                     "If forwarding does not work on this device, Android's Private DNS can " +
                         "filter at the network level with a family-filtering hostname you " +
                         "trust. Canopy cannot set it for you, and it replaces (not combines " +
                         "with) local VPN filtering.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                 )
-                GhostButton("Open Private DNS settings", icon = Icons.Filled.Settings) {
+                GhostButton("Open Private DNS settings", icon = Icons.Outlined.Settings) {
                     dnsNote = try {
                         context.startActivity(Intent("android.settings.PRIVATE_DNS_SETTINGS"))
                         null
                     } catch (e: ActivityNotFoundException) {
                         try {
                             context.startActivity(Intent(AndroidSettings.ACTION_SETTINGS))
-                            "Opened Settings - search for \"Private DNS\"."
+                            "Opened Settings, search for \"Private DNS\""
                         } catch (e2: ActivityNotFoundException) {
                             "Could not open Settings on this device. Open Settings " +
                                 "and search \"Private DNS\"."
                         }
                     }
                 }
-                dnsNote?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) }
-                GhostButton("Test my protection", icon = Icons.Filled.Shield) {
+                dnsNote?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
+                GhostButton("Test my protection", icon = Icons.Outlined.Shield) {
                     showTest = true
                     testForwarding = null
                     scope.launch {
@@ -2493,7 +2589,6 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         testForwarding = result.message
                     }
                 }
-            }
         }
     }
 
@@ -2501,9 +2596,6 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
     forwardingWarning?.let { warning ->
         AlertDialog(
             onDismissRequest = { forwardingWarning = null },
-            icon = {
-                Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
             title = { Text("Forwarding may not work here") },
             text = {
                 Text(
@@ -2526,7 +2618,6 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
     pendingPinAction?.let { action ->
         AlertDialog(
             onDismissRequest = { pendingPinAction = null },
-            icon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             title = { Text("Enter your PIN") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2541,10 +2632,10 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         modifier = Modifier.fillMaxWidth()
                             .semantics { contentDescription = "Blocker PIN" },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.small,
                     )
                     if (pinError) {
-                        Text("That PIN does not match.", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                        Text("That PIN does not match", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
                 }
             },
@@ -2584,7 +2675,7 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         "${status.failedQueries} failed.\n" +
                         "Lock: ${if (timerLocked) "until ${formatLockTime(config.lockUntilMs)}" else "not active"}" +
                         " · PIN: ${if (pinSet) "set" else "not set"}.\n\n" +
-                        "Forwarding: ${testForwarding ?: "testing..."}\n\n" +
+                        "Forwarding: ${testForwarding ?: "testing"}\n\n" +
                         "Reminder: encrypted DNS in apps and Android Private DNS bypass " +
                         "local filtering. This check cannot see those.",
                 )
@@ -2691,144 +2782,108 @@ fun JournalScreen(vm: AppViewModel, back: () -> Unit) {
     ]
 
     ScreenColumn {
-        Header("Journal and letters", "On this phone only", back)
+        Header(
+            "Journal and letters",
+            "${entries.size} entries, ${letters.size} letters, on this phone only",
+            back,
+        )
 
         // Victory letter + milestone resurfacing.
         if (state.profile.letter.isNotBlank() || letters.isNotEmpty()) {
             HeroCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Email, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            when {
-                                milestoneReached != null ->
-                                    "Day $streakDays, past your $milestoneReached-day mark"
-                                else -> "Letter to future you"
-                            },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                        )
-                    }
+                    Text(
+                        when {
+                            milestoneReached != null ->
+                                "Day $streakDays, past your $milestoneReached-day mark"
+                            else -> "Letter to future you"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     val resurfaced = letters.getOrNull(
                         if (letters.isEmpty()) -1 else resurfacedIndex % letters.size,
                     )
                     Text(
                         resurfaced?.body ?: state.profile.letter,
-                        color = MaterialTheme.colorScheme.onBackground, fontSize = 18.sp, lineHeight = 28.sp,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
                         when {
                             resurfaced != null ->
                                 "Your letter from ${entryDate(resurfaced)}. " +
-                                    "Letters also resurface during SOS."
+                                    "Letters also resurface during SOS"
                             else -> "Written by you, for exactly this kind of day. " +
-                                "It also resurfaces during SOS."
+                                "It also resurfaces during SOS"
                         },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                     )
                     if (letters.size > 1) {
-                        AmberButton("Read another past letter", icon = Icons.Filled.Replay) {
-                            resurfacedIndex++
-                        }
+                        QuietButton("Read another past letter",
+                            onClick = { resurfacedIndex++ })
                     }
                 }
             }
         }
 
-        // Daily prompt (placeholder pool).
-        FlatCard {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Edit, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Today's prompt", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp, modifier = Modifier.weight(1f))
-                    Text("Placeholder prompts", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                }
-                Text(todayPrompt, color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp, lineHeight = 23.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = {
-                            editing = null
-                            composeKind = "journal"
-                            composePrompt = todayPrompt
-                            composing = true
-                        },
-                        modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                    ) {
-                        Icon(Icons.Filled.Edit, contentDescription = null,
-                            modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Write from prompt", fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = { promptOffset++ },
-                        modifier = Modifier.heightIn(min = 50.dp),
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Icon(Icons.Filled.Replay, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Another", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                    }
+        // Daily prompt (placeholder pool, labelled as such).
+        SectionTitle("Today's prompt", "Placeholder prompts in this build")
+        Text(todayPrompt, style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                GhostButton("Write from prompt", icon = Icons.Outlined.Edit) {
+                    editing = null
+                    composeKind = "journal"
+                    composePrompt = todayPrompt
+                    composing = true
                 }
             }
+            QuietButton("Another prompt", onClick = { promptOffset++ })
         }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = {
+        AmberButton("New entry", icon = Icons.Outlined.Add) {
                     editing = null
                     composeKind = "journal"
                     composePrompt = null
                     composing = true
-                },
-                modifier = Modifier.weight(1f).heightIn(min = 54.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        }
+        Column {
+            IconRow(
+                null, "Write a letter to future you",
+                "Resurfaces at milestones and during SOS",
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("New entry", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            }
-            OutlinedButton(
-                onClick = {
-                    editing = null
-                    composeKind = "letter"
-                    composePrompt = null
-                    composing = true
-                },
-                modifier = Modifier.weight(1f).heightIn(min = 54.dp),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Icon(Icons.Filled.Email, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("New letter", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                editing = null
+                composeKind = "letter"
+                composePrompt = null
+                composing = true
             }
         }
-
         if (entries.isNotEmpty()) {
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, singleLine = true,
                 label = { Text("Search") },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                leadingIcon = {
+                    Icon(Icons.Outlined.Search, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(CanopyIcon.size))
+                },
                 trailingIcon = if (query.isNotEmpty()) {
                     {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear search",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(CanopyIcon.size))
                         }
                     }
                 } else null,
                 modifier = Modifier.fillMaxWidth()
                     .semantics { contentDescription = "Search journal" },
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.small,
             )
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
@@ -2841,19 +2896,20 @@ fun JournalScreen(vm: AppViewModel, back: () -> Unit) {
                 Spacer(Modifier.width(4.dp))
                 Text(
                     "${visible.size} of ${entries.size} shown",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            GhostButton("Export all as text", icon = Icons.Filled.Share) {
-                shareText("Canopy journal export", exportAllText())
-            }
+            QuietButton("Export all as text",
+                onClick = { shareText("Canopy journal export", exportAllText()) })
         }
 
         when {
             entries.isEmpty() -> EmptyState(
-                Icons.Filled.Edit, "No entries yet",
-                "Your first honest paragraph is the hardest, and the most useful. " +
-                    "Start from today's prompt above.",
+                Icons.Outlined.Edit, "No entries yet",
+                "Tonight's prompt above is the easiest first page. Entries " +
+                    "stay on this phone and resurface in your own words",
                 actionLabel = "Write first entry",
                 onAction = {
                     editing = null
@@ -2863,68 +2919,55 @@ fun JournalScreen(vm: AppViewModel, back: () -> Unit) {
                 },
             )
             visible.isEmpty() -> EmptyState(
-                Icons.Filled.Search, "Nothing matches",
-                "No ${filter.lowercase()} entries match \"$query\".",
+                Icons.Outlined.Search, "Nothing matches",
+                "No ${filter.lowercase()} entries match \"$query\"",
                 actionLabel = "Clear search and filters",
                 onAction = { query = ""; filter = "All" },
             )
             else -> visible.forEach { entry ->
-                FlatCard(hairline = true) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                if (entry.kind == "letter") Icons.Filled.Email
-                                else Icons.AutoMirrored.Filled.Article,
-                                contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    entry.title.ifBlank {
-                                        if (entry.kind == "letter") "Letter" else "Entry"
-                                    },
-                                    color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
-                                )
-                                Text(
-                                    (if (entry.kind == "letter") "Letter · " else "Journal · ") +
-                                        entryDate(entry),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
-                                )
-                            }
-                        }
-                        Text(entry.body, color = MaterialTheme.colorScheme.onBackground, lineHeight = 22.sp)
+                Column(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            (if (entry.kind == "letter") "Letter · " else "Journal · ") +
+                                entryDate(entry),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            entry.title.ifBlank {
+                                if (entry.kind == "letter") "Letter" else "Entry"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(entry.body, style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground)
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            TextButton(onClick = {
+                            QuietButton("Edit", onClick = {
                                 editing = entry
                                 composeKind = entry.kind
                                 composePrompt = null
                                 composing = true
-                            }) {
-                                Icon(Icons.Filled.Edit, contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Edit", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                            }
-                            TextButton(onClick = {
+                            })
+                            QuietButton("Export", onClick = {
                                 shareText(
                                     entry.title.ifBlank { "Canopy journal entry" },
                                     "${entryDate(entry)}\n\n${entry.body}",
                                 )
-                            }) {
-                                Icon(Icons.Filled.Share, contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Export", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                            }
+                            })
                             TextButton(onClick = { deleteTarget = entry }) {
-                                Icon(Icons.Filled.Delete, contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                                Text("Delete",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -2959,28 +3002,28 @@ fun JournalScreen(vm: AppViewModel, back: () -> Unit) {
                         Chip("Letter", kind == "letter") { kind = "letter" }
                     }
                     if (composePrompt != null && editing == null) {
-                        Text(composePrompt ?: "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                        Text(composePrompt ?: "", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     }
                     OutlinedTextField(
                         value = title, onValueChange = { title = it }, singleLine = true,
                         label = { Text("Title") },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small,
                     )
                     OutlinedTextField(
                         value = body, onValueChange = { body = it },
                         label = {
                             Text(if (kind == "letter") "Letter to future you" else "Entry")
                         },
-                        modifier = Modifier.fillMaxWidth().height(170.dp)
+                        modifier = Modifier.fillMaxWidth().height(168.dp)
                             .semantics { contentDescription = "Journal entry text" },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.small,
                     )
                     Text(
                         "${body.trim().split(Regex("\\s+")).count { it.isNotBlank() }} words · " +
-                            "private, on-device" +
+                            "private, on this phone" +
                             if (kind == "letter") " · resurfaces on milestones and during SOS"
                             else "",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium,
                     )
                 }
             },
@@ -3013,7 +3056,7 @@ fun JournalScreen(vm: AppViewModel, back: () -> Unit) {
             text = {
                 Text(
                     "\"${target.title.ifBlank { "Entry" }}\" will be removed from this " +
-                        "phone. This cannot be undone.",
+                        "phone and cannot be undone",
                 )
             },
             confirmButton = {

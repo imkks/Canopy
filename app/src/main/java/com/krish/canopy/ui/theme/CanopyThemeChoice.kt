@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 // Direction (five lines, night mode, no wait):
 //   Product.   An offline companion that helps one person stay quit,
 //              on their own phone, with no account and no server.
-//   Character. Steady, plain-spoken, a little warm.
+//   Character. Unhurried, exact about hours, plain-spoken.
 //   World.     A tree kept on a windowsill, a paper journal beside it,
 //              light moving across both through the day.
 //   Moments.   The Life Tree under its day arc, and the streak figure
@@ -81,6 +81,17 @@ data class CanopyPalette(
     val trunk: Color,
     /** Ground line, day arc and growth rings. */
     val groundLine: Color,
+    // Light the leaves are seen by. The tree must not hardcode its
+    // own weather: dawn/dusk warmth and night cool come from the
+    // theme, so Midnight's tree is lit by its own sky, not Editorial's.
+    /** Warm light at dawn and dusk, leaf colours move toward it. */
+    val lightWarm: Color = Color(0xFFE8A33D),
+    /** Cool light at night, leaf colours move toward it. */
+    val lightCool: Color = Color(0xFF33415E),
+    /** Sun disc on the day arc. Distinct from fruit on purpose. */
+    val sun: Color = Color(0xFFD99A2B),
+    /** Moon crescent on the day arc. */
+    val moon: Color = Color(0xFFAAA398),
 )
 
 val LocalCanopyPalette = staticCompositionLocalOf { EditorialLightPalette }
@@ -108,7 +119,11 @@ private val EditorialLightPalette = CanopyPalette(
     leafDeep = Color(0xFF33523B),
     leaf = Color(0xFF4A7C4F),
     leafLight = Color(0xFF86AC72),
-    fruit = Color(0xFFD99A2B),
+    fruit = Color(0xFFC05A28), // persimmon, not the amber sun
+    lightWarm = Color(0xFFE8A33D),
+    lightCool = Color(0xFF3A3F4A),
+    sun = Color(0xFFD99A2B),
+    moon = Color(0xFFAAA398),
     trunk = Color(0xFF6E4A2F),
     groundLine = Color(0xFF9A9182),
 )
@@ -123,7 +138,11 @@ private val EditorialDarkPalette = CanopyPalette(
     leafDeep = Color(0xFF2C4A34),
     leaf = Color(0xFF55855A),
     leafLight = Color(0xFF93B87E),
-    fruit = Color(0xFFE8B04C),
+    fruit = Color(0xFFD97B3F),
+    lightWarm = Color(0xFFE8A33D),
+    lightCool = Color(0xFF2E3442),
+    sun = Color(0xFFE8B04C),
+    moon = Color(0xFFAAA398),
     trunk = Color(0xFF8A6238),
     groundLine = Color(0xFF6E675C),
 )
@@ -135,10 +154,14 @@ private val MidnightDarkPalette = CanopyPalette(
     accent = Color(0xFFC9A227), // brass
     onAccent = Color(0xFF1A1405),
     danger = Color(0xFFE0655A),
-    leafDeep = Color(0xFF2E4A42),
-    leaf = Color(0xFF4E7A68),
-    leafLight = Color(0xFF8FB09A),
-    fruit = Color(0xFFC9A227),
+    leafDeep = Color(0xFF2C4536),
+    leaf = Color(0xFF4A7250),
+    leafLight = Color(0xFF8AA87C),
+    fruit = Color(0xFFC97B3D), // copper fruit, brass stays the accent
+    lightWarm = Color(0xFFD9A04A),
+    lightCool = Color(0xFF2A3550),
+    sun = Color(0xFFC9A227),
+    moon = Color(0xFFC7CDDB),
     trunk = Color(0xFF7A5C3E),
     groundLine = Color(0xFF4A5266),
 )
@@ -150,10 +173,14 @@ private val MidnightLightPalette = CanopyPalette(
     accent = Color(0xFFC9A227),
     onAccent = Color(0xFF1A1405),
     danger = Color(0xFFB3402A),
-    leafDeep = Color(0xFF2E4A42),
-    leaf = Color(0xFF4E7A68),
-    leafLight = Color(0xFF8FB09A),
-    fruit = Color(0xFFC9A227),
+    leafDeep = Color(0xFF2C4536),
+    leaf = Color(0xFF4A7250),
+    leafLight = Color(0xFF8AA87C),
+    fruit = Color(0xFFC97B3D), // copper fruit, brass stays the accent
+    lightWarm = Color(0xFFD9A04A),
+    lightCool = Color(0xFF2A3550),
+    sun = Color(0xFFC9A227),
+    moon = Color(0xFFC7CDDB),
     trunk = Color(0xFF7A5C3E),
     groundLine = Color(0xFF8A94A8),
 )
@@ -169,6 +196,10 @@ private val DawnLightPalette = CanopyPalette(
     leaf = Color(0xFF5F7F3E),
     leafLight = Color(0xFF9DB06B),
     fruit = Color(0xFFC85A32),
+    lightWarm = Color(0xFFE08A4A),
+    lightCool = Color(0xFF45404E),
+    sun = Color(0xFFD97B3F),
+    moon = Color(0xFFB3A48F),
     trunk = Color(0xFF6B3F28),
     groundLine = Color(0xFFA08B74),
 )
@@ -183,7 +214,11 @@ private val DawnDarkPalette = CanopyPalette(
     leafDeep = Color(0xFF33482A),
     leaf = Color(0xFF68884A),
     leafLight = Color(0xFFA8BC7A),
-    fruit = Color(0xFFD97B52),
+    fruit = Color(0xFFE08A5A),
+    lightWarm = Color(0xFFE08A4A),
+    lightCool = Color(0xFF3A3542),
+    sun = Color(0xFFE09A52),
+    moon = Color(0xFFB3A48F),
     trunk = Color(0xFF8A5A38),
     groundLine = Color(0xFF7A6A56),
 )

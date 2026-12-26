@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.krish.canopy.ui.theme.CanopyIcon
 import com.krish.canopy.ui.theme.CanopySpace
+import com.krish.canopy.ui.theme.CanopyStroke
 import com.krish.canopy.ui.theme.canopy
 
 // Data display. Design standard: unslop by Damir Sokolovsky
@@ -41,6 +42,11 @@ import com.krish.canopy.ui.theme.canopy
 // Real data or a real action in every element. Numbers are the user's
 // own, in one format, tabular. A stat is a label, a figure and a change
 // with what it compares to. Nothing is added to fill space.
+//
+// v4 second cycle: a stat figure no longer borrows the streak's 40sp
+// (three heroes per screen was the template), chart bars lost their
+// pill tops and full-strength amber, and row geometry reads tokens
+// instead of one-off 56/80dp values.
 
 /**
  * Section label in sentence case at normal tracking, like "Danger
@@ -62,8 +68,8 @@ fun Eyebrow(
         if (withRule) {
             Box(
                 modifier = Modifier
-                    .width(CanopySpace.s24)
-                    .height(1.dp)
+                    .width(CanopySpace.s16)
+                    .height(CanopyStroke.hairline)
                     .background(color),
             )
             Spacer(Modifier.width(CanopySpace.s8))
@@ -98,7 +104,8 @@ fun StatBlock(
         Spacer(Modifier.height(CanopySpace.s4))
         Text(
             value,
-            style = MaterialTheme.typography.displayLarge,
+            // Card figure, not the streak figure: one hero per screen.
+            style = MaterialTheme.typography.displayMedium,
             color = if (onDark) palette.onHero else scheme.onSurface,
         )
         val detail = change ?: sublabel
@@ -146,7 +153,7 @@ fun ListRow(
                         Modifier
                     },
                 )
-                .heightIn(min = 56.dp)
+                .heightIn(min = CanopySpace.rowMinHeight)
                 .padding(horizontal = horizontalPadding, vertical = CanopySpace.s12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -157,7 +164,7 @@ fun ListRow(
                     modifier = Modifier.size(CanopyIcon.size),
                     tint = scheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.width(CanopySpace.s12))
+                Spacer(Modifier.width(CanopyIcon.gap))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -178,7 +185,7 @@ fun ListRow(
                 trailing()
             }
             if (showChevron) {
-                Spacer(Modifier.width(CanopySpace.s4))
+                Spacer(Modifier.width(CanopySpace.s8))
                 Icon(
                     Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                     contentDescription = null,
@@ -190,7 +197,7 @@ fun ListRow(
         if (divider) {
             HairlineDivider(
                 insetStart = horizontalPadding +
-                    if (icon != null) CanopyIcon.size + CanopySpace.s12 else 0.dp,
+                    if (icon != null) CanopyIcon.size + CanopyIcon.gap else 0.dp,
             )
         }
     }
@@ -213,7 +220,6 @@ fun ChartBars(
 ) {
     if (values.isEmpty()) return
     val scheme = MaterialTheme.colorScheme
-    val palette = MaterialTheme.canopy
     val max = (maxValue ?: values.max()).takeIf { it > 0f } ?: 1f
     val shownLabels = if (labels != null && labels.size == values.size) labels else null
     Column(
@@ -228,7 +234,7 @@ fun ChartBars(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(80.dp),
+                .height(CanopySpace.chartHeight),
             horizontalArrangement = Arrangement.spacedBy(CanopySpace.s4),
             verticalAlignment = Alignment.Bottom,
         ) {
@@ -238,11 +244,15 @@ fun ChartBars(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height((80f * fraction).dp.coerceAtLeast(4.dp))
-                        .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                        .height(
+                            (CanopySpace.chartHeight * fraction)
+                                .coerceAtLeast(CanopyStroke.rule),
+                        )
+                        // Square-set bars with a 2dp top: data, not pills.
+                        .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
                         .background(
-                            if (highlighted) palette.accent
-                            else scheme.onSurfaceVariant.copy(alpha = 0.32f),
+                            if (highlighted) scheme.secondary
+                            else scheme.onSurface.copy(alpha = 0.24f),
                         ),
                 )
             }

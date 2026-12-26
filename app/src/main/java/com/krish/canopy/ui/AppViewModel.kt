@@ -13,6 +13,8 @@ import com.krish.canopy.data.SosSession
 import com.krish.canopy.domain.Logic
 import com.krish.canopy.notify.ReminderScheduler
 import com.krish.canopy.ui.components.lifeTreeStageName
+import com.krish.canopy.ui.screens.dangerWindowFor
+import com.krish.canopy.ui.screens.parsePlanProfile
 import com.krish.canopy.widget.CanopyWidgetProvider
 import java.time.LocalDate
 import java.util.UUID
@@ -53,9 +55,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val today = todayEpochDay()
                 val streak = Logic.streakDays(s.profile.startDateEpochDay, today)
                 val wins = s.sosSessions.count { it.outcome == "rode" || it.outcome == "rode_out" }
+                // Hard hours from the user's own contract answers, so the
+                // widget day arc shows the same danger segment as Today.
+                val danger = dangerWindowFor(
+                    parsePlanProfile(s.profile.reasons).dangerLabel
+                )
+                val dangerEnd = danger?.range?.substringAfter("–")
+                    ?.substringBefore(":")?.toIntOrNull()
+                    ?.let { if (it == 0) 24 else it }
                 CanopyWidgetProvider.publish(
                     getApplication(), streak,
                     lifeTreeStageName(Logic.treeStage(streak, wins)),
+                    danger?.startHour, dangerEnd,
                 )
             }
         }

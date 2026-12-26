@@ -1,15 +1,16 @@
 package com.krish.canopy.ui.screens
 
 /*
- * Lane B — Onboarding + Today, Canopy v3.
+ * Lane B — Onboarding + Today, Canopy v4 unslop, second cycle.
  *
  * Unslop method by Damir Sokolovsky (@heydamir), CC BY 4.0.
- * Direction: plainspoken, exact, a little warm. World: a paper daybook
- * kept by a garden gate. One bright moment per screen (the Life Tree),
+ * Direction: unhurried, exact about hours, plain-spoken. World: a tree
+ * on a windowsill, a paper journal, light moving through the day.
+ * One bright moment per screen (the Life Tree),
  * quiet neutral chrome, one accent used rarely, sentence case, weights
  * 400-600, ruled rows instead of cards. Signature: the day line — an arc
  * of waking hours with the danger window marked, answered by one clause
- * in the user's own words. Audit: kotlin-app/UNSLOP-AUDIT-lane-b.md.
+ * in the user's own words. Audit: kotlin-app/UNSLOP-V4-lane-b.md.
  *
  * Kept from v2: 18-question quiz and scoring, adaptive Today, streak
  * freeze, tomorrow hook, relapse reset, demo/skip paths, paywall off.
@@ -30,7 +31,6 @@ package com.krish.canopy.ui.screens
  *    consumption is a journal entry titled "Streak freeze used".
  */
 
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -88,12 +87,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.krish.canopy.data.AppState
 import com.krish.canopy.data.JournalEntry
 import com.krish.canopy.data.Reminders
@@ -104,6 +99,7 @@ import com.krish.canopy.ui.components.LifeTree
 import com.krish.canopy.ui.components.PrimaryButton
 import com.krish.canopy.ui.components.SecondaryButton
 import com.krish.canopy.ui.components.lifeTreeStageName
+import com.krish.canopy.ui.theme.CanopyMotion
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -115,54 +111,26 @@ import kotlin.math.sin
 import kotlinx.coroutines.launch
 
 // ---------------------------------------------------------------------------
-// Type and motion tokens (unslop tokens.md, values in dp/sp)
+// Type: theme styles only (Lane A owns the scale). These aliases exist so
+// call sites read by role; every value resolves through MaterialTheme, so
+// Editorial / Midnight / Dawn and font scaling reach every line. Weights
+// stay 400/500; hierarchy comes from size and colour.
 // ---------------------------------------------------------------------------
 
-private val MetaStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium,
-    fontSize = 12.sp, lineHeight = 16.sp,
-)
-private val MonoMetaStyle = TextStyle(
-    fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Normal,
-    fontSize = 12.sp, lineHeight = 16.sp, fontFeatureSettings = "tnum",
-)
-private val SecondaryStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal,
-    fontSize = 13.sp, lineHeight = 20.sp,
-)
-private val BodyStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal,
-    fontSize = 15.sp, lineHeight = 22.sp,
-)
-private val BodyMediumStyle = BodyStyle.copy(fontWeight = FontWeight.Medium)
-private val SectionStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold,
-    fontSize = 16.sp, lineHeight = 22.sp,
-)
-private val SubheadStyle = TextStyle(
-    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal,
-    fontSize = 18.sp, lineHeight = 28.sp,
-)
-private val QuoteStyle = TextStyle(
-    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal,
-    fontSize = 20.sp, lineHeight = 28.sp,
-)
-private val TitleSerifStyle = TextStyle(
-    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium,
-    fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.3).sp,
-)
-private val HeadlineSerifStyle = TextStyle(
-    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium,
-    fontSize = 36.sp, lineHeight = 40.sp, letterSpacing = (-0.5).sp,
-)
-private val NumeralStyle = TextStyle(
-    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium,
-    fontSize = 64.sp, lineHeight = 64.sp, letterSpacing = (-0.5).sp,
-    fontFeatureSettings = "tnum",
-)
+private val MetaStyle @Composable get() = MaterialTheme.typography.labelMedium
+private val MonoMetaStyle @Composable get() = MaterialTheme.typography.labelMedium
+private val SecondaryStyle @Composable get() = MaterialTheme.typography.bodySmall
+private val BodyStyle @Composable get() = MaterialTheme.typography.bodyMedium
+private val BodyMediumStyle @Composable get() = MaterialTheme.typography.titleMedium
+private val SectionStyle @Composable get() = MaterialTheme.typography.titleMedium
+private val SubheadStyle @Composable get() = MaterialTheme.typography.bodyLarge
+private val QuoteStyle @Composable get() = MaterialTheme.typography.headlineSmall
+private val TitleSerifStyle @Composable get() = MaterialTheme.typography.headlineLarge
+private val HeadlineSerifStyle @Composable get() = MaterialTheme.typography.displayMedium
+private val NumeralStyle @Composable get() = MaterialTheme.typography.displayLarge
 
 /** One easing curve for everything that moves on these screens. */
-private val EaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+private val EaseOut = CanopyMotion.easing
 
 // ---------------------------------------------------------------------------
 // Small building blocks: hairlines, meta, text actions, ruled rows
@@ -201,7 +169,7 @@ private fun TextAction(
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button) { onClick() }
             .semantics { contentDescription = label }
             .padding(horizontal = 4.dp, vertical = 8.dp),
@@ -231,7 +199,7 @@ private fun BackRow(label: String, onBack: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button) { onBack() }
             .semantics { contentDescription = "Back, $label" }
             .padding(vertical = 8.dp),
@@ -269,6 +237,7 @@ private fun NumberedRow(
     meta: String? = null,
     actionLabel: String? = null,
     onClick: (() -> Unit)? = null,
+    emphasis: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
     Column {
@@ -278,7 +247,7 @@ private fun NumberedRow(
                 .then(
                     if (onClick != null) {
                         Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .clickable(role = Role.Button) { onClick() }
                             .semantics {
                                 contentDescription =
@@ -301,7 +270,7 @@ private fun NumberedRow(
                 ) {
                     Text(
                         title,
-                        style = BodyMediumStyle,
+                        style = if (emphasis) BodyMediumStyle else BodyStyle,
                         color = scheme.onBackground,
                         modifier = Modifier.weight(1f),
                     )
@@ -332,7 +301,7 @@ private fun NumberedRow(
 }
 
 @Composable
-private fun LedgerRow(label: String, value: String) {
+private fun LedgerRow(label: String, value: String, note: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -341,12 +310,41 @@ private fun LedgerRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = SecondaryStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, style = SecondaryStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (note != null) {
+                Text(note, style = SecondaryStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         Spacer(Modifier.width(16.dp))
         Text(
             value,
-            style = MonoMetaStyle.copy(fontSize = 15.sp, lineHeight = 22.sp),
+            style = BodyMediumStyle,
             color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
+}
+
+/** Contract timetable row: the hour in one mono column, then the promise.
+ *  The danger row is the only accent on the page. */
+@Composable
+private fun TimetableRow(time: String, label: String, danger: Boolean = false) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 40.dp)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.width(64.dp)) {
+            MonoMeta(time, color = if (danger) scheme.primary else scheme.onSurfaceVariant)
+        }
+        Text(
+            label,
+            style = if (danger) BodyMediumStyle else BodyStyle,
+            color = scheme.onBackground,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -374,7 +372,7 @@ private fun CanopyTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = label },
-            shape = RoundedCornerShape(10.dp),
+            shape = MaterialTheme.shapes.small,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = scheme.onSurface,
                 unfocusedTextColor = scheme.onSurface,
@@ -677,13 +675,25 @@ private fun clock(hour: Int, minute: Int): String = "%02d:%02d".format(hour, min
 private fun levelWord(level: Int): String =
     listOf("low", "some", "strong", "very strong")[level.coerceIn(0, 3)]
 
-/** Quiz progress as a stem: 18 tick nodes on a hairline, filled to here. */
+/** Quiz progress as a stem: 18 tick nodes on a hairline, with a wider
+ *  break where a section ends (pattern / your day / your support), so the
+ *  line reads as three stretches of the day, not a loading bar. */
 @Composable
 private fun GrowthStem(current: Int, total: Int) {
     val scheme = MaterialTheme.colorScheme
+    // Node positions in stem units; a section break costs one extra unit.
+    val positions = remember(total) {
+        var unit = 0f
+        List(total) { i ->
+            val here = unit
+            unit += 1f + if (i == 7 || i == 13) 1f else 0f
+            here
+        }
+    }
+    val span = positions.last().coerceAtLeast(1f)
     val progress by animateFloatAsState(
-        targetValue = (current + 1).toFloat() / total,
-        animationSpec = tween(durationMillis = 400, easing = EaseOut),
+        targetValue = positions[current.coerceIn(0, total - 1)] / span,
+        animationSpec = tween(durationMillis = CanopyMotion.enterMs, easing = EaseOut),
         label = "quizStem",
     )
     Canvas(
@@ -695,7 +705,6 @@ private fun GrowthStem(current: Int, total: Int) {
             },
     ) {
         val y = size.height / 2f
-        val step = size.width / (total - 1).coerceAtLeast(1)
         drawLine(
             color = scheme.outlineVariant,
             start = Offset(0f, y),
@@ -711,7 +720,7 @@ private fun GrowthStem(current: Int, total: Int) {
             cap = StrokeCap.Round,
         )
         for (i in 0 until total) {
-            val x = step * i
+            val x = size.width * positions[i] / span
             val done = i < current
             val here = i == current
             drawCircle(
@@ -780,36 +789,52 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
-                .padding(top = 24.dp, bottom = 160.dp),
+                .padding(top = 24.dp, bottom = 128.dp),
         ) {
             when (phase) {
                 OnboardingPhase.Welcome -> {
-                    Spacer(Modifier.height(24.dp))
-                    Meta("Canopy, offline, no account")
+                    Meta("Canopy · offline · no account · nothing leaves this phone")
                     Spacer(Modifier.height(16.dp))
                     Text(
                         "Know your hardest hour, plan around it",
                         style = HeadlineSerifStyle,
                         color = scheme.onBackground,
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(
-                        "Eighteen questions about your pattern, your day and " +
-                            "your support. The plan is built around the hour " +
-                            "urges hit hardest",
+                        "Urges keep hours. Eighteen questions find yours, " +
+                            "then the contract, the tree and SOS are all " +
+                            "timed around it",
                         style = SubheadStyle,
                         color = scheme.onSurfaceVariant,
                     )
-                    // The one bright moment, offset so the headline keeps
-                    // the calm side of the screen.
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(24.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Meta("A day on Canopy")
+                            Spacer(Modifier.height(8.dp))
+                            Hairline()
+                            TimetableRow("08:00", "Morning plan, one exercise")
+                            Hairline()
+                            TimetableRow(
+                                "??:??",
+                                "Your danger window, named in question 9",
+                                danger = true,
+                            )
+                            Hairline()
+                            TimetableRow("21:00", "Check-in: mood, tempted, when, why")
+                            Hairline()
+                        }
+                        Spacer(Modifier.width(16.dp))
                         LifeTree(
                             stage = 1,
                             growth = 0.25f,
                             modifier = Modifier
-                                .width(192.dp)
-                                .height(160.dp)
+                                .width(112.dp)
+                                .height(128.dp)
                                 .semantics {
                                     contentDescription =
                                         "Your Life Tree, a young sprout. It grows with " +
@@ -817,18 +842,12 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                                 },
                         )
                     }
-                    Hairline()
-                    LedgerRow("questions, about 3 minutes", "18")
-                    Hairline()
-                    LedgerRow("danger window, named by you", "1")
-                    Hairline()
-                    LedgerRow("accounts, and nothing leaves this phone", "0")
-                    Hairline()
                     Spacer(Modifier.height(24.dp))
                     Text(
-                        "Canopy is a self-help companion, not medical " +
-                            "treatment. If you are in crisis, contact local " +
-                            "emergency services or a trusted person right away.",
+                        "About 3 minutes. Canopy is a self-help companion, " +
+                            "not medical treatment. If you are in crisis, " +
+                            "contact local emergency services or a trusted " +
+                            "person right away.",
                         style = SecondaryStyle,
                         color = scheme.onSurfaceVariant,
                     )
@@ -865,12 +884,20 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                         style = TitleSerifStyle,
                         color = scheme.onBackground,
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Answer for a typical week, not your best week",
-                        style = SecondaryStyle,
-                        color = scheme.onSurfaceVariant,
-                    )
+                    val sectionNote = when (index) {
+                        0 -> "Answer for a typical week, not your best week"
+                        8 -> "Now the hours. These answers time the whole contract"
+                        14 -> "Last stretch: what support is already in place"
+                        else -> null
+                    }
+                    if (sectionNote != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            sectionNote,
+                            style = SecondaryStyle,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
                     Spacer(Modifier.height(24.dp))
                     Hairline()
                     question.options.forEachIndexed { optionIndex, option ->
@@ -879,7 +906,7 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(MaterialTheme.shapes.small)
                                 .background(
                                     if (isSelected) scheme.surfaceVariant else Color.Transparent,
                                 )
@@ -903,9 +930,10 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                                 .padding(horizontal = 12.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            // Ring mark, same motif as the SOS breath ring.
                             Box(
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(28.dp)
                                     .clip(CircleShape)
                                     .background(
                                         if (isSelected) scheme.primary else Color.Transparent,
@@ -921,34 +949,24 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(
-                                    listOf("A", "B", "C", "D")[optionIndex],
-                                    style = MonoMetaStyle,
-                                    color = if (isSelected) {
-                                        scheme.onPrimary
-                                    } else {
-                                        scheme.onSurfaceVariant
-                                    },
-                                )
+                                if (isSelected) {
+                                    Icon(
+                                        Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = scheme.onPrimary,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(16.dp))
                             Text(
                                 option.label,
                                 style = if (isSelected) BodyMediumStyle else BodyStyle,
                                 color = scheme.onBackground,
                                 modifier = Modifier.weight(1f),
                             )
-                            if (isSelected) {
-                                Spacer(Modifier.width(12.dp))
-                                Icon(
-                                    Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = scheme.primary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
                         }
-                        Hairline(insetStart = 56)
+                        Hairline(insetStart = 44)
                     }
                 }
 
@@ -959,15 +977,15 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     }
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        "In your words",
+                        "Clauses, in your words",
                         style = TitleSerifStyle,
                         color = scheme.onBackground,
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "SOS shows these back to you word for word, in the " +
-                            "moment you need them. Write them for your " +
-                            "hardest evening, not for today.",
+                        "SOS reads these back word for word inside your " +
+                            "danger window. Write for that hour, in bed or " +
+                            "alone, not for how you feel answering questions.",
                         style = BodyStyle,
                         color = scheme.onSurfaceVariant,
                     )
@@ -976,40 +994,40 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                         value = name,
                         onValueChange = { name = it },
                         label = "Your name, optional",
-                        placeholder = "What Today should call you",
-                        helper = "Used on Today and on your contract",
+                        placeholder = "What the contract should call you",
+                        helper = "Sits under the signature line, and on Today",
                     )
                     Spacer(Modifier.height(16.dp))
                     CanopyTextField(
                         value = reason1,
                         onValueChange = { reason1 = it },
-                        label = "Reason 1",
-                        placeholder = "Be present for my family",
-                        helper = "Shown back in SOS",
+                        label = "Clause 1",
+                        placeholder = "At 22:00 I want to be asleep, not scrolling",
+                        helper = "Read back first in SOS, before the breathing",
                     )
                     Spacer(Modifier.height(16.dp))
                     CanopyTextField(
                         value = reason2,
                         onValueChange = { reason2 = it },
-                        label = "Reason 2",
-                        placeholder = "Reclaim my mornings and focus",
-                        helper = "Shown back in SOS",
+                        label = "Clause 2",
+                        placeholder = "Mornings are mine again when the night is clean",
+                        helper = "Read back second, while the wave peaks",
                     )
                     Spacer(Modifier.height(16.dp))
                     CanopyTextField(
                         value = reason3,
                         onValueChange = { reason3 = it },
-                        label = "Reason 3",
-                        placeholder = "Prove I can finish hard things",
-                        helper = "Shown back in SOS",
+                        label = "Clause 3",
+                        placeholder = "One urge ridden out is a ring on the tree",
+                        helper = "Read back last, before you pick an action",
                     )
                     Spacer(Modifier.height(16.dp))
                     CanopyTextField(
                         value = letter,
                         onValueChange = { letter = it },
                         label = "Letter to future you",
-                        placeholder = "Future me, you have survived harder nights than this one",
-                        helper = "Shown back in SOS, under your reasons",
+                        placeholder = "Future me, it is late and this will pass by morning",
+                        helper = "Read back in SOS under the clauses, signed with today's date",
                         singleLine = false,
                         minLines = 4,
                     )
@@ -1087,8 +1105,8 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                             stage = 0,
                             growth = 0.08f,
                             modifier = Modifier
-                                .width(112.dp)
-                                .height(112.dp)
+                                .width(80.dp)
+                                .height(80.dp)
                                 .semantics {
                                     contentDescription =
                                         "Your Life Tree seedling, planted today. Stage 1 of 6"
@@ -1111,7 +1129,7 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     Hairline()
                     NumberedRow(
                         number = "1",
-                        title = "Friction first",
+                        title = "Before ${danger?.range ?: "the evening"}: friction first",
                         meta = "cues ${levelWord(levels[Dim.Cue] ?: 0)}",
                         detail = when (levels[Dim.Cue]) {
                             0, 1 -> "Friction already works for you, so the blocker list stays short"
@@ -1121,7 +1139,7 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     )
                     NumberedRow(
                         number = "2",
-                        title = "Pause, then choose",
+                        title = "Inside the window: pause, then choose",
                         meta = "impulse ${levelWord(levels[Dim.Impulse] ?: 0)}",
                         detail = when (levels[Dim.Impulse]) {
                             0, 1 -> "You can usually pause, so SOS is rehearsed while calm to keep it that way"
@@ -1131,7 +1149,7 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     )
                     NumberedRow(
                         number = "3",
-                        title = "Sleep and mood",
+                        title = "After the window: sleep and mood",
                         meta = "mood ${levelWord(levels[Dim.Mood] ?: 0)}",
                         detail = when (levels[Dim.Mood]) {
                             0, 1 -> "Mood is not the main driver, so evenings stay light"
@@ -1141,7 +1159,7 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     )
                     NumberedRow(
                         number = "4",
-                        title = "Break the routine",
+                        title = "Same time tomorrow: break the routine",
                         meta = "routine ${levelWord(levels[Dim.Routine] ?: 0)}",
                         detail = when (levels[Dim.Routine]) {
                             0, 1 -> "No fixed routine to break, so daily exercises rotate"
@@ -1205,7 +1223,7 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
 
                     if (userReasons().isNotEmpty() || letter.isNotBlank()) {
                         Spacer(Modifier.height(32.dp))
-                        SectionHead("Your words, kept")
+                        SectionHead("Your clauses, kept word for word")
                         Spacer(Modifier.height(12.dp))
                         Row {
                             Box(
@@ -1238,28 +1256,28 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                     }
 
                     Spacer(Modifier.height(32.dp))
-                    SectionHead("A normal day")
+                    SectionHead("A normal day, by the clock")
                     Spacer(Modifier.height(8.dp))
                     Hairline()
-                    LedgerRow("Morning plan and exercises", "08:00")
+                    TimetableRow("08:00", "Morning plan and exercises")
                     Hairline()
-                    LedgerRow(
-                        "Friction on, phone placed, rescue ready",
+                    TimetableRow(
                         danger?.let { clock(it.reminderHour, it.reminderMinute) } ?: "18:45",
+                        "Friction on, phone placed, rescue ready",
                     )
                     Hairline()
-                    LedgerRow("Urge: SOS, breathe, surf, act", "any time")
+                    TimetableRow(
+                        danger?.range ?: "evening",
+                        "Danger window: SOS, breathe, surf, act",
+                        danger = true,
+                    )
                     Hairline()
-                    LedgerRow("Check-in: mood, tempted, when, why", "21:00")
+                    TimetableRow("21:00", "Check-in: mood, tempted, when, why")
                     Hairline()
                     Spacer(Modifier.height(16.dp))
-                    Text(
-                        "Support score $score of 100, from your " +
-                            "${answers.size} answers. It only sets how much " +
-                            "support day 1 front-loads. It is not a label " +
-                            "and not a diagnosis.",
-                        style = SecondaryStyle,
-                        color = scheme.onSurfaceVariant,
+                    Meta(
+                        "Support score $score of 100 from ${answers.size} answers · " +
+                            "sets how much day 1 front-loads, not a label or a diagnosis",
                     )
                 }
             }
@@ -1389,6 +1407,16 @@ private fun durationLabel(minutes: Int): String = when {
     else -> "in ${minutes / 60} h ${minutes % 60} min"
 }
 
+/** Exact span for the hero line: "4 h 12 min", "38 min", "2 h". */
+private fun exactSpan(minutes: Int): String {
+    val safe = minutes.coerceAtLeast(0)
+    return when {
+        safe < 60 -> "$safe min"
+        safe % 60 == 0 -> "${safe / 60} h"
+        else -> "${safe / 60} h ${safe % 60} min"
+    }
+}
+
 private val MoodWords = listOf("rough", "low", "okay", "good", "great")
 
 /**
@@ -1407,7 +1435,7 @@ private fun DangerArc(
     val nowFraction = ((now.hour + now.minute / 60f) - 6f) / 18f
     val animatedNow by animateFloatAsState(
         targetValue = nowFraction.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 400, easing = EaseOut),
+        animationSpec = tween(durationMillis = CanopyMotion.enterMs, easing = EaseOut),
         label = "dayLine",
     )
     Box(
@@ -1455,7 +1483,7 @@ private fun DangerArc(
                     useCenter = false,
                     topLeft = topLeft,
                     size = arcSize,
-                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
                 )
             }
             // Now: a filled dot on the line, accent only inside the window.
@@ -1466,7 +1494,7 @@ private fun DangerArc(
             )
             drawCircle(
                 color = scheme.background,
-                radius = 7.dp.toPx(),
+                radius = 8.dp.toPx(),
                 center = dot,
             )
             drawCircle(
@@ -1488,10 +1516,10 @@ private fun DangerArc(
         MonoMeta("06:00")
         MonoMeta(
             when {
-                danger == null -> "no danger window on file"
-                status == DangerStatus.InWindow -> "${danger.range} · you are in it"
-                status == DangerStatus.Passed -> "${danger.range} · behind you"
-                else -> "${danger.range} · ${durationLabel(minutesUntil(danger, now))}"
+                danger == null -> "no danger window on the line yet"
+                status == DangerStatus.InWindow -> "danger ${danger.range} · you are in it"
+                status == DangerStatus.Passed -> "danger ${danger.range} · behind you"
+                else -> "danger ${danger.range}"
             },
             color = if (status == DangerStatus.InWindow || status == DangerStatus.Soon) {
                 scheme.primary
@@ -1528,6 +1556,19 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     val dateLabel = remember(today) {
         LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH))
     }
+    // References, computed from the user's own rows — never invented.
+    val weekMillis = 7L * 24 * 60 * 60 * 1000
+    val nowMillis = System.currentTimeMillis()
+    val winsThisWeek = state.sosSessions.count {
+        (it.outcome == "rode" || it.outcome == "rode_out") &&
+            it.timestampMillis > nowMillis - weekMillis
+    }
+    val winsLastWeek = state.sosSessions.count {
+        (it.outcome == "rode" || it.outcome == "rode_out") &&
+            it.timestampMillis in (nowMillis - 2 * weekMillis)..(nowMillis - weekMillis)
+    }
+    val checkInsThisWeek = state.checkIns.count { it.dateEpochDay > today - 7 }
+    val checkInsLastWeek = state.checkIns.count { it.dateEpochDay in (today - 14)..(today - 7) }
 
     // Exercises: deterministic daily picks + one pattern-matched extra.
     // Every exercise is open and toggleable in this build.
@@ -1551,25 +1592,36 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             ?: "You do not have to win forever. Just this evening."
     }
 
-    // The clause: one sentence for this hour, from the contract.
+    // The hero answers two questions only: how long until the hard
+    // hour, and what did I promise myself for it. Everything below the
+    // arc is the ledger that backs those two lines up.
     val rescueLabel = plan.rescue?.replaceFirstChar { it.lowercase() }
+    val heroLine = when {
+        danger == null -> "No danger window on file yet"
+        status == DangerStatus.InWindow -> {
+            val left = danger.endHour() * 60 - (now.hour * 60 + now.minute)
+            "Inside ${danger.range}, ${exactSpan(left)} left"
+        }
+        status == DangerStatus.Passed -> "${danger.range} is behind you"
+        else -> "${exactSpan(minutesUntil(danger, now))} to ${clock(danger.startHour, 0)}"
+    }
     val clause = when {
         danger == null ->
-            "No danger window on file, so today runs on the standard " +
-                "evening check-ins. SOS is pinned below, one tap away"
+            "Today runs on the standard 08:00 and 21:00 check-ins, " +
+                "and SOS stays pinned below. Tonight's check-in names " +
+                "the hour it bit, if it does"
         status == DangerStatus.InWindow ->
-            "You are inside ${danger.range}, the window your contract " +
-                "was written for. First move: ${rescueLabel ?: "SOS, below"}"
+            "This is the window your contract was written for. " +
+                "First move: ${rescueLabel ?: "SOS, pinned below"}"
         status == DangerStatus.Soon ->
-            "Your window opens at ${clock(danger.startHour, 0)}, " +
-                "${durationLabel(minutesUntil(danger, now))}. " +
+            "Your contract for ${danger.range}: ${rescueLabel ?: "SOS first"}. " +
                 "Set the friction now, while it is cheap"
         status == DangerStatus.LaterToday ->
-            "Quiet until ${clock(danger.startHour, 0)}. " +
-                "One exercise and the day is set up before ${danger.range}"
+            "Quiet until then. Your contract for ${danger.range}: " +
+                (rescueLabel ?: "SOS first, phone in another room")
         else ->
-            "${danger.range} is behind you. Log tonight, and tomorrow " +
-                "starts one day stronger"
+            "Log tonight at 21:00 and tomorrow's line starts from " +
+                "what actually happened in ${danger.range}"
     }
 
     // Next action: the single most useful tap right now. When it is SOS,
@@ -1708,6 +1760,8 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             Meta(if (name.isEmpty()) dateLabel else "$dateLabel · $name")
             Meta("${lifeTreeStageName(stage).lowercase()}, stage ${stage + 1} of 6")
         }
+        Spacer(Modifier.height(12.dp))
+        Text(heroLine, style = TitleSerifStyle, color = scheme.onBackground)
         Spacer(Modifier.height(8.dp))
         Box(modifier = Modifier.fillMaxWidth()) {
             DangerArc(
@@ -1733,16 +1787,27 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             )
         }
         Spacer(Modifier.height(16.dp))
-        Text(clause, style = QuoteStyle, color = scheme.onBackground)
+        Text(clause, style = BodyStyle, color = scheme.onBackground)
         if (firstReason != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "“$firstReason”",
-                style = BodyStyle,
-                color = scheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            Meta("Your words, from day 1")
+            Spacer(Modifier.height(12.dp))
+            Row {
+                Box(
+                    modifier = Modifier
+                        .width(2.dp)
+                        .heightIn(min = 40.dp)
+                        .background(scheme.primary),
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "“$firstReason”",
+                        style = QuoteStyle,
+                        color = scheme.onBackground,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Meta("Clause 1, in your words from day 1")
+                }
+            }
         }
         Spacer(Modifier.height(24.dp))
         Hairline()
@@ -1769,10 +1834,35 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 )
             }
             Spacer(Modifier.weight(1f))
-            Column(modifier = Modifier.width(176.dp)) {
+            Column(modifier = Modifier.width(192.dp)) {
                 LedgerRow(
                     if (wins == 0) "urges ridden out, none yet" else "urges ridden out",
                     "$wins",
+                    note = when {
+                        wins == 0 -> "first one counts double, in rings"
+                        winsLastWeek == 0 && winsThisWeek > 0 ->
+                            "$winsThisWeek this week, none the week before"
+                        winsThisWeek == winsLastWeek ->
+                            "$winsThisWeek this week, same as last week"
+                        winsThisWeek > winsLastWeek ->
+                            "$winsThisWeek this week, ${winsThisWeek - winsLastWeek} more than last week"
+                        else ->
+                            "$winsThisWeek this week, ${winsLastWeek - winsThisWeek} fewer than last week"
+                    },
+                )
+                LedgerRow(
+                    "check-ins, last 7 days",
+                    "$checkInsThisWeek",
+                    note = when {
+                        checkInsLastWeek == 0 && checkInsThisWeek == 0 ->
+                            "tonight's is the first"
+                        checkInsThisWeek == checkInsLastWeek ->
+                            "same as the 7 days before"
+                        checkInsThisWeek > checkInsLastWeek ->
+                            "${checkInsThisWeek - checkInsLastWeek} more than the 7 days before"
+                        else ->
+                            "${checkInsLastWeek - checkInsThisWeek} fewer than the 7 days before"
+                    },
                 )
                 LedgerRow("freeze held", "$freeze")
                 LedgerRow("mind points", "${state.profile.mindPoints}")
@@ -1784,13 +1874,13 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .clickable(role = Role.Button) {
                         if (nextActionRoute == Route.Today) {
                             scope.launch {
                                 scrollState.animateScrollTo(
                                     exercisesY.toInt(),
-                                    tween(durationMillis = 400, easing = EaseOut),
+                                    tween(durationMillis = CanopyMotion.enterMs, easing = EaseOut),
                                 )
                             }
                         } else {
@@ -1850,6 +1940,7 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
                 detail = task.detail,
                 actionLabel = task.actionLabel,
                 onClick = { nav(task.route) },
+                emphasis = i == 0,
             )
         }
 
@@ -1867,14 +1958,15 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
         if (exercises.isEmpty()) {
             Column(modifier = Modifier.padding(vertical = 16.dp)) {
                 Text(
-                    "Nothing queued today",
+                    "No exercise queued before ${danger?.range ?: "tonight"}",
                     style = QuoteStyle,
                     color = scheme.onBackground,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "The exercise pack is empty in this build. A short " +
-                        "lesson still moves the day forward.",
+                    "The exercise pack is empty in this build, so today " +
+                        "leans on the contract and the 21:00 check-in. A " +
+                        "short lesson still sets the day up.",
                     style = BodyStyle,
                     color = scheme.onSurfaceVariant,
                 )
@@ -1943,13 +2035,24 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             exercise.title,
-                            style = BodyMediumStyle,
-                            color = scheme.onBackground,
+                            style = if (exercise.id == firstOpenExercise?.id) {
+                                BodyMediumStyle
+                            } else {
+                                BodyStyle
+                            },
+                            color = if (done) {
+                                scheme.onSurfaceVariant
+                            } else {
+                                scheme.onBackground
+                            },
                             textDecoration = if (done) TextDecoration.LineThrough else null,
                         )
                         Spacer(Modifier.height(4.dp))
-                        MonoMeta("${exercise.category} · ${exercise.minutes} min · +10 points")
-                        if (exercise.body.isNotBlank()) {
+                        MonoMeta(
+                            "${exercise.category} · ${exercise.minutes} min" +
+                                if (done) " · done" else " · +10 points",
+                        )
+                        if (exercise.body.isNotBlank() && exercise.id == firstOpenExercise?.id) {
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 exercise.body,
@@ -1966,8 +2069,8 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
         // --- Check-in ---
         Spacer(Modifier.height(32.dp))
         SectionHead(
-            "Check-in",
-            meta = if (todayCheckIn != null) "done" else "2 min",
+            "Tonight's check-in",
+            meta = if (todayCheckIn != null) "done" else "21:00 · 2 min",
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -1999,62 +2102,58 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
             showArrow = true,
         )
 
-        // --- Affirmation: a pull-quote, not a card ---
-        Spacer(Modifier.height(32.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Affirmation", style = SectionStyle, color = scheme.onBackground)
-            TextAction("All cards", onClick = { nav(Route.Affirmations) })
-        }
+        // --- Affirmation: tonight's margin note, not a section ---
+        Spacer(Modifier.height(24.dp))
+        Hairline()
+        Spacer(Modifier.height(16.dp))
+        Meta("For tonight, after the 21:00 check-in")
         Spacer(Modifier.height(8.dp))
         Text(
             "“$affirmation”",
             style = QuoteStyle,
             color = scheme.onBackground,
         )
+        TextAction("All affirmation cards", onClick = { nav(Route.Affirmations) })
 
         // --- Tomorrow, rewired: ledger lines ---
         val tomorrowFirst = remember(state.content, today) {
             Logic.exercisesForToday(state.content, today + 1).firstOrNull()
         }
         val nextMilestone = Logic.milestones(streak).firstOrNull { !it.second }?.first
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(24.dp))
         SectionHead("Tomorrow", meta = "day ${streak + 1}")
         Spacer(Modifier.height(8.dp))
-        Text(
-            buildString {
-                if (tomorrowFirst != null) {
-                    append(
-                        "First exercise: ${tomorrowFirst.title}, " +
-                            "${tomorrowFirst.minutes} min. ",
-                    )
-                }
-                if (danger != null) {
-                    append("Danger window ${danger.range}, same contract. ")
-                }
-                if (nextMilestone != null) {
-                    val left = nextMilestone - streak
-                    append(
-                        "$left ${if (left == 1) "day" else "days"} to the " +
-                            "$nextMilestone-day milestone.",
-                    )
-                } else {
-                    append("Every milestone on the ladder is yours.")
-                }
+        Hairline()
+        if (tomorrowFirst != null) {
+            LedgerRow(
+                "first exercise, ${tomorrowFirst.title}",
+                "${tomorrowFirst.minutes} min",
+            )
+            Hairline()
+        }
+        if (danger != null) {
+            LedgerRow("danger window, same contract", danger.range)
+            Hairline()
+        }
+        LedgerRow(
+            if (nextMilestone != null) {
+                "to the $nextMilestone-day milestone"
+            } else {
+                "milestones on the ladder"
             },
-            style = BodyStyle,
-            color = scheme.onSurfaceVariant,
+            if (nextMilestone != null) {
+                val left = nextMilestone - streak
+                "$left ${if (left == 1) "day" else "days"}"
+            } else {
+                "all yours"
+            },
         )
-        Spacer(Modifier.height(16.dp))
         Hairline()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.small)
                 .clickable(role = Role.Button) { nav(Route.Progress) }
                 .semantics {
                     contentDescription =
@@ -2073,7 +2172,7 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
             Spacer(Modifier.width(16.dp))
             Text(
                 "$rewired%",
-                style = MonoMetaStyle.copy(fontSize = 13.sp, lineHeight = 20.sp),
+                style = BodyMediumStyle,
                 color = scheme.onBackground,
             )
             Spacer(Modifier.width(8.dp))
@@ -2087,8 +2186,8 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
         Hairline()
 
         // --- Freeze and slips: quiet until needed ---
-        Spacer(Modifier.height(32.dp))
-        SectionHead("Freeze and slips", meta = "$freeze held")
+        Spacer(Modifier.height(24.dp))
+        Meta("Freeze and slips · $freeze held · ${state.profile.mindPoints} mind points")
         Spacer(Modifier.height(8.dp))
         Text(
             if (freeze > 0) {

@@ -24,6 +24,16 @@ import androidx.compose.ui.unit.sp
 // Sizes: display 40 (mobile hero range), page title 28, card figure 28,
 // body 15, secondary 13, labels and meta 12. Every size is sp with a
 // line height that survives 1.3x to 2x font scaling.
+//
+// v4 second cycle: v3 set nearly every role at Medium, so weight did
+// the shouting SemiBold does elsewhere and hierarchy flattened.
+// Display, headlines and row titles are now 400 — size and colour
+// carry hierarchy, the serif figure reads printed rather than bold.
+// 500 survives only where a control must read as pressable
+// (labelLarge) and on the wordmark-scale title. Screens should not
+// set inline fontSize or FontWeight.SemiBold; pick a role below, or
+// a named size from CanopyTextSize when a figure truly sits between
+// roles.
 
 private fun canopyTypography(
     displayFamily: FontFamily,
@@ -45,20 +55,20 @@ private fun canopyTypography(
         fontFeatureSettings = "tnum",
     )
     return Typography(
-        displayLarge = style(displayFamily, FontWeight.Medium, 40f, 44f, -0.8f),
-        displayMedium = style(displayFamily, FontWeight.Medium, 32f, 36f, -0.6f),
-        displaySmall = style(displayFamily, FontWeight.Medium, 28f, 32f, -0.4f),
-        headlineLarge = style(headlineFamily, FontWeight.Medium, 28f, 34f),
-        headlineMedium = style(headlineFamily, FontWeight.Medium, 24f, 30f),
-        headlineSmall = style(headlineFamily, FontWeight.Medium, 20f, 26f),
-        titleLarge = style(FontFamily.SansSerif, FontWeight.Medium, 17f, 24f),
-        titleMedium = style(FontFamily.SansSerif, FontWeight.Medium, 15f, 20f),
-        titleSmall = style(FontFamily.SansSerif, FontWeight.Medium, 14f, 20f),
+        displayLarge = style(displayFamily, FontWeight.Normal, 40f, 44f, -0.8f),
+        displayMedium = style(displayFamily, FontWeight.Normal, 32f, 36f, -0.6f),
+        displaySmall = style(displayFamily, FontWeight.Normal, 28f, 32f, -0.4f),
+        headlineLarge = style(headlineFamily, FontWeight.Normal, 28f, 34f),
+        headlineMedium = style(headlineFamily, FontWeight.Normal, 24f, 30f),
+        headlineSmall = style(headlineFamily, FontWeight.Normal, 20f, 26f),
+        titleLarge = style(FontFamily.SansSerif, FontWeight.Medium, 18f, 24f),
+        titleMedium = style(FontFamily.SansSerif, FontWeight.Normal, 15f, 20f),
+        titleSmall = style(FontFamily.SansSerif, FontWeight.Normal, 14f, 20f),
         bodyLarge = style(FontFamily.SansSerif, FontWeight.Normal, 16f, 24f),
         bodyMedium = style(FontFamily.SansSerif, FontWeight.Normal, 15f, 22f),
         bodySmall = style(FontFamily.SansSerif, FontWeight.Normal, 13f, 20f),
         labelLarge = style(FontFamily.SansSerif, FontWeight.Medium, 14f, 20f),
-        labelMedium = style(metaFamily, FontWeight.Medium, 12f, 16f),
+        labelMedium = style(metaFamily, FontWeight.Normal, 12f, 16f, 0.12f),
         labelSmall = style(metaFamily, FontWeight.Normal, 12f, 16f),
     )
 }
@@ -96,7 +106,7 @@ val CanopyTypography: Typography = canopyTypography(CanopyThemeChoice.EDITORIAL)
  */
 val CanopyDisplayNumeral = TextStyle(
     fontFamily = FontFamily.Serif,
-    fontWeight = FontWeight.Medium,
+    fontWeight = FontWeight.Normal,
     fontSize = 40.sp,
     lineHeight = 44.sp,
     letterSpacing = (-0.8).sp,
@@ -110,9 +120,25 @@ val CanopyDisplayNumeral = TextStyle(
  */
 val CanopyEyebrow = TextStyle(
     fontFamily = FontFamily.SansSerif,
-    fontWeight = FontWeight.Medium,
+    fontWeight = FontWeight.Normal,
     fontSize = 12.sp,
     lineHeight = 16.sp,
-    letterSpacing = 0.sp,
+    letterSpacing = 0.12.sp,
     fontFeatureSettings = "tnum",
 )
+
+/**
+ * Named sizes for the rare figure that sits between type roles, so
+ * screens stop inventing inline fontSize values. Prefer a
+ * MaterialTheme.typography role; reach here only with a reason.
+ * Values are sp numbers, applied as `size.sp` at the call site.
+ */
+object CanopyTextSize {
+    const val meta: Float = 12f // labels, counts, times
+    const val caption: Float = 13f // secondary text
+    const val body: Float = 15f // body, row titles
+    const val section: Float = 20f // section headline
+    const val title: Float = 24f // screen title
+    const val figure: Float = 32f // card figure
+    const val streak: Float = 40f // the one streak figure
+}

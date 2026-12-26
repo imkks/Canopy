@@ -1,9 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Canopy tokens (mirror ui/theme/Color.kt) -->
-    <color name="forest">#0B2E2A</color>
-    <color name="forest_deep">#061D1A</color>
-    <color name="amber">#E8A33D</color>
-    <color name="cream">#FAF6EE</color>
-    <color name="ic_launcher_background">#0B2E2A</color>
+    <!-- Editorial tokens, mirroring ui/theme/Color.kt and Theme.kt.
+         One warm neutral ramp, three text roles, one amber accent.
+         The old forest-teal ramp is gone; surfaces never read green. -->
+    <color name="paper">#F7F4EE</color>
+    <color name="paper_card">#FDFBF7</color>
+    <color name="paper_raised">#EFE9DF</color>
+    <color name="hairline">#E7E0D2</color>
+    <color name="outline">#CFC6B4</color>
+    <color name="ink">#1F1B16</color>
+    <color name="ink_secondary">#5E554A</color>
+    <color name="ink_muted">#7B7266</color>
+    <color name="accent">#D99A2B</color>
+    <color name="accent_text">#96600E</color>
+    <color name="on_accent">#241A08</color>
+    <color name="danger">#B3402A</color>
+
+    <!-- Legacy names kept so older references still resolve, retuned
+         onto the Editorial ramp above. -->
+    <color name="forest">@color/ink</color>
+    <color name="forest_deep">#12110F</color>
+    <color name="amber">@color/accent</color>
+    <color name="cream">@color/paper</color>
+    <color name="ic_launcher_background">@color/ink</color>
 </resources>

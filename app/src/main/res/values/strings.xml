@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Canopy</string>
-    <string name="widget_label">Canopy — your tree</string>
-    <string name="tile_sos_label">SOS — Ride the urge</string>
-    <string name="sos_button">SOS — Ride the urge</string>
+    <string name="widget_label">Canopy</string>
+    <string name="tile_sos_label">SOS — ride the urge</string>
+    <string name="sos_button">SOS — ride the urge</string>
     <string name="tab_today">Today</string>
     <string name="tab_learn">Learn</string>
     <string name="tab_tools">Tools</string>

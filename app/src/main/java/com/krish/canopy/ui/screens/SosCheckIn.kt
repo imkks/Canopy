@@ -1,8 +1,8 @@
 package com.krish.canopy.ui.screens
 
 /*
- * Lane C — Canopy v3 unslop: SOS + Check-in hero flows.
- * Audit: kotlin-app/UNSLOP-AUDIT-lane-c.md
+ * Lane B — Canopy v4 unslop, second cycle: SOS + Check-in hero flows.
+ * Audit: kotlin-app/UNSLOP-V4-lane-b.md
  * Method: unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
  *
  * SOS is a single-breath gesture flow: one decision per stage, minimal
@@ -55,7 +55,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -85,9 +84,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -102,8 +99,6 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.krish.canopy.data.AppState
@@ -307,7 +302,7 @@ private fun Stage(
         )
         Column(
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             content = bottom,
         )
     }
@@ -363,8 +358,8 @@ private fun QuietAction(text: String, ground: Ground, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button) { onClick() }
             .semantics { contentDescription = text }
             .padding(horizontal = 8.dp, vertical = 12.dp),
@@ -387,11 +382,11 @@ private fun OutlineAction(text: String, ground: Ground, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, ground.hairline, RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.small)
+            .border(1.dp, ground.hairline, MaterialTheme.shapes.small)
             .clickable(role = Role.Button) { onClick() }
             .semantics { contentDescription = text }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -415,7 +410,7 @@ private fun SosTopBar(step: Int, ground: Ground, onBack: (() -> Unit)?) {
             Row(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .clickable(role = Role.Button) { onBack() }
                     .semantics {
                         contentDescription =
@@ -429,7 +424,7 @@ private fun SosTopBar(step: Int, ground: Ground, onBack: (() -> Unit)?) {
                     else Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = null,
                     tint = ground.muted,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -495,12 +490,12 @@ private fun ChipFlow(
             Box(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .background(if (selected) ground.accent else Color.Transparent)
                     .border(
                         1.dp,
                         if (selected) ground.accent else ground.hairline,
-                        RoundedCornerShape(10.dp),
+                        MaterialTheme.shapes.small,
                     )
                     .clickable(
                         role = if (multiSelect) Role.Checkbox else Role.RadioButton,
@@ -519,9 +514,9 @@ private fun ChipFlow(
                             Icons.Filled.Check,
                             contentDescription = null,
                             tint = ground.onAccent,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(18.dp),
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                     }
                     Text(
                         option,
@@ -542,7 +537,7 @@ private fun RingMark(selected: Boolean, ground: Ground) {
             .size(24.dp)
             .clip(CircleShape)
             .border(
-                width = if (selected) 2.dp else 1.5.dp,
+                width = if (selected) 2.dp else 1.dp,
                 color = if (selected) ground.accent else ground.hairline,
                 shape = CircleShape,
             ),
@@ -672,7 +667,7 @@ private fun IntensityScale(
                     cap = StrokeCap.Round,
                 )
                 for (v in 0..10) {
-                    val tickH = if (v % 5 == 0) 14.dp.toPx() else 8.dp.toPx()
+                    val tickH = if (v % 5 == 0) 12.dp.toPx() else 8.dp.toPx()
                     drawLine(
                         color = if (v <= value) ground.accent else ground.hairline,
                         start = Offset(xFor(v), midY - tickH / 2f),
@@ -694,12 +689,12 @@ private fun IntensityScale(
                 // Ring thumb — the breath ring, small.
                 drawCircle(
                     color = ground.bg,
-                    radius = 13.dp.toPx(),
+                    radius = 12.dp.toPx(),
                     center = Offset(xFor(value), midY),
                 )
                 drawCircle(
                     color = ground.accent,
-                    radius = 13.dp.toPx(),
+                    radius = 12.dp.toPx(),
                     center = Offset(xFor(value), midY),
                     style = Stroke(width = 3.dp.toPx()),
                 )
@@ -770,8 +765,8 @@ private fun AmbientRow(on: Boolean, onToggle: (Boolean) -> Unit, ground: Ground)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Switch) { onToggle(!on) }
             .semantics {
                 selected = on
@@ -785,7 +780,7 @@ private fun AmbientRow(on: Boolean, onToggle: (Boolean) -> Unit, ground: Ground)
             if (on) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff,
             contentDescription = null,
             tint = if (on) ground.accent else ground.muted,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -795,7 +790,7 @@ private fun AmbientRow(on: Boolean, onToggle: (Boolean) -> Unit, ground: Ground)
                 color = ground.fg,
             )
             Text(
-                "Placeholder soft tone in this build.",
+                "Placeholder soft tone in this build",
                 style = MaterialTheme.typography.bodySmall,
                 color = ground.muted,
             )
@@ -941,6 +936,13 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
 
     val night = step in 1..3 || step == 7
     val g = ground(night)
+    val plan = remember(state.profile.reasons) { parsePlanProfile(state.profile.reasons) }
+    val danger = dangerWindowFor(plan.dangerLabel)
+    val nowTime = remember(step) { java.time.LocalTime.now() }
+    val clockNow = "%02d:%02d".format(nowTime.hour, nowTime.minute)
+    val inDangerWindow = danger?.let {
+        nowTime.hour in it.startHour until if (it.label == "Late night") 24 else it.startHour + 2
+    } ?: false
     val topBar: @Composable () -> Unit = {
         SosTopBar(
             step = step,
@@ -962,16 +964,28 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 bottom = {
                     PrimaryButton(
                         text = "Start breathing",
+                        accent = true,
                         onClick = { step = 2 },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 },
             ) {
-                Eyebrow("SOS", g, accent = true)
-                Headline("How strong is it", g)
+                Eyebrow("SOS · nothing leaves this phone", g)
+                Headline("It is $clockNow. How strong is it", g)
                 BodyLine(
-                    "Urges peak, then pass — usually inside 20 minutes. " +
-                        "Six short stages, about three minutes.",
+                    when {
+                        danger != null && inDangerWindow ->
+                            "Inside your ${danger.range} window — the hours " +
+                                "your contract was written for. Six stages, " +
+                                "about three minutes, then you log the number again"
+                        danger != null ->
+                            "Outside your ${danger.range} window, and it " +
+                                "still counts. Urges peak, then pass, usually " +
+                                "inside 20 minutes"
+                        else ->
+                            "Urges peak, then pass — usually inside 20 " +
+                                "minutes. Six short stages, about three minutes"
+                    },
                     g,
                 )
                 IntensityScale(
@@ -982,7 +996,7 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 )
                 Hairline(g)
                 Text(
-                    "What set it off",
+                    "What set it off, at $clockNow",
                     style = MaterialTheme.typography.titleSmall,
                     color = g.fg,
                 )
@@ -993,22 +1007,20 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     ground = g,
                     groupDescription = "Trigger. Choose what set this urge off",
                 )
+                Hairline(g)
+                Eyebrow("Optional, only if it helps", g)
                 NoteField(
                     value = note,
                     onValueChange = { note = it },
-                    label = "Anything else (optional)",
-                    placeholder = "Alone, tired, just got home",
+                    label = "One line on where you are",
+                    placeholder = "In bed, phone in hand, lights off",
                     ground = g,
+                    minLines = 1,
                 )
                 AmbientRow(
                     on = ambientOn,
                     onToggle = { ambientOn = it },
                     ground = g,
-                )
-                Text(
-                    "Offline. Nothing leaves this phone.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = g.muted,
                 )
             }
 
@@ -1038,12 +1050,13 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 bottom = {
                     PrimaryButton(
                         text = "One small action",
+                        accent = true,
                         onClick = { step = 5 },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 },
             ) {
-                Eyebrow("Your reasons", g)
+                Eyebrow("Your clauses, word for word", g)
                 Headline("Why you started", g)
                 val reasons = state.ownReasons()
                 if (reasons.isEmpty()) {
@@ -1070,7 +1083,7 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                             )
                             Text(
                                 reason,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.headlineSmall,
                                 color = g.fg,
                                 modifier = Modifier.weight(1f),
                             )
@@ -1079,25 +1092,27 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 }
                 Hairline(g)
                 val letter = state.profile.letter.trim()
-                Eyebrow(if (letter.isNotEmpty()) "Your letter" else "No letter yet", g)
-                Text(
-                    if (letter.isNotEmpty()) letter
-                    else "Future me — you have come through harder nights " +
-                        "than this one. Do not trade tomorrow morning for " +
-                        "ten minutes tonight.",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Normal,
-                    ),
-                    color = g.fg,
-                )
-                Text(
-                    if (letter.isNotEmpty()) "— you, when you wrote it"
-                    else "Placeholder. Your own letter from Journal replaces " +
-                        "this, word for word.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = g.muted,
-                )
+                if (letter.isNotEmpty()) {
+                    Eyebrow("Your letter", g)
+                    Text(
+                        letter,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = g.fg,
+                    )
+                    Text(
+                        "— you, in a calm hour, for exactly this one",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = g.muted,
+                    )
+                } else {
+                    Eyebrow("No letter yet", g)
+                    BodyLine(
+                        "This is where a letter from a calm hour gets read " +
+                            "back at $clockNow on a hard one. Two lines is enough",
+                        g,
+                    )
+                    OutlineAction("Write it in Journal", g) { nav(Route.Journal) }
+                }
                 Hairline(g)
                 Text(
                     "Day ${state.streak()} · ${state.sosWins()} urges ridden " +
@@ -1115,17 +1130,19 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 bottom = {
                     PrimaryButton(
                         text = "How is it now",
+                        accent = true,
                         onClick = { step = 6 },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     QuietAction("Fitness resets instead", g) { nav(Route.Fitness) }
                 },
             ) {
-                Eyebrow("Change the scene", g)
+                Eyebrow("Change the scene · two minutes", g)
                 Headline("Do one thing", g)
                 BodyLine(
-                    "For ${trigger.lowercase()}, start with the first. " +
-                        "Two minutes is enough.",
+                    "For ${trigger.lowercase()} at $clockNow, start with " +
+                        "the first. The rest are there if the first is " +
+                        "impossible where you are",
                     g,
                 )
                 val suggested = suggestedAction(trigger)
@@ -1136,8 +1153,8 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .heightIn(min = if (index == 0) 64.dp else 48.dp)
+                            .clip(MaterialTheme.shapes.small)
                             .clickable(role = Role.RadioButton) {
                                 chosenAction = action
                             }
@@ -1147,22 +1164,24 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                                     (if (index == 0) ". Suggested for $trigger" else "") +
                                     (if (selected) ". Selected" else "")
                             }
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = if (index == 0) 12.dp else 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RingMark(selected = selected, ground = g)
                         Spacer(Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             if (index == 0) {
-                                Eyebrow("Start here", g, accent = true)
+                                Eyebrow("Start here, for ${trigger.lowercase()}", g)
                                 Spacer(Modifier.height(4.dp))
                             }
                             Text(
                                 action,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (selected) FontWeight.SemiBold
-                                else FontWeight.Normal,
-                                color = g.fg,
+                                style = if (index == 0) {
+                                    MaterialTheme.typography.headlineSmall
+                                } else {
+                                    MaterialTheme.typography.bodyMedium
+                                },
+                                color = if (index == 0 || selected) g.fg else g.muted,
                             )
                         }
                     }
@@ -1178,17 +1197,20 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 bottom = {
                     PrimaryButton(
                         text = "I rode it out",
+                        accent = true,
                         onClick = { finish("rode_out") },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    QuietAction("Still struggling — another breathing round", g) {
+                    QuietAction("Not yet — another breathing round", g) {
                         rounds += 1
                         step = 2
                     }
-                    QuietAction("Still struggling — log it and finish", g) {
+                    QuietAction("Not yet — log it and finish", g) {
                         finish("struggling")
                     }
-                    QuietAction("I slipped", g) { finish("slipped") }
+                    QuietAction("I slipped — log it, keep the tree", g) {
+                        finish("slipped")
+                    }
                 },
             ) {
                 Eyebrow("Check the wave", g)
@@ -1200,8 +1222,17 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     ground = g,
                 )
                 BodyLine(
-                    "You started at $intensityBefore of 10. " +
-                        "Whatever the number is now, log it as it is.",
+                    when {
+                        intensityAfter < intensityBefore ->
+                            "Down ${intensityBefore - intensityAfter} from " +
+                                "$intensityBefore when you opened SOS. Log it as it is"
+                        intensityAfter > intensityBefore ->
+                            "Up ${intensityAfter - intensityBefore} from " +
+                                "$intensityBefore. That happens; log it as it is"
+                        else ->
+                            "Same as the $intensityBefore you started with. " +
+                                "Holding is also riding it out"
+                    },
                     g,
                 )
                 Hairline(g)
@@ -1231,7 +1262,7 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     growth = Logic.treeGrowth(state.streak(), state.sosWins()),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(208.dp)
+                        .height(176.dp)
                         .semantics {
                             contentDescription =
                                 "Your Life Tree, still growing after this urge"
@@ -1249,16 +1280,15 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                         "Still struggling and still logging it. Eat, rest, " +
                             "and use SOS again when the next wave comes."
                 }
-                Headline(headline, g, centered = true)
-                BodyLine(body, g, centered = true)
+                Headline(headline, g)
+                BodyLine(body, g)
                 Hairline(g)
                 Text(
-                    "$intensityBefore → $intensityAfter intensity · $trigger · " +
-                        "$rounds ${if (rounds == 1) "round" else "rounds"}",
+                    "$intensityBefore → $intensityAfter · $trigger · " +
+                        "$rounds ${if (rounds == 1) "round" else "rounds"} · " +
+                        "day ${state.streak()}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = g.muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
                 )
                 Hairline(g)
                 Eyebrow("One line for next time", g)
@@ -1268,7 +1298,7 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                             Icons.Filled.Check,
                             contentDescription = null,
                             tint = g.accent,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
@@ -1403,6 +1433,7 @@ private fun BreathingStage(
         bottom = {
             PrimaryButton(
                 text = if (finished) "Ride the wave" else "Skip to the wave",
+                accent = true,
                 onClick = onNext,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1413,13 +1444,11 @@ private fun BreathingStage(
             }
         },
     ) {
-        Eyebrow("Breathe", ground, accent = true, centered = true)
-        Headline("Follow the ring", ground, centered = true)
+        Eyebrow("Breathe · 60 seconds · tap the ring to pause", ground, centered = true)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(320.dp)
-                .clip(RoundedCornerShape(16.dp))
                 .clickable(role = Role.Button) { if (!finished) paused = !paused }
                 .semantics {
                     contentDescription = when {
@@ -1496,7 +1525,7 @@ private fun BreathingStage(
                 Box(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(role = Role.RadioButton) { onPatternChange(index) }
                         .semantics {
                             this.selected = selected
@@ -1509,8 +1538,6 @@ private fun BreathingStage(
                     Text(
                         option.title,
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (selected) FontWeight.SemiBold
-                        else FontWeight.Normal,
                         color = if (selected) ground.accent else ground.muted,
                     )
                 }
@@ -1550,6 +1577,7 @@ private fun WaveStage(
         bottom = {
             PrimaryButton(
                 text = if (finished) "Remember why" else "Skip — remember why",
+                accent = true,
                 onClick = onNext,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1560,18 +1588,17 @@ private fun WaveStage(
             }
         },
     ) {
-        Eyebrow("Urge surfing", ground, accent = true)
-        Headline("Ride the wave", ground)
+        Eyebrow("Urge surfing · 90 seconds", ground)
+        Headline("Peak near halfway, then it falls", ground)
         BodyLine(
-            "90 seconds. It rises, peaks, falls. Your only job is to stay.",
+            "Your only job is to stay on this screen until the line " +
+                "comes back down",
             ground,
         )
-        Spacer(Modifier.height(16.dp))
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(176.dp)
-                .clip(RoundedCornerShape(16.dp))
                 .clickable(role = Role.Button) { if (!finished) paused = !paused }
                 .semantics {
                     contentDescription =
@@ -1619,6 +1646,14 @@ private fun WaveStage(
                 center = Offset(width * markerT, waveY(markerT)),
                 style = Stroke(width = 2.dp.toPx()),
             )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text("0:00", style = MaterialTheme.typography.labelMedium, color = ground.muted)
+            Text("peak ≈ 0:45", style = MaterialTheme.typography.labelMedium, color = ground.muted)
+            Text("1:30", style = MaterialTheme.typography.labelMedium, color = ground.muted)
         }
         Text(
             if (finished) "Wave ridden" else formatClock(totalSec - elapsedSec),
@@ -1690,7 +1725,7 @@ private fun ActionTimerRow(ground: Ground, actionChosen: Boolean) {
         Box(
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.small)
                 .clickable(role = Role.Button) {
                     if (done) {
                         secondsLeft = 120
@@ -1717,7 +1752,7 @@ private fun ActionTimerRow(ground: Ground, actionChosen: Boolean) {
             Box(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .clickable(role = Role.Button) {
                         running = false
                         secondsLeft = 120
@@ -1736,18 +1771,19 @@ private fun ActionTimerRow(ground: Ground, actionChosen: Boolean) {
     }
 }
 
-// --- Outcome: intensity trend, one accent series + one neutral --------------
+// --- Outcome: intensity ledger, numbers with references -------------------
 
 @Composable
 private fun TrendBlock(sessions: List<SosSession>, ground: Ground) {
     val recent = remember(sessions) {
         sessions.sortedBy { it.timestampMillis }.takeLast(8)
     }
-    Eyebrow("Intensity trend", ground)
+    Eyebrow("Your urges, on record", ground)
     if (recent.size < 2) {
         BodyLine(
-            "First session logged. After the second, this shows whether " +
-                "urges start lower and end lower over time.",
+            "First session on record. The second one turns this into a " +
+                "comparison: do urges start lower, and end lower, than " +
+                "they used to",
             ground,
         )
         return
@@ -1755,60 +1791,67 @@ private fun TrendBlock(sessions: List<SosSession>, ground: Ground) {
     val (avgBefore, avgAfter) = Logic.avgIntensityDrop(sessions)
     val winRate = Logic.sosWinRate(sessions)
     val topTrigger = Logic.topTrigger(sessions)
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(112.dp)
-            .semantics {
-                contentDescription =
-                    "Intensity trend, last ${recent.size} sessions. Average " +
-                        "start ${"%.1f".format(avgBefore)} of 10, average end " +
-                        "${"%.1f".format(avgAfter)} of 10. $winRate percent " +
-                        "ridden out"
-            },
-    ) {
-        val groupWidth = size.width / recent.size
-        val barWidth = groupWidth * 0.24f
-        recent.forEachIndexed { index, session ->
-            val x = index * groupWidth + groupWidth * 0.22f
-            val beforeH = size.height * (session.intensityBefore.coerceIn(0, 10) / 10f)
-            val afterH = size.height * (session.intensityAfter.coerceIn(0, 10) / 10f)
-            // Start = accent (the number that matters), end = neutral.
-            drawRoundRect(
-                color = ground.accent,
-                topLeft = Offset(x, size.height - beforeH),
-                size = Size(barWidth, beforeH.coerceAtLeast(4f)),
-                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
-            )
-            drawRoundRect(
+    val weekMillis = 7L * 24 * 60 * 60 * 1000
+    val nowMillis = System.currentTimeMillis()
+    val thisWeek = sessions.count { it.timestampMillis > nowMillis - weekMillis }
+    val lastWeek = sessions.count {
+        it.timestampMillis in (nowMillis - 2 * weekMillis)..(nowMillis - weekMillis)
+    }
+    val last = recent.last()
+    val earlier = recent.dropLast(1)
+    val earlierDrop = earlier.map { it.intensityBefore - it.intensityAfter }.average()
+    val lastDrop = last.intensityBefore - last.intensityAfter
+
+    @Composable
+    fun LedgerLine(label: String, value: String) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 40.dp)
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
                 color = ground.muted,
-                topLeft = Offset(x + barWidth + 4.dp.toPx(), size.height - afterH),
-                size = Size(barWidth, afterH.coerceAtLeast(4f)),
-                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                value,
+                style = MaterialTheme.typography.titleMedium,
+                color = ground.fg,
             )
         }
+        Hairline(ground)
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            "Start",
-            style = MaterialTheme.typography.labelSmall,
-            color = ground.accent,
-        )
-        Text(
-            "End · oldest to newest",
-            style = MaterialTheme.typography.labelSmall,
-            color = ground.muted,
-        )
-    }
-    BodyLine(
-        "Average ${"%.1f".format(avgBefore)} → ${"%.1f".format(avgAfter)} " +
-            "across ${sessions.size} sessions · $winRate% ridden out" +
-            (topTrigger?.let { " · most common trigger: ${it.lowercase()}" } ?: ""),
-        ground,
+
+    Hairline(ground)
+    LedgerLine(
+        "Average start → end, ${sessions.size} sessions",
+        "${"%.1f".format(avgBefore)} → ${"%.1f".format(avgAfter)}",
     )
+    LedgerLine(
+        "This session's drop vs your usual",
+        when {
+            lastDrop > earlierDrop -> "$lastDrop, more than the usual ${"%.1f".format(earlierDrop)}"
+            lastDrop < earlierDrop -> "$lastDrop, less than the usual ${"%.1f".format(earlierDrop)}"
+            else -> "$lastDrop, same as usual"
+        },
+    )
+    LedgerLine("Ridden out", "$winRate% of ${sessions.size}")
+    LedgerLine(
+        "Sessions this week",
+        when {
+            lastWeek == 0 -> "$thisWeek, none the week before"
+            thisWeek == lastWeek -> "$thisWeek, same as last week"
+            thisWeek > lastWeek -> "$thisWeek, ${thisWeek - lastWeek} more than last week"
+            else -> "$thisWeek, ${lastWeek - thisWeek} fewer than last week"
+        },
+    )
+    if (topTrigger != null) {
+        LedgerLine("Most common trigger", topTrigger.lowercase())
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1894,7 +1937,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 Row(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(role = Role.Button) { back() }
                         .semantics { contentDescription = "Back" }
                         .padding(end = 12.dp),
@@ -1904,7 +1947,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                         Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null,
                         tint = g.muted,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -1958,7 +2001,8 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             }
         },
     ) {
-        Headline("Today, in ten seconds", g)
+        Eyebrow("Check-in · ten seconds · stays on this phone", g)
+        Headline("Tonight, day ${state.streak()}", g)
         val context = buildString {
             if (yesterday != null) {
                 append("Yesterday: mood ${yesterday.mood} of 5")
@@ -1980,10 +2024,9 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             }
             if (danger != null) {
                 append(
-                    "Your danger window is ${danger.label.lowercase()} " +
-                        "(${danger.range})" +
+                    "Today's danger window was ${danger.range}" +
                         (plan.feeling?.let { ", usually ${it.lowercase()}" } ?: "") +
-                        "."
+                        ". Did it bite"
                 )
             }
         }
@@ -1991,7 +2034,11 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
 
         // Mood: a word scale, ring mark over the chosen word.
         Text(
-            "Mood",
+            if (yesterday != null) {
+                "Mood — yesterday was ${yesterday.mood} of 5"
+            } else {
+                "Mood, for the record"
+            },
             style = MaterialTheme.typography.titleSmall,
             color = g.fg,
         )
@@ -2007,7 +2054,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 64.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(role = Role.RadioButton) { mood = value }
                         .semantics {
                             this.selected = selected
@@ -2023,8 +2070,6 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     Text(
                         word,
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (selected) FontWeight.SemiBold
-                        else FontWeight.Normal,
                         color = if (selected) g.fg else g.muted,
                     )
                 }
@@ -2033,7 +2078,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
 
         Hairline(g)
         Text(
-            "Emotions",
+            "Anything else true today, optional",
             style = MaterialTheme.typography.titleSmall,
             color = g.fg,
         )
@@ -2052,7 +2097,11 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
 
         Hairline(g)
         Text(
-            "Tempted today",
+            if (danger != null) {
+                "Tempted in the ${danger.range} window, or outside it"
+            } else {
+                "Tempted today"
+            },
             style = MaterialTheme.typography.titleSmall,
             color = g.fg,
         )
@@ -2060,20 +2109,20 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf(false to "Not tempted", true to "Tempted").forEach { (value, label) ->
+            listOf(false to "Window passed clean", true to "Tempted").forEach { (value, label) ->
                 val selected = tempted == value
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .background(
                             if (selected) g.accent else Color.Transparent
                         )
                         .border(
                             1.dp,
                             if (selected) g.accent else g.hairline,
-                            RoundedCornerShape(10.dp),
+                            MaterialTheme.shapes.small,
                         )
                         .clickable(role = Role.RadioButton) { tempted = value }
                         .semantics {
@@ -2096,7 +2145,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
 
         if (tempted) {
             Text(
-                "When",
+                "When it bit",
                 style = MaterialTheme.typography.titleSmall,
                 color = g.fg,
             )
@@ -2108,7 +2157,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 groupDescription = "When were you tempted today",
             )
             Text(
-                "Why",
+                "What was underneath",
                 style = MaterialTheme.typography.titleSmall,
                 color = g.fg,
             )
@@ -2120,7 +2169,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 groupDescription = "Why were you tempted today",
             )
             Text(
-                "Where",
+                "Where you were",
                 style = MaterialTheme.typography.titleSmall,
                 color = g.fg,
             )
@@ -2139,8 +2188,8 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             )
             if (whenLabel.isEmpty() || why.isEmpty()) {
                 Text(
-                    "When and why are the two answers tomorrow's plan " +
-                        "uses most. Add them if you can.",
+                    "When and what was underneath are the two answers " +
+                        "tomorrow's plan is timed from",
                     style = MaterialTheme.typography.bodySmall,
                     color = g.muted,
                 )
@@ -2151,15 +2200,15 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
         NoteField(
             value = note,
             onValueChange = { note = it },
-            label = "What helped today (optional)",
-            placeholder = "Walk after dinner, phone in another room",
+            label = "What held tonight, optional",
+            placeholder = "Phone charged in the kitchen from 21:30",
             ground = g,
             minLines = 2,
         )
 
         if (saved) {
             Hairline(g)
-            Eyebrow("Tomorrow", g, accent = true)
+            Eyebrow("Tomorrow, by the clock", g)
             Text(
                 tomorrowHook(
                     tempted = tempted,
@@ -2168,10 +2217,7 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                     dangerRange = danger?.range,
                     mood = mood,
                 ),
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Normal,
-                ),
+                style = MaterialTheme.typography.headlineSmall,
                 color = g.fg,
             )
             BodyLine(
@@ -2192,14 +2238,13 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 g,
             ) { nav(Route.Profile) }
             Text(
-                "Reminder times live in Profile. This check-in stays on " +
-                    "this phone.",
+                "Reminder times live in Profile",
                 style = MaterialTheme.typography.bodySmall,
                 color = g.muted,
             )
         } else {
             Text(
-                "Saved on this phone only. Nothing leaves the device.",
+                "Tomorrow's plan is timed from these answers",
                 style = MaterialTheme.typography.bodySmall,
                 color = g.muted,
             )
@@ -2225,11 +2270,12 @@ private fun tomorrowHook(
             "Tempted today, and you logged it. Tomorrow, keep the phone " +
                 "out of the room you were in."
         dangerRange != null ->
-            "Not tempted today. Tomorrow's risk window is still " +
-                "$dangerRange — keep the setup that worked."
+            "Window passed clean. Tomorrow it opens again at " +
+                "${dangerRange.substringBefore("–")} — same setup, " +
+                "friction on before it"
         else ->
             "Not tempted today. Same setup tomorrow, check in again " +
-                "tomorrow night."
+                "tomorrow night at 21:00"
     }
     return if (mood <= 2) {
         "$base Mood was low today, so sleep is the plan tonight."

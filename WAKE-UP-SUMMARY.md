@@ -1,3 +1,73 @@
+# Wake-up summary — Canopy v4 unslop (second cycle)
+
+Krish, you said v3 was "good but lof ai slop". Correct: v3 was clean
+but template. v4 is a second full unslop cycle under Damir
+Sokolovsky's skill (@heydamir, CC BY 4.0,
+https://github.com/heydamir/unslop): fresh signs audit (175 signs v3
+left, one line each in UNSLOP-V4-lane-a/b/c/d.md), direction five
+lines, nine passes in order, checklist in UNSLOP-AUDIT-V4.md.
+Editorial stays default (your pick); Midnight/Dawn switchable.
+**Not pushed to GitHub — you approve the feel first.**
+
+## The moat in 3 seconds
+Today now opens with the exact countdown — "4 h 12 min to 19:00" —
+above the tree and day arc, your contract clause verbatim below it.
+Urges happen at hours; Canopy is exact about yours. SOS opens "It is
+21:40. How strong is it" inside/outside your hard hours. Onboarding
+ends in an hour-titled contract, Tools is organised by the hour you
+are in, the widget draws your day arc in miniature with the hard
+hours segment wired from your own answers.
+
+## What was still slop in v3
+The shell never got the memo ("Welcome back", ExtraBold, "Unlock",
+amber pill nav, widget emoji on old forest-teal, themes never
+reaching nav/PIN); 99 SemiBold then Medium-everywhere weight
+shouting; radius anarchy 4-50dp with Dawn on a second system; green
+and amber washes in the chrome; a mirror-pair lollipop tree with
+glossy accent fruit; equal-weight lists, chip hubs, chart slop,
+"restart the app" empty states, generic notification copy.
+
+## What changed
+Weights 400/500 only, SemiBold gone; one radius system (8/12/16,
+nested math); outlined 18dp icons, muted, one column; neutral ramps,
+one accent only where it means something; tree rebuilt in Canvas
+(leaning trunk, unmirrored layered canopy lit from the sun's side,
+persimmon fruit only at clean-day milestones, crescent moon,
+bracketed danger segment, growth rings); new DayLine for contract/
+ledger/blocker/widget; copy in product nouns with references from
+your real rows, nothing invented; designed empty states; PIN gate
+is a journal page headed "Day N"; two polish passes on hero flows.
+
+## Build
+- APK app-debug.apk 17,024,459 bytes, SHA-256
+  dd4c4166010ba7cdcab7842309012473e6c395c3a008fbd2a777e71c3938b9e4,
+  versionCode 4 / 4.0-unslop, assembleDebug successful.
+- Tests 43/43 via Gradle testDebugUnitTest (35 Logic + 8 DnsPacket).
+- No INTERNET permission (aapt2 verified). Paywall unreachable
+  (grep: no navigation to it), everything open. All features kept.
+- Preview boards previews/board-v4-today/sos/onboarding/tools.png
+  are PIL design renders, not device screenshots.
+
+## S23 test order
+1. Install over v3 (data kept). Today: countdown headline, arc,
+   clause, next action before hard hours, Urge now in thumb zone.
+2. SOS at a hard hour: "It is HH:MM" opening, breath ring, letter.
+3. Onboarding fresh (or clear data): timetable welcome, contract.
+4. Tools by hour; Learn continue-before-tonight; Progress rings.
+5. Profile -> Appearance: Editorial/Midnight/Dawn reach nav + PIN.
+6. PIN lock: "Day N" journal page, SOS still reachable.
+7. Widget: streak figure, day arc miniature, hard-hours segment.
+8. Blocker: blocked vs allowed sites (DNS forwarding still the
+   biggest unverified unknown).
+
+## Honest gaps
+Content seed/dummy by your direction, export last. Boards are
+renders; device feel is your call. Notification copy cannot name
+the hard hour until scheduling passes it. Widget colours are fixed
+Editorial (widgets cannot read the in-app theme).
+
+---
+
 # Wake-up summary — Canopy v3 unslop (morning pick)
 
 Krish, v2 was still slop. v3 is a UX rebuild under the real unslop
