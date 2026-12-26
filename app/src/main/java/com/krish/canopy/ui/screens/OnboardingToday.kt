@@ -51,18 +51,28 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.krish.canopy.ui.components.CanopyCard
+import com.krish.canopy.ui.theme.canopy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -1738,285 +1748,390 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     }
 
     var showReset by rememberSaveable { mutableStateOf(false) }
+    var showMoreToday by rememberSaveable { mutableStateOf(false) }
     var resetMessage by rememberSaveable { mutableStateOf("") }
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     var exercisesY by remember { mutableStateOf(0f) }
+    val palette = MaterialTheme.canopy
+    val slipCount = remember(state.sosSessions) {
+        state.sosSessions.count { it.outcome == "slipped" }
+    }
+    val dangerIntRange = remember(danger) {
+        danger?.let { it.startHour..(it.endHour() - 1).coerceAtLeast(it.startHour) }
+    }
+    val doneExerciseCount = doneIds.intersect(exercises.map { it.id }.toSet()).size
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(scheme.background)
             .verticalScroll(scrollState)
-            .padding(horizontal = 24.dp)
-            .padding(top = 32.dp, bottom = 32.dp),
+            .padding(horizontal = 20.dp)
+            .padding(top = 20.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // --- Hero: date, day line over the tree, clause, ledger ---
+        // --- Top App Bar: Today + above-the-fold SOS pill ---
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Meta(if (name.isEmpty()) dateLabel else "$dateLabel · $name")
-            Meta("${lifeTreeStageName(stage).lowercase()}, stage ${stage + 1} of 6")
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(heroLine, style = TitleSerifStyle, color = scheme.onBackground)
-        Spacer(Modifier.height(8.dp))
-        Box(modifier = Modifier.fillMaxWidth()) {
-            DangerArc(
-                danger = danger,
-                status = status,
-                now = now,
-                description = clause,
-            )
-            LifeTree(
-                stage = stage,
-                growth = growth,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .width(168.dp)
-                    .height(152.dp)
-                    .padding(bottom = 16.dp)
-                    .semantics {
-                        contentDescription =
-                            "Your Life Tree, ${lifeTreeStageName(stage)}, stage " +
-                                "${stage + 1} of 6. It grows with clean days and " +
-                                "urges ridden out, and never shrinks"
-                    },
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(clause, style = BodyStyle, color = scheme.onBackground)
-        if (firstReason != null) {
-            Spacer(Modifier.height(12.dp))
-            Row {
-                Box(
-                    modifier = Modifier
-                        .width(2.dp)
-                        .heightIn(min = 40.dp)
-                        .background(scheme.primary),
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Today",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onBackground,
                 )
-                Spacer(Modifier.width(16.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "“$firstReason”",
-                        style = QuoteStyle,
-                        color = scheme.onBackground,
+                Meta(if (name.isEmpty()) dateLabel else "$dateLabel · $name")
+            }
+            Surface(
+                onClick = { nav(Route.Sos) },
+                shape = RoundedCornerShape(50),
+                color = palette.accent,
+                contentColor = palette.onAccent,
+                modifier = Modifier
+                    .heightIn(min = 44.dp)
+                    .semantics { contentDescription = "SOS, ride the urge" },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Spa,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = palette.onAccent,
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Meta("Clause 1, in your words from day 1")
+                    Text(
+                        "SOS",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.onAccent,
+                    )
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Hairline()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            verticalAlignment = Alignment.Top,
+
+        // --- Unified Dark Hero Card: single living LifeTree arc + streak + shield ---
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = palette.hero,
+            contentColor = palette.onHero,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Column {
-                Text(
-                    "$streak",
-                    style = NumeralStyle,
-                    color = scheme.onBackground,
-                    modifier = Modifier.semantics {
-                        contentDescription = "Day $streak of your streak"
-                    },
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = palette.onHero.copy(alpha = 0.08f),
+                    ) {
+                        Text(
+                            "${lifeTreeStageName(stage)} · Stage ${stage + 1}/6",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.onHero,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                    Surface(
+                        onClick = { nav(Route.Progress) },
+                        shape = RoundedCornerShape(50),
+                        color = palette.onHero.copy(alpha = 0.08f),
+                    ) {
+                        Text(
+                            "$rewired% Rewired",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = palette.accent,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            "Day $streak",
+                            style = NumeralStyle,
+                            color = palette.onHero,
+                            modifier = Modifier.semantics {
+                                contentDescription = "Day $streak of your streak"
+                            },
+                        )
+                        Text(
+                            "$streak ${if (streak == 1) "day" else "days"} clean · $wins urges ridden",
+                            style = SecondaryStyle,
+                            color = palette.onHeroMuted,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            heroLine,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (status == DangerStatus.InWindow || status == DangerStatus.Soon) {
+                                palette.accent
+                            } else {
+                                palette.onHero.copy(alpha = 0.85f)
+                            },
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    LifeTree(
+                        stage = stage,
+                        growth = growth,
+                        dangerWindow = dangerIntRange,
+                        cleanDays = streak,
+                        slipDays = slipCount,
+                        showDayArc = true,
+                        modifier = Modifier
+                            .size(132.dp)
+                            .semantics {
+                                contentDescription =
+                                    "Your Life Tree, ${lifeTreeStageName(stage)}, stage " +
+                                        "${stage + 1} of 6. $streak clean days."
+                            },
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(palette.onHero.copy(alpha = 0.12f)),
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    if (streak == 1) "day clean, day 1" else "days clean",
-                    style = SecondaryStyle,
-                    color = scheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            Column(modifier = Modifier.width(192.dp)) {
-                LedgerRow(
-                    if (wins == 0) "urges ridden out, none yet" else "urges ridden out",
-                    "$wins",
-                    note = when {
-                        wins == 0 -> "first one counts double, in rings"
-                        winsLastWeek == 0 && winsThisWeek > 0 ->
-                            "$winsThisWeek this week, none the week before"
-                        winsThisWeek == winsLastWeek ->
-                            "$winsThisWeek this week, same as last week"
-                        winsThisWeek > winsLastWeek ->
-                            "$winsThisWeek this week, ${winsThisWeek - winsLastWeek} more than last week"
-                        else ->
-                            "$winsThisWeek this week, ${winsLastWeek - winsThisWeek} fewer than last week"
-                    },
-                )
-                LedgerRow(
-                    "check-ins, last 7 days",
-                    "$checkInsThisWeek",
-                    note = when {
-                        checkInsLastWeek == 0 && checkInsThisWeek == 0 ->
-                            "tonight's is the first"
-                        checkInsThisWeek == checkInsLastWeek ->
-                            "same as the 7 days before"
-                        checkInsThisWeek > checkInsLastWeek ->
-                            "${checkInsThisWeek - checkInsLastWeek} more than the 7 days before"
-                        else ->
-                            "${checkInsLastWeek - checkInsThisWeek} fewer than the 7 days before"
-                    },
-                )
-                LedgerRow("freeze held", "$freeze")
-                LedgerRow("mind points", "${state.profile.mindPoints}")
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button) {
+                            nav(if (status == DangerStatus.InWindow) Route.Sos else Route.Blocker)
+                        }
+                        .padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Outlined.Shield,
+                        contentDescription = null,
+                        tint = palette.accent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        if (danger != null) "${danger.label} shield · ${danger.range}"
+                        else "Evening shield · 21:00 check-in",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.onHero.copy(alpha = 0.90f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        when (status) {
+                            DangerStatus.InWindow -> "In window"
+                            DangerStatus.Soon -> "Arm now"
+                            DangerStatus.Passed -> "Cleared"
+                            else -> "Ready"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = palette.accent,
+                    )
+                }
             }
         }
-        if (nextActionRoute != Route.Sos) {
-            Hairline()
+
+        // --- Grounding & Clause 1 Card ---
+        CanopyCard(modifier = Modifier.fillMaxWidth()) {
+            Meta(if (firstReason != null) "Clause 1 · in your words" else "Evening grounding")
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "“${firstReason ?: affirmation}”",
+                style = QuoteStyle,
+                color = scheme.onSurface,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                clause,
+                style = SecondaryStyle,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+
+        // --- Quick Check-in Card ---
+        CanopyCard(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { nav(Route.CheckIn) },
+        ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button) {
-                        if (nextActionRoute == Route.Today) {
-                            scope.launch {
-                                scrollState.animateScrollTo(
-                                    exercisesY.toInt(),
-                                    tween(durationMillis = CanopyMotion.enterMs, easing = EaseOut),
-                                )
-                            }
-                        } else {
-                            nav(nextActionRoute)
-                        }
-                    }
-                    .semantics {
-                        contentDescription = "Next action: $nextActionLabel"
-                    }
-                    .padding(vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Meta("Next")
-                Spacer(Modifier.width(16.dp))
                 Text(
-                    nextActionLabel,
-                    style = BodyMediumStyle,
-                    color = scheme.onBackground,
+                    "How is today landing?",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = scheme.onSurface,
+                )
+                Meta(
+                    if (todayCheckIn != null) "Logged · ${MoodWords[(todayCheckIn.mood - 1).coerceIn(0, 4)]}"
+                    else "Evening · Pending",
+                    color = if (todayCheckIn != null) palette.accent else scheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                MoodWords.forEachIndexed { idx, word ->
+                    val moodVal = idx + 1
+                    val picked = todayCheckIn?.mood == moodVal
+                    Surface(
+                        onClick = { nav(Route.CheckIn) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (picked) palette.accent.copy(alpha = 0.22f)
+                        else scheme.surfaceVariant.copy(alpha = 0.65f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                            Text(
+                                word.replaceFirstChar { it.uppercase() },
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (picked) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (picked) scheme.onSurface else scheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (todayCheckIn != null) "Update check-in, mood, or triggers"
+                    else "Log mood & triggers in 10 seconds",
+                    style = SecondaryStyle,
+                    color = scheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
                     tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
-            Hairline()
         }
 
         if (Logic.milestones(streak).any { it.first == streak && streak > 1 }) {
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "$streak days. Your letter is in the journal, if you want it back",
-                    style = BodyStyle,
-                    color = scheme.onBackground,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(16.dp))
-                TextAction("Open journal", onClick = { nav(Route.Journal) })
+            CanopyCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { nav(Route.Journal) },
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Day $streak milestone reached. Re-read your Day-1 letter in Journal.",
+                        style = BodyStyle,
+                        color = scheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = palette.accent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
 
-        // --- Adaptive plan: numbered ruled rows, whole row tappable ---
-        Spacer(Modifier.height(32.dp))
-        SectionHead(
-            "Today's plan",
-meta = state.profile.pattern.ifBlank { "from your answers" },
-        )
-        Spacer(Modifier.height(8.dp))
-        Hairline()
-        adaptiveTasks.forEachIndexed { i, task ->
-            NumberedRow(
-                number = "${i + 1}",
-                title = task.title,
-                detail = task.detail,
-                actionLabel = task.actionLabel,
-                onClick = { nav(task.route) },
-                emphasis = i == 0,
-            )
-        }
-
-        // --- Exercises ---
-        Spacer(Modifier.height(32.dp))
-        SectionHead(
-            "Exercises",
-            meta = "${doneIds.intersect(exercises.map { it.id }.toSet()).size} / ${exercises.size} done",
-            modifier = Modifier.onGloballyPositioned {
-                exercisesY = it.positionInParent().y
-            },
-        )
-        Spacer(Modifier.height(8.dp))
-        Hairline()
-        if (exercises.isEmpty()) {
-            Column(modifier = Modifier.padding(vertical = 16.dp)) {
+        // --- Today's Plan & Exercises Card ---
+        CanopyCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { exercisesY = it.positionInParent().y },
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    "No exercise queued before ${danger?.range ?: "tonight"}",
-                    style = QuoteStyle,
-                    color = scheme.onBackground,
+                    "Today's plan",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = scheme.onSurface,
                 )
-                Spacer(Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = scheme.surfaceVariant,
+                ) {
+                    Text(
+                        "$doneExerciseCount of ${exercises.size} done",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            if (exercises.isEmpty()) {
                 Text(
-                    "The exercise pack is empty in this build, so today " +
-                        "leans on the contract and the 21:00 check-in. A " +
-                        "short lesson still sets the day up.",
+                    "No exercises queued yet. Open Learn for a 5-minute reset.",
                     style = BodyStyle,
                     color = scheme.onSurfaceVariant,
                 )
-                TextAction(
-                    "Open Learn",
-                    onClick = { nav(Route.Learn) },
-                    
-                    showArrow = true,
-                )
-            }
-            Hairline()
-        } else {
-            exercises.forEach { exercise ->
-                val done = exercise.id in doneIds
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
+                TextAction("Open Learn", onClick = { nav(Route.Learn) }, showArrow = true)
+            } else {
+                exercises.forEachIndexed { idx, exercise ->
+                    val done = exercise.id in doneIds
+                    Row(
                         modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .clickable(role = Role.Checkbox) {
-                                vm.toggleExercise(exercise.id)
-                            }
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable(role = Role.Checkbox) { vm.toggleExercise(exercise.id) }
                             .semantics {
                                 selected = done
                                 contentDescription =
                                     (if (done) "Mark not done: " else "Mark done: ") +
                                         exercise.title
-                            },
-                        contentAlignment = Alignment.Center,
+                            }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(28.dp)
+                                .size(26.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    if (done) scheme.primary else Color.Transparent,
-                                )
+                                .background(if (done) scheme.primary else Color.Transparent)
                                 .border(
-                                    width = 1.dp,
-                                    color = if (done) {
-                                        scheme.primary
-                                    } else {
-                                        scheme.outlineVariant
-                                    },
+                                    width = 1.5.dp,
+                                    color = if (done) scheme.primary else scheme.outline,
                                     shape = CircleShape,
                                 ),
                             contentAlignment = Alignment.Center,
@@ -2026,256 +2141,205 @@ meta = state.profile.pattern.ifBlank { "from your answers" },
                                     Icons.Filled.Check,
                                     contentDescription = null,
                                     tint = scheme.onPrimary,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier.size(16.dp),
                                 )
                             }
                         }
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            exercise.title,
-                            style = if (exercise.id == firstOpenExercise?.id) {
-                                BodyMediumStyle
-                            } else {
-                                BodyStyle
-                            },
-                            color = if (done) {
-                                scheme.onSurfaceVariant
-                            } else {
-                                scheme.onBackground
-                            },
-                            textDecoration = if (done) TextDecoration.LineThrough else null,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        MonoMeta(
-                            "${exercise.category} · ${exercise.minutes} min" +
-                                if (done) " · done" else " · +10 points",
-                        )
-                        if (exercise.body.isNotBlank() && exercise.id == firstOpenExercise?.id) {
-                            Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                exercise.body,
+                                exercise.title,
+                                style = BodyMediumStyle,
+                                fontWeight = if (done) FontWeight.Normal else FontWeight.Medium,
+                                color = if (done) scheme.onSurfaceVariant else scheme.onSurface,
+                                textDecoration = if (done) TextDecoration.LineThrough else null,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                "${exercise.minutes} min · ${exercise.category}" +
+                                    if (done) " · Done" else " · +10 pts",
                                 style = SecondaryStyle,
                                 color = scheme.onSurfaceVariant,
+                                maxLines = 1,
                             )
                         }
                     }
+                    if (idx < exercises.lastIndex) {
+                        Hairline(insetStart = 40)
+                    }
                 }
-                Hairline(insetStart = 60)
             }
-        }
-
-        // --- Check-in ---
-        Spacer(Modifier.height(32.dp))
-        SectionHead(
-            "Tonight's check-in",
-            meta = if (todayCheckIn != null) "done" else "21:00 · 2 min",
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            when {
-                todayCheckIn == null ->
-                    "Mood, and if tempted: when and why. That is what " +
-                        "makes tomorrow's plan adapt."
-                todayCheckIn.tempted ->
-                    "Mood ${todayCheckIn.mood} of 5, " +
-                        "${MoodWords[(todayCheckIn.mood - 1).coerceIn(0, 4)]}. " +
-                        "Tempted ${todayCheckIn.whenLabel.ifBlank { "today" }}" +
-                        if (todayCheckIn.whyLabel.isNotBlank()) {
-                            ", ${todayCheckIn.whyLabel.lowercase()}"
-                        } else {
-                            ""
-                        } + ". Noted, no judgement."
-                else ->
-                    "Mood ${todayCheckIn.mood} of 5, " +
-                        "${MoodWords[(todayCheckIn.mood - 1).coerceIn(0, 4)]}. " +
-                        "Not tempted today."
-            },
-            style = BodyStyle,
-            color = scheme.onSurfaceVariant,
-        )
-        TextAction(
-            if (todayCheckIn != null) "Update check-in" else "Check in",
-            onClick = { nav(Route.CheckIn) },
-            accent = true,
-            showArrow = true,
-        )
-
-        // --- Affirmation: tonight's margin note, not a section ---
-        Spacer(Modifier.height(24.dp))
-        Hairline()
-        Spacer(Modifier.height(16.dp))
-        Meta("For tonight, after the 21:00 check-in")
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "“$affirmation”",
-            style = QuoteStyle,
-            color = scheme.onBackground,
-        )
-        TextAction("All affirmation cards", onClick = { nav(Route.Affirmations) })
-
-        // --- Tomorrow, rewired: ledger lines ---
-        val tomorrowFirst = remember(state.content, today) {
-            Logic.exercisesForToday(state.content, today + 1).firstOrNull()
-        }
-        val nextMilestone = Logic.milestones(streak).firstOrNull { !it.second }?.first
-        Spacer(Modifier.height(24.dp))
-        SectionHead("Tomorrow", meta = "day ${streak + 1}")
-        Spacer(Modifier.height(8.dp))
-        Hairline()
-        if (tomorrowFirst != null) {
-            LedgerRow(
-                "first exercise, ${tomorrowFirst.title}",
-                "${tomorrowFirst.minutes} min",
-            )
-            Hairline()
-        }
-        if (danger != null) {
-            LedgerRow("danger window, same contract", danger.range)
-            Hairline()
-        }
-        LedgerRow(
-            if (nextMilestone != null) {
-                "to the $nextMilestone-day milestone"
-            } else {
-                "milestones on the ladder"
-            },
-            if (nextMilestone != null) {
-                val left = nextMilestone - streak
-                "$left ${if (left == 1) "day" else "days"}"
-            } else {
-                "all yours"
-            },
-        )
-        Hairline()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clip(MaterialTheme.shapes.small)
-                .clickable(role = Role.Button) { nav(Route.Progress) }
-                .semantics {
-                    contentDescription =
-                        "Rewired $rewired percent, a metaphor for habit " +
-                            "change, not a brain scan. Tap for Progress"
-                }
-                .padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Rewired, a metaphor and not a brain scan",
-                style = SecondaryStyle,
-                color = scheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(16.dp))
-            Text(
-                "$rewired%",
-                style = BodyMediumStyle,
-                color = scheme.onBackground,
-            )
-            Spacer(Modifier.width(8.dp))
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                tint = scheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-        Hairline()
-
-        // --- Freeze and slips: quiet until needed ---
-        Spacer(Modifier.height(24.dp))
-        Meta("Freeze and slips · $freeze held · ${state.profile.mindPoints} mind points")
-        Spacer(Modifier.height(8.dp))
-        Text(
-            if (freeze > 0) {
-                "If you slip, a freeze keeps the counter running. The " +
-                    "slip is still logged honestly in your journal."
-            } else {
-                state.freezeProgressNote()
-            },
-            style = BodyStyle,
-            color = scheme.onSurfaceVariant,
-        )
-        if (resetMessage.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Text(resetMessage, style = BodyMediumStyle, color = scheme.onBackground)
-        }
-        if (!showReset) {
-            TextAction(
-                "I slipped",
-                onClick = { showReset = true },
-                showArrow = true,
-            )
-        } else {
-            Spacer(Modifier.height(16.dp))
-            Text(
-                "A slip is information, not a verdict. Your tree, wins, " +
-                    "check-ins and journal stay exactly as they are. " +
-                    "Only the counter is in question.",
-                style = BodyStyle,
-                color = scheme.onBackground,
-            )
-            Spacer(Modifier.height(16.dp))
-            if (freeze > 0) {
-                PrimaryButton(
-                    text = "Use a freeze, keep day $streak",
-                    onClick = {
-                        vm.upsertJournal(
-                            JournalEntry(
-                                id = UUID.randomUUID().toString(),
-                                timestampMillis = System.currentTimeMillis(),
-                                title = "Streak freeze used — Day $streak kept",
-                                body = "Slipped and used a streak freeze. Counter kept " +
-                                    "at Day $streak; the slip is logged here honestly. " +
-                                    "Danger window: ${danger?.label ?: "not set"}. " +
-                                    "Next counter-move: friction on before " +
-                                    "${danger?.range ?: "the evening"}.",
-                                kind = "journal",
-                            ),
-                        )
-                        resetMessage =
-                            "Freeze used. Day $streak stands, and the slip " +
-                                "is logged in the journal. Set friction " +
-                                "before ${danger?.range ?: "tonight"}."
-                        showReset = false
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(12.dp))
-            }
-            SecondaryButton(
-                text = "Reset to day 1, keep all history",
-                onClick = {
-                    vm.upsertJournal(
-                        JournalEntry(
-                            id = UUID.randomUUID().toString(),
-                            timestampMillis = System.currentTimeMillis(),
-                            title = "Reset day — previous streak $streak days",
-                            body = "Slipped and reset the counter. Previous streak: " +
-                                "$streak days, $wins urges ridden out. Tree, wins, " +
-                                "check-ins and journal kept. Starting again with " +
-                                "more knowledge than last time.",
-                            kind = "journal",
-                        ),
+            if (nextActionRoute != Route.Sos && nextActionRoute != Route.Today) {
+                Spacer(Modifier.height(8.dp))
+                Hairline()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button) { nav(nextActionRoute) }
+                        .padding(top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Next · $nextActionLabel",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = palette.accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
-                    vm.slipReset()
-                    resetMessage =
-                        "Counter reset to day 1. The $streak-day streak " +
-                            "is saved in the journal, and the tree has " +
-                            "not lost a leaf."
-                    showReset = false
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            TextAction("Not now, still on track", onClick = { showReset = false })
-            Text(
-                "Either way, SOS stays pinned below for the next wave",
-                style = SecondaryStyle,
-                color = scheme.onSurfaceVariant,
-            )
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = palette.accent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+
+        // --- Adaptive Focus Card ---
+        if (adaptiveTasks.isNotEmpty()) {
+            CanopyCard(modifier = Modifier.fillMaxWidth()) {
+                SectionHead(
+                    "Adapted for today",
+                    meta = state.profile.pattern.ifBlank { "Your pattern" },
+                )
+                Spacer(Modifier.height(8.dp))
+                Hairline()
+                adaptiveTasks.forEachIndexed { i, task ->
+                    NumberedRow(
+                        number = "${i + 1}",
+                        title = task.title,
+                        detail = task.detail,
+                        actionLabel = task.actionLabel,
+                        onClick = { nav(task.route) },
+                        emphasis = i == 0,
+                    )
+                }
+            }
+        }
+
+        // --- Quiet Expandable Drawer: Tomorrow, Ledger, Freeze & Slips ---
+        CanopyCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button) { showMoreToday = !showMoreToday },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "Tomorrow, stats & freeze",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = scheme.onSurface,
+                    )
+                    Meta("$freeze freeze held · ${state.profile.mindPoints} mind points · $checkInsThisWeek/7 check-ins")
+                }
+                Icon(
+                    if (showMoreToday) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    contentDescription = if (showMoreToday) "Collapse details" else "Expand details",
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            if (showMoreToday) {
+                Spacer(Modifier.height(12.dp))
+                Hairline()
+                Spacer(Modifier.height(12.dp))
+                val tomorrowFirst = remember(state.content, today) {
+                    Logic.exercisesForToday(state.content, today + 1).firstOrNull()
+                }
+                val nextMilestone = Logic.milestones(streak).firstOrNull { !it.second }?.first
+                LedgerRow(
+                    "urges ridden out",
+                    "$wins",
+                    note = when {
+                        wins == 0 -> "first one counts double, in rings"
+                        winsLastWeek == 0 && winsThisWeek > 0 -> "$winsThisWeek this week"
+                        else -> "$winsThisWeek this week · $winsLastWeek last week"
+                    },
+                )
+                if (tomorrowFirst != null) {
+                    LedgerRow("tomorrow's first exercise", "${tomorrowFirst.title} (${tomorrowFirst.minutes} min)")
+                }
+                if (nextMilestone != null) {
+                    val left = nextMilestone - streak
+                    LedgerRow("to $nextMilestone-day milestone", "$left ${if (left == 1) "day" else "days"}")
+                }
+                Spacer(Modifier.height(8.dp))
+                Hairline()
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    if (freeze > 0) {
+                        "If you slip, a freeze keeps the counter running while logging honestly in Journal."
+                    } else {
+                        state.freezeProgressNote()
+                    },
+                    style = SecondaryStyle,
+                    color = scheme.onSurfaceVariant,
+                )
+                if (resetMessage.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(resetMessage, style = BodyMediumStyle, color = scheme.onSurface)
+                }
+                if (!showReset) {
+                    TextAction("I slipped", onClick = { showReset = true }, showArrow = true)
+                } else {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "A slip is information, not a verdict. Your tree, wins, check-ins and journal stay intact.",
+                        style = BodyStyle,
+                        color = scheme.onSurface,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    if (freeze > 0) {
+                        PrimaryButton(
+                            text = "Use a freeze, keep day $streak",
+                            onClick = {
+                                vm.upsertJournal(
+                                    JournalEntry(
+                                        id = UUID.randomUUID().toString(),
+                                        timestampMillis = System.currentTimeMillis(),
+                                        title = "Streak freeze used — Day $streak kept",
+                                        body = "Slipped and used a streak freeze. Counter kept at Day $streak. " +
+                                            "Danger window: ${danger?.label ?: "not set"}.",
+                                        kind = "journal",
+                                    ),
+                                )
+                                resetMessage = "Freeze used. Day $streak stands, and the slip is logged in Journal."
+                                showReset = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    SecondaryButton(
+                        text = "Reset to day 1, keep all history",
+                        onClick = {
+                            vm.upsertJournal(
+                                JournalEntry(
+                                    id = UUID.randomUUID().toString(),
+                                    timestampMillis = System.currentTimeMillis(),
+                                    title = "Reset day — previous streak $streak days",
+                                    body = "Slipped and reset the counter. Previous streak: $streak days, $wins urges ridden out.",
+                                    kind = "journal",
+                                ),
+                            )
+                            vm.slipReset()
+                            resetMessage = "Counter reset to day 1. Previous $streak-day streak saved in Journal."
+                            showReset = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TextAction("Not now, still on track", onClick = { showReset = false })
+                }
+            }
         }
     }
 }

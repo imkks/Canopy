@@ -46,6 +46,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         themePrefs.edit().putString("theme_key", choice.storageKey).apply()
     }
 
+    // Privacy screen blur (FLAG_SECURE in Android Recents), persisted in prefs.
+    private val _privacyBlurEnabled = MutableStateFlow(
+        themePrefs.getBoolean("privacy_blur", false)
+    )
+    val privacyBlurEnabled: StateFlow<Boolean> = _privacyBlurEnabled
+    fun setPrivacyBlurEnabled(enabled: Boolean) {
+        _privacyBlurEnabled.value = enabled
+        themePrefs.edit().putBoolean("privacy_blur", enabled).apply()
+    }
+
     init {
         // v2 paywall OFF: force-unlock any state persisted by v1.
         update { s -> if (s.premiumUnlocked) s else s.copy(premiumUnlocked = true) }

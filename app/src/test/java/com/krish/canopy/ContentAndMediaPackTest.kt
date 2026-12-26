@@ -103,8 +103,9 @@ class ContentAndMediaPackTest {
     }
 
     @Test
-    fun mediaPackStore_formatBytes_andOfflineDefault() {
-        assertFalse(CloudflarePackConfig.isConfigured)
+    fun mediaPackStore_formatBytes_andCloudflareConfig() {
+        assertTrue(CloudflarePackConfig.isConfigured)
+        assertEquals("https://canopy-media.evertraillabs.in", CloudflarePackConfig.BASE_URL)
         assertEquals("28.0 MB", MediaPackStore.formatBytes(28_029_068L))
         assertEquals("1.6 MB", MediaPackStore.formatBytes(1_640_000L))
         assertEquals("468 KB", MediaPackStore.formatBytes(468_783L))

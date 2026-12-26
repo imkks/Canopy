@@ -11,7 +11,7 @@
 | Bucket | Scope | Size | Status | Why |
 |---|---|---:|---|---|
 | **Bundled in APK (Integrated now)** | 17 Learn articles, 39 starter blocked sites, 5 fitness programs (17 exercise guides), 5 breathing techniques + 4 real gong MP3s, 10 ambient catalog entries, 30-day dopamine detox chapter + worksheet, 14 curated check-in emotions | **+1.65 MB** (~90 KB JSON + 1.56 MB gong MP3s) | **Integrated & Ready to Push** | Massive Day-1 product depth & zero-friction onboarding while keeping APK lean (~8–10 MB) and **100% offline with zero `INTERNET` permission**. |
-| **Cloudflare R2 Optional Offline Packs (Code wired, ready to upload)** | 4 downloadable packs: Nature Soundscapes (10 MP3 + 10 JPG), Voice-Guided Breathing (4 MP3 + 5 PNG), Workout Video Demos (15 MP4 + 29 JPG), 30-Day Detox Printable PDF (1 PDF) | **117.86 MB** (74 verified files) | **Code + Manifest + Staging Script Ready** | Zero egress fees on Cloudflare R2; users keep the tiny base APK and optionally download only the packs they want once for permanent offline use. |
+| **Cloudflare R2 Optional Offline Packs (LIVE & WIRED)** | 4 downloadable packs: Nature Soundscapes (10 MP3 + 10 JPG), Voice-Guided Breathing (4 MP3 + 5 PNG), Workout Video Demos (15 MP4 + 29 JPG), 30-Day Detox Printable PDF (1 PDF) | **117.86 MB** (74 verified files + `manifest.json`) | **Live on `canopy-media` & Active in App** | Hosted on Cloudflare R2 (`https://canopy-media.evertraillabs.in`, APAC, zero egress fees). Wired into Profile downloads, Breathing audio, SOS ambient, Fitness video demos, and Ebook PDF viewer. |
 | **Rejected / Excluded** | 50 "Reels Education" cards + 7 MB JPEGs, duplicate `.pdf.zip`, Lottie animation JSONs, AI therapist tab config, exchange rates, raw API dumps, RN Hermes bundle, extraction scripts | **~138 MB** (+125 MB duplicate `data/`) | **Excluded & Gitignored** | Protects Canopy's supportive non-shaming brand, avoids Google Play policy rejection, and prevents pushing 258 MB of raw dumps to Git. |
 
 ---
@@ -72,54 +72,37 @@
 
 ---
 
-## 4. Cloudflare R2 Rollout Plan (Exact Steps to Go Live)
+## 4. Cloudflare R2 Deployment Status (LIVE)
 
-### Step 1 — Stage the curated Cloudflare R2 directory locally
-Run from the repo root:
-```bash
-python3 scripts/sync_resources.py --stage-r2
-```
-This creates `cloudflare-r2-upload/` (gitignored) containing **74 SHA-256-verified files (117.86 MB)** + `manifest.json` with this exact bucket key layout:
+### Completed on 2026-12-26
+- **Bucket:** `canopy-media` (Account `Evertraillabs@gmail.com`, location `APAC`, storage class `Standard`)
+- **Custom HTTPS Domain (Active, TLS 1.2+):** `https://canopy-media.evertraillabs.in`
+- **Managed `r2.dev` Fallback:** `https://pub-295f82db6fad475086d4a0f5d855a298.r2.dev`
+- **Uploaded Objects:** **75 files (117,865,364 bytes)** — every file verified server-side via R2 SHA-256 checksum on upload, with `Cache-Control: public, max-age=31536000, immutable` on media assets and `public, max-age=300` on `manifest.json`:
 ```text
-cloudflare-r2-upload/
-├── manifest.json
+canopy-media/
+├── manifest.json                         (1 file, 14.8 KB)
 ├── ambient/
-│   ├── audio/          (10 MP3 files, 27.1 MB)
-│   └── images/         (10 JPG files, 0.9 MB)
+│   ├── audio/                            (10 MP3 files, 27.1 MB)
+│   └── images/                           (10 JPG files, 0.9 MB)
 ├── breathing/
-│   ├── voices/         (4 English MP3 files, 1.55 MB)
-│   └── images/         (5 PNG files, 0.09 MB)
+│   ├── voices/                           (4 English MP3 files, 1.55 MB)
+│   └── images/                           (5 PNG files, 0.09 MB)
 ├── fitness/
-│   ├── videos/         (15 MP4 files, 84.07 MB)
-│   └── images/         (29 JPG files, 0.92 MB)
+│   ├── videos/                           (15 MP4 files, 84.07 MB)
+│   └── images/                           (29 JPG files, 0.92 MB)
 └── docs/
-    └── dopamine-detox.pdf  (1 PDF file, 3.20 MB)
+    └── dopamine-detox.pdf                (1 PDF file, 3.20 MB)
 ```
 
-### Step 2 — Create R2 bucket & upload to Cloudflare
-1. In Cloudflare Dashboard → **R2 Object Storage** → Create bucket (e.g., `canopy-assets`).
-2. Attach a custom domain (e.g., `https://assets.yourcanopydomain.com`) — avoids `r2.dev` rate limits and gives Cloudflare edge caching (`Cache-Control: public, max-age=31536000, immutable`).
-3. Upload with `rclone` (fastest for 74 files):
-   ```bash
-   rclone copy cloudflare-r2-upload/ r2:canopy-assets/ --transfers=8 --progress
-   ```
-   *(Or use `wrangler r2 object put` in a loop.)*
-4. Spot-check one file:
-   ```bash
-   curl -I https://assets.yourcanopydomain.com/manifest.json
-   ```
-
-### Step 3 — Activate Cloudflare R2 downloads in Canopy (2-line change)
-1. In [MediaPacks.kt](file:///Users/krish/Developer/Canopy/app/src/main/java/com/krish/canopy/data/MediaPacks.kt), set:
-   ```kotlin
-   const val BASE_URL: String = "https://assets.yourcanopydomain.com"
-   ```
-2. In [AndroidManifest.xml](file:///Users/krish/Developer/Canopy/app/src/main/AndroidManifest.xml), decide on the permission tradeoff:
-   - **Recommended for Cloudflare R2:** Add `<uses-permission android:name="android.permission.INTERNET" />` and document clearly in Profile & Play Data Safety: *"No accounts, no analytics, no tracking — network access is used strictly when you tap Download on an optional offline media pack from our static CDN."*
-   - **Alternative (zero `INTERNET` permission forever):** Package the 4 packs as Google Play On-Demand Asset Packs (Play Asset Delivery) instead of Cloudflare R2 — note this ties distribution to Google Play only and doesn't work for sideloaded/F-Droid/iOS builds.
-3. Optional v2.1 UI polish once R2 is live:
-   - Add an inline `VideoView` / ExoPlayer modal inside `FitnessScreen` when an exercise's cached MP4 exists.
-   - Add a `"View printable PDF"` button in `EbookScreen` opening the cached `docs/dopamine-detox.pdf` via `FileProvider` or `PdfRenderer`.
+### Activated in Canopy
+1. `CloudflarePackConfig.BASE_URL` in [MediaPacks.kt](file:///Users/krish/Developer/Canopy/app/src/main/java/com/krish/canopy/data/MediaPacks.kt) is set to `"https://canopy-media.evertraillabs.in"`.
+2. `<uses-permission android:name="android.permission.INTERNET" />` is enabled in [AndroidManifest.xml](file:///Users/krish/Developer/Canopy/app/src/main/AndroidManifest.xml) strictly for user-initiated static CDN pack downloads (no accounts, no analytics, no background sync — reflected honestly in Profile Privacy copy).
+3. All 4 R2 packs are wired end-to-end across the UI:
+   - `ambient-sounds`: plays real looping nature soundscapes in `BreathingScreen` and `SosScreen`
+   - `breathing-voices`: auto-shows `Gong / Voice` toggle in `BreathingScreen`
+   - `fitness-videos`: shows `"Demo"` button on exercises in `FitnessScreen` opening an offline looping `VideoView` modal
+   - `detox-pdf`: shows `"Open offline PDF"` in `EbookScreen` opening a built-in `PdfRenderer` page viewer
 
 ---
 
@@ -131,4 +114,5 @@ cloudflare-r2-upload/
 - [x] `canopy resources/` and `cloudflare-r2-upload/` added to `.gitignore` (verify with `git status` before pushing!)
 - [x] Cloudflare R2 `media_catalog.json` + `MediaPackStore` + `MediaPackDownloader` + Profile UI wired
 - [x] Unit tests & debug APK build verified (`48/48` tests passing via `./gradlew testDebugUnitTest assembleDebug`)
-- [ ] Upload `cloudflare-r2-upload/` to Cloudflare R2 & flip `CloudflarePackConfig.BASE_URL` when ready
+- [x] Uploaded all 75 verified files (`117.87 MB`) to Cloudflare R2 bucket `canopy-media` (`https://canopy-media.evertraillabs.in`)
+- [x] Activated `CloudflarePackConfig.BASE_URL` + `INTERNET` permission + Fitness video demo modal + Ebook offline PDF viewer + SOS cached ambient audio

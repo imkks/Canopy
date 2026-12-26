@@ -40,6 +40,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -60,9 +62,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.krish.canopy.ui.components.CanopyCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -186,12 +190,16 @@ private fun PHeader(title: String, sub: String, back: (() -> Unit)? = null) {
     }
 }
 
-/** Plain group on the background. Grouping is space and hairlines. */
+/** Tonal Material 3 card container matching Stitch surface layering. */
 @Composable
 private fun PCard(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        content()
+    CanopyCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            content()
+        }
     }
 }
 
@@ -596,39 +604,90 @@ fun ProgressScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     }
     var adaptationApplied by remember(adaptation.title) { mutableStateOf(false) }
 
-    PColumn {
-        PHeader("Progress", "Day $streak, from your own logs on this phone")
+    val palette = MaterialTheme.canopy
+    val slipCount = state.sosSessions.count { it.outcome == "slipped" }
 
-        // The moment: day numeral and the Life Tree. Everything else on
-        // this screen is quiet chrome around them.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Day", style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("$streak", style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.semantics {
-                        contentDescription = "Day $streak"
-                    })
+    PColumn {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "${lifeTreeStageName(stage)}, stage ${stage + 1} of 6",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
+                    "Progress",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    "$wins urges ridden out, ${state.profile.mindPoints} mind points" +
-                        (nextMilestone?.let {
-                            ", next milestone at $it days, ${it - streak} to go"
-                        } ?: ", every milestone earned"),
+                    "From your own logs on this phone",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.width(16.dp))
-            LifeTree(stage = stage, growth = growth, modifier = Modifier.size(128.dp))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant,
+                ),
+            ) {
+                Text(
+                    "${state.profile.mindPoints} pts",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+
+        // Grounded Dark Life Tree Hero Card (matching Stitch Progress).
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = palette.hero,
+            contentColor = palette.onHero,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = palette.onHero.copy(alpha = 0.08f),
+                ) {
+                    Text(
+                        "${lifeTreeStageName(stage)} · Stage ${stage + 1} of 6",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.onHero,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    )
+                }
+                LifeTree(
+                    stage = stage,
+                    growth = growth,
+                    cleanDays = streak,
+                    slipDays = slipCount,
+                    showDayArc = true,
+                    modifier = Modifier.size(144.dp),
+                )
+                Text(
+                    "Day $streak",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = palette.onHero,
+                    modifier = Modifier.semantics { contentDescription = "Day $streak" },
+                )
+                Text(
+                    "$wins urges ridden" +
+                        (nextMilestone?.let { " · next milestone $it days (${it - streak} left)" }
+                            ?: " · every milestone earned"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onHeroMuted,
+                )
+            }
         }
 
         if (reachedToday != null) {
@@ -1464,36 +1523,62 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
         }
     }
 
-    PColumn {
-        PHeader("Profile", "Your contract, reminders and data, on this phone", back)
+    val privacyBlur by vm.privacyBlurEnabled.collectAsState()
+    val palette = MaterialTheme.canopy
 
-        // Identity as a ledger. The tree stays small here; its moment
-        // is Today and Progress.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LifeTree(stage = stage, growth = Logic.treeGrowth(streak, wins),
-                modifier = Modifier.size(64.dp))
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(state.profile.name.ifBlank { "Your tree" },
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onBackground)
+    PColumn {
+        PHeader("Profile", "Your contract, reminders and data, on this phone", back = null)
+
+        // Centered Life Tree circular emblem badge (matching Stitch Profile).
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(CircleShape)
+                    .background(palette.hero)
+                    .border(2.dp, palette.accent, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                LifeTree(
+                    stage = stage,
+                    growth = Logic.treeGrowth(streak, wins),
+                    cleanDays = streak,
+                    showDayArc = false,
+                    modifier = Modifier.size(64.dp),
+                )
+            }
+            Text(
+                state.profile.name.ifBlank { "Day $streak · ${lifeTreeStageName(stage)}" },
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant,
+                ),
+            ) {
                 Text(
-                    (if (state.profile.pattern.isNotBlank())
-                        "${state.profile.pattern}, " else "") +
-                        "day $streak, ${lifeTreeStageName(stage)}",
-                    style = MaterialTheme.typography.bodyMedium,
+                    "Day $streak · ${lifeTreeStageName(stage)} · ${state.profile.mindPoints} mind points",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                 )
             }
         }
-        Column {
+        PCard {
             MetricRow("Day", "$streak",
                 "Since ${dayLabel(state.profile.startDateEpochDay)}")
             MetricRow("Stage", "${stage + 1} of 6", lifeTreeStageName(stage))
-            MetricRow("Contract reasons", "${state.profile.reasons.size}",
-                if (state.profile.reasons.isEmpty()) {
+            MetricRow("Contract reasons", "${state.profile.reasons.count { !it.startsWith("Plan:") }}",
+                if (state.profile.reasons.none { !it.startsWith("Plan:") }) {
                     "None saved yet, add them below for SOS"
                 } else {
                     "Resurface during SOS, in your words"
@@ -1501,12 +1586,12 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             MetricRow("Letter to future you",
                 if (state.profile.letter.isBlank()) "Not written" else "Written",
                 "Resurfaces at milestones and during SOS")
-            MetricRow("Mind points", "${state.profile.mindPoints}",
-                "Earned from check-ins, SOS wins and lessons")
+            Text(
+                "Local-only: no account, no analytics, no data leaves this phone",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Text("Everything is open in this build, no account, works offline",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         // Appearance: three switchable themes, persisted in prefs.
         PSection("Appearance")
@@ -1657,9 +1742,34 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        // PIN and language
-        PSection("App lock and language")
+        // Security, privacy & language
+        PSection("Security and privacy")
         PCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "Privacy screen blur",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "Hide Canopy previews in Android Recents and block screenshots",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(
+                    checked = privacyBlur,
+                    onCheckedChange = { vm.setPrivacyBlurEnabled(it) },
+                    modifier = Modifier.semantics { contentDescription = "Privacy screen blur" },
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(
                 if (state.pinHash != null)
                     "PIN lock is on, it keeps casual eyes out of your journal " +
@@ -1856,10 +1966,10 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
         // Privacy and crisis
         PSection("Privacy")
         PCard {
-            Text("Canopy works fully offline. Your streak, journal, check-ins " +
-                "and blocker list live only on this phone, there is no account " +
-                "and nothing to leak. Export creates a file you control, " +
-                "delete removes everything here",
+            Text("Canopy works offline with no account and no tracking. Your streak, " +
+                "journal, check-ins and blocker list live only on this phone — nothing " +
+                "leaves unless you export or share it. Network access is used strictly " +
+                "when you tap Download on an optional media pack.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PSection("Help and crisis resources")

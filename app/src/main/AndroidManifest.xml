@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Offline by design: no network permission, ever.
+    <!-- Offline-first: no accounts, no analytics, no background sync.
+         INTERNET is used strictly on-demand when the user taps Download on
+         an optional static media pack from canopy-media.evertraillabs.in.
          Reminders run on WorkManager (no exact alarms). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- v2: background audio playback (mediaPlayback FGS). Still NO INTERNET. -->
+    <!-- Background audio playback (mediaPlayback FGS). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 

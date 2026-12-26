@@ -55,6 +55,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -62,12 +63,22 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.krish.canopy.audio.AudioTrackInfo
+import com.krish.canopy.audio.CanopyAudioPlayer
+import com.krish.canopy.data.MediaPackStore
+import com.krish.canopy.ui.components.CanopyCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -759,7 +770,7 @@ private fun NoteField(
     )
 }
 
-/** Ambient placeholder tone: one quiet row, honest label, 48dp target. */
+/** Ambient sound toggle backed by bundled gong / cached nature audio. */
 @Composable
 private fun AmbientRow(on: Boolean, onToggle: (Boolean) -> Unit, ground: Ground) {
     Row(
@@ -771,7 +782,7 @@ private fun AmbientRow(on: Boolean, onToggle: (Boolean) -> Unit, ground: Ground)
             .semantics {
                 selected = on
                 contentDescription =
-                    "Ambient placeholder tone, " + if (on) "on" else "off"
+                    "Calming sound, " + if (on) "on" else "off"
             }
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -785,12 +796,12 @@ private fun AmbientRow(on: Boolean, onToggle: (Boolean) -> Unit, ground: Ground)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                "Ambient sound",
+                "Calming sound",
                 style = MaterialTheme.typography.titleSmall,
                 color = ground.fg,
             )
             Text(
-                "Placeholder soft tone in this build",
+                "Offline gong & nature audio",
                 style = MaterialTheme.typography.bodySmall,
                 color = ground.muted,
             )
@@ -902,12 +913,43 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
     var ambientOn by rememberSaveable { mutableStateOf(false) }
     val startedAtMillis = remember { System.currentTimeMillis() }
 
-    val ambientPlayer = remember { AmbientTonePlayer() }
+    val context = LocalContext.current
+    val sosAmbientTrack = remember(state.content.ambientTracks, context) {
+        val cachedRain = state.content.ambientTracks
+            .firstNotNullOfOrNull { item ->
+                MediaPackStore.resolveDownloadedFile(context, item.audioKey)?.let { file ->
+                    AudioTrackInfo(
+                        id = "sos:ambient:${item.id}",
+                        title = item.title,
+                        subtitle = "Offline nature soundscape",
+                        durationMs = 120_000L,
+                        filePath = file.absolutePath,
+                        looping = true,
+                    )
+                }
+            }
+        cachedRain ?: AudioTrackInfo(
+            id = "sos:gong:calm",
+            title = "SOS Breathing Gong",
+            subtitle = "Bundled offline gong cue",
+            durationMs = 60_000L,
+            assetPath = "audio/gongs/gong-478.mp3",
+            looping = true,
+        )
+    }
     LaunchedEffect(ambientOn) {
-        if (ambientOn) ambientPlayer.start() else ambientPlayer.pause()
+        if (ambientOn) {
+            CanopyAudioPlayer.play(context, sosAmbientTrack)
+        } else if (CanopyAudioPlayer.state.value.track?.id?.startsWith("sos:") == true) {
+            CanopyAudioPlayer.pause()
+        }
     }
     DisposableEffect(Unit) {
-        onDispose { ambientPlayer.release() }
+        onDispose {
+            if (CanopyAudioPlayer.state.value.track?.id?.startsWith("sos:") == true) {
+                CanopyAudioPlayer.stop()
+            }
+        }
     }
 
     fun finish(result: String) {
@@ -1432,23 +1474,25 @@ private fun BreathingStage(
         top = top,
         bottom = {
             PrimaryButton(
-                text = if (finished) "Ride the wave" else "Skip to the wave",
+                text = if (finished) "I feel steadier — Continue" else "I feel steadier — Continue",
                 accent = true,
                 onClick = onNext,
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (!finished) {
-                QuietAction(if (paused) "Resume" else "Pause", ground) {
-                    paused = !paused
-                }
-            }
+            Text(
+                "Shoulders down. Jaw loose. You are safe.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ground.muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            )
         },
     ) {
         Eyebrow("Breathe · 60 seconds · tap the ring to pause", ground, centered = true)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(320.dp)
+                .height(272.dp)
                 .clickable(role = Role.Button) { if (!finished) paused = !paused }
                 .semantics {
                     contentDescription = when {
@@ -1462,23 +1506,29 @@ private fun BreathingStage(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(modifier = Modifier.size(304.dp)) {
+            Canvas(modifier = Modifier.size(256.dp)) {
                 val maxR = size.minDimension / 2f - 8.dp.toPx()
                 val center = Offset(size.width / 2f, size.height / 2f)
-                // The shore: one faint hairline at full inhale.
+                // Concentric outer shore rings for calm depth.
                 drawCircle(
                     color = ground.hairline,
                     radius = maxR,
                     center = center,
                     style = Stroke(width = 1.dp.toPx()),
                 )
-                // The ring itself; stroke thickens as it fills.
+                drawCircle(
+                    color = ground.hairline.copy(alpha = 0.5f),
+                    radius = maxR * 0.84f,
+                    center = center,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+                // The breath ring itself; stroke thickens as it fills.
                 drawCircle(
                     color = ground.accent,
                     radius = maxR * radiusFraction,
                     center = center,
                     style = Stroke(
-                        width = (2f + 3f * radiusFraction).dp.toPx(),
+                        width = (2.5f + 3f * radiusFraction).dp.toPx(),
                         cap = StrokeCap.Round,
                     ),
                 )
@@ -1497,54 +1547,124 @@ private fun BreathingStage(
                     Text(
                         "$phaseRemaining",
                         style = MaterialTheme.typography.displayMedium,
-                        color = ground.fg,
+                        color = ground.accent,
                     )
                 }
             }
         }
         Text(
-            when {
-                finished -> "60 seconds done. Notice the difference, then continue"
-                paused -> "${formatClock(secondsLeft)} left. Take your time"
-                else -> "${formatClock(secondsLeft)} left · tap the ring to pause"
-            },
-            style = MaterialTheme.typography.bodyMedium,
+            "Rest your thumb on the ring to feel the exhale",
+            style = MaterialTheme.typography.bodySmall,
             color = ground.muted,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        // Pattern choice, demoted to quiet words under the ring.
+        // Row 1: Evenly-spaced cadence selector chips (matching Stitch).
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = "Breathing pattern" },
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BreathPatterns.forEachIndexed { index, option ->
                 val selected = index == patternIndex
-                Box(
+                Surface(
+                    onClick = { onPatternChange(index) },
+                    shape = RoundedCornerShape(50),
+                    color = if (selected) ground.accent.copy(alpha = 0.14f) else Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (selected) ground.accent else ground.hairline,
+                    ),
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(role = Role.RadioButton) { onPatternChange(index) }
+                        .weight(1f)
+                        .heightIn(min = 44.dp)
                         .semantics {
                             this.selected = selected
-                            contentDescription =
-                                option.title + if (selected) ", selected" else ""
-                        }
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center,
+                            contentDescription = option.title + if (selected) ", selected" else ""
+                        },
                 ) {
-                    Text(
-                        option.title,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) ground.accent else ground.muted,
-                    )
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                    ) {
+                        Text(
+                            option.title,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) ground.accent else ground.fg,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
-        Hairline(ground)
-        AmbientRow(on = ambientOn, onToggle = onAmbientToggle, ground = ground)
+        // Row 2: Uncluttered session transport bar (timer | pause | sound).
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = ground.fg.copy(alpha = 0.04f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, ground.hairline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    "${formatClock((elapsedMs / 1000L).toInt())} / 1:00",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ground.fg,
+                )
+                Surface(
+                    onClick = { if (!finished) paused = !paused },
+                    shape = CircleShape,
+                    color = ground.fg.copy(alpha = 0.12f),
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            if (paused || finished) Icons.Outlined.PlayArrow else Icons.Outlined.Pause,
+                            contentDescription = if (paused) "Resume breathing" else "Pause breathing",
+                            tint = ground.fg,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+                Surface(
+                    onClick = { onAmbientToggle(!ambientOn) },
+                    shape = RoundedCornerShape(50),
+                    color = if (ambientOn) ground.accent.copy(alpha = 0.14f) else Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (ambientOn) ground.accent else ground.hairline,
+                    ),
+                    modifier = Modifier.heightIn(min = 40.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            if (ambientOn) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff,
+                            contentDescription = null,
+                            tint = if (ambientOn) ground.accent else ground.muted,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            if (ambientOn) "Sound · On" else "Sound · Off",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (ambientOn) ground.accent else ground.muted,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -1936,34 +2056,45 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
+                Box(
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .clip(MaterialTheme.shapes.small)
+                        .size(48.dp)
+                        .clip(CircleShape)
                         .clickable(role = Role.Button) { back() }
-                        .semantics { contentDescription = "Back" }
-                        .padding(end = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .semantics { contentDescription = "Back" },
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null,
-                        tint = g.muted,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Check-in",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = g.muted,
+                        tint = g.fg,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "Day ${state.streak()}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = g.muted,
-                )
+                Spacer(Modifier.width(4.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "Evening check-in",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = g.fg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Text(
+                        "Day ${state.streak()}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = g.fg,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
             }
         },
         bottom = {
@@ -2034,179 +2165,186 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
         }
         if (context.isNotBlank()) BodyLine(context, g)
 
-        // Mood: a word scale, ring mark over the chosen word.
-        Text(
-            if (yesterday != null) {
-                "Mood — yesterday was ${yesterday.mood} of 5"
-            } else {
-                "Mood, for the record"
-            },
-            style = MaterialTheme.typography.titleSmall,
-            color = g.fg,
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = "Mood, 1 to 5" },
-        ) {
-            MoodWords.forEachIndexed { index, word ->
-                val value = index + 1
-                val selected = mood == value
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 64.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(role = Role.RadioButton) { mood = value }
-                        .semantics {
-                            this.selected = selected
-                            contentDescription =
-                                "Mood $value of 5, $word" +
-                                    if (selected) ". Selected" else ""
+        // Mood card (matching Stitch Evening Check-in).
+        CanopyCard(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                if (yesterday != null) {
+                    "How are you feeling? (Yesterday: ${yesterday.mood}/5)"
+                } else {
+                    "How are you feeling?"
+                },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = g.fg,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = "Mood, 1 to 5" },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                MoodWords.forEachIndexed { index, word ->
+                    val value = index + 1
+                    val selected = mood == value
+                    Surface(
+                        onClick = { mood = value },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) g.accent.copy(alpha = 0.16f)
+                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        border = if (selected) androidx.compose.foundation.BorderStroke(1.5.dp, g.accent) else null,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 64.dp)
+                            .semantics {
+                                this.selected = selected
+                                contentDescription =
+                                    "Mood $value of 5, $word" +
+                                        if (selected) ". Selected" else ""
+                            },
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            RingMark(selected = selected, ground = g)
+                            Text(
+                                word,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (selected) g.fg else g.muted,
+                                maxLines = 1,
+                            )
                         }
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    RingMark(selected = selected, ground = g)
-                    Text(
-                        word,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) g.fg else g.muted,
-                    )
+                    }
                 }
             }
         }
 
-        Hairline(g)
-        Text(
-            "Anything else true today, optional",
-            style = MaterialTheme.typography.titleSmall,
-            color = g.fg,
-        )
-        ChipFlow(
-            options = EmotionOptions,
-            isSelected = { it in emotions },
-            onToggle = { emotion ->
-                val updated = emotions.toMutableList()
-                if (emotion in updated) updated.remove(emotion) else updated.add(emotion)
-                emotionsCsv = updated.joinToString(",")
-            },
-            ground = g,
-            groupDescription = "Emotions. Choose any that fit today",
-            multiSelect = true,
-        )
-
-        Hairline(g)
-        Text(
-            if (danger != null) {
-                "Tempted in the ${danger.range} window, or outside it"
-            } else {
-                "Tempted today"
-            },
-            style = MaterialTheme.typography.titleSmall,
-            color = g.fg,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(false to "Window passed clean", true to "Tempted").forEach { (value, label) ->
-                val selected = tempted == value
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 56.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .background(
-                            if (selected) g.accent else Color.Transparent
-                        )
-                        .border(
-                            1.dp,
-                            if (selected) g.accent else g.hairline,
-                            MaterialTheme.shapes.small,
-                        )
-                        .clickable(role = Role.RadioButton) { tempted = value }
-                        .semantics {
-                            this.selected = selected
-                            contentDescription =
-                                label + if (selected) ", selected" else ""
-                        }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) g.onAccent else g.fg,
-                    )
-                }
-            }
+        // Emotions card with unified dark primary selected chips.
+        CanopyCard(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                "What's present right now?",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = g.fg,
+            )
+            Spacer(Modifier.height(12.dp))
+            ChipFlow(
+                options = EmotionOptions,
+                isSelected = { it in emotions },
+                onToggle = { emotion ->
+                    val updated = emotions.toMutableList()
+                    if (emotion in updated) updated.remove(emotion) else updated.add(emotion)
+                    emotionsCsv = updated.joinToString(",")
+                },
+                ground = g,
+                groupDescription = "Emotions. Choose any that fit today",
+                multiSelect = true,
+            )
         }
 
-        if (tempted) {
+        // Tempted + triggers card.
+        CanopyCard(modifier = Modifier.fillMaxWidth()) {
             Text(
-                "When it bit",
-                style = MaterialTheme.typography.titleSmall,
+                if (danger != null) {
+                    "Tempted in ${danger.range}, or outside it?"
+                } else {
+                    "Tempted today?"
+                },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
                 color = g.fg,
             )
-            ChipFlow(
-                options = WhenOptions,
-                isSelected = { it == whenLabel },
-                onToggle = { whenLabel = if (whenLabel == it) "" else it },
-                ground = g,
-                groupDescription = "When were you tempted today",
-            )
-            Text(
-                "What was underneath",
-                style = MaterialTheme.typography.titleSmall,
-                color = g.fg,
-            )
-            ChipFlow(
-                options = WhyOptions,
-                isSelected = { it == why },
-                onToggle = { why = if (why == it) "" else it },
-                ground = g,
-                groupDescription = "Why were you tempted today",
-            )
-            Text(
-                "Where you were",
-                style = MaterialTheme.typography.titleSmall,
-                color = g.fg,
-            )
-            ChipFlow(
-                options = WhereOptions,
-                isSelected = { it == where },
-                onToggle = { where = if (where == it) "" else it },
-                ground = g,
-                groupDescription = "Where were you when tempted today",
-            )
-            IntensityScale(
-                label = "Strongest urge today",
-                value = urgeStrength,
-                onValueChange = { urgeStrength = it },
-                ground = g,
-            )
-            if (whenLabel.isEmpty() || why.isEmpty()) {
-                Text(
-                    "When and what was underneath are the two answers " +
-                        "tomorrow's plan is timed from",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = g.muted,
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(false to "Passed clean", true to "Tempted").forEach { (value, label) ->
+                    val selected = tempted == value
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 52.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(if (selected) g.accent else Color.Transparent)
+                            .border(
+                                1.dp,
+                                if (selected) g.accent else g.hairline,
+                                MaterialTheme.shapes.small,
+                            )
+                            .clickable(role = Role.RadioButton) { tempted = value }
+                            .semantics {
+                                this.selected = selected
+                                contentDescription = label + if (selected) ", selected" else ""
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) g.onAccent else g.fg,
+                        )
+                    }
+                }
+            }
+
+            if (tempted) {
+                Spacer(Modifier.height(16.dp))
+                Text("When?", style = MaterialTheme.typography.titleSmall, color = g.fg)
+                Spacer(Modifier.height(8.dp))
+                ChipFlow(
+                    options = WhenOptions,
+                    isSelected = { it == whenLabel },
+                    onToggle = { whenLabel = if (whenLabel == it) "" else it },
+                    ground = g,
+                    groupDescription = "When were you tempted today",
+                )
+                Spacer(Modifier.height(14.dp))
+                Text("Why?", style = MaterialTheme.typography.titleSmall, color = g.fg)
+                Spacer(Modifier.height(8.dp))
+                ChipFlow(
+                    options = WhyOptions,
+                    isSelected = { it == why },
+                    onToggle = { why = if (why == it) "" else it },
+                    ground = g,
+                    groupDescription = "Why were you tempted today",
+                )
+                Spacer(Modifier.height(14.dp))
+                Text("Where?", style = MaterialTheme.typography.titleSmall, color = g.fg)
+                Spacer(Modifier.height(8.dp))
+                ChipFlow(
+                    options = WhereOptions,
+                    isSelected = { it == where },
+                    onToggle = { where = if (where == it) "" else it },
+                    ground = g,
+                    groupDescription = "Where were you when tempted today",
+                )
+                Spacer(Modifier.height(14.dp))
+                IntensityScale(
+                    label = "Strongest urge today",
+                    value = urgeStrength,
+                    onValueChange = { urgeStrength = it },
+                    ground = g,
                 )
             }
         }
 
-        Hairline(g)
-        NoteField(
-            value = note,
-            onValueChange = { note = it },
-            label = "What held tonight, optional",
-            placeholder = "Phone charged in the kitchen from 21:30",
-            ground = g,
-            minLines = 2,
-        )
+        // Reflection card with generous untruncated multi-line text area.
+        CanopyCard(modifier = Modifier.fillMaxWidth()) {
+            NoteField(
+                value = note,
+                onValueChange = { note = it },
+                label = "What helped today? (optional)",
+                placeholder = "Walk after dinner, phone charged in another room.",
+                ground = g,
+                minLines = 3,
+            )
+        }
 
         if (saved) {
             Hairline(g)

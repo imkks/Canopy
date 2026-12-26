@@ -1,6 +1,11 @@
 package com.krish.canopy.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,16 +21,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Handyman
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -49,9 +65,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.krish.canopy.audio.CanopyAudioPlayer
 import com.krish.canopy.domain.Logic
 import com.krish.canopy.ui.components.LifeTree
 import com.krish.canopy.ui.components.PrimaryButton
@@ -74,6 +93,7 @@ import com.krish.canopy.ui.screens.SosScreen
 import com.krish.canopy.ui.screens.TodayScreen
 import com.krish.canopy.ui.screens.ToolsScreen
 import com.krish.canopy.ui.screens.WorksheetScreen
+import com.krish.canopy.ui.theme.CanopyMotion
 import com.krish.canopy.ui.theme.canopy
 import java.time.LocalDate
 import java.time.LocalTime
@@ -146,7 +166,6 @@ fun CanopyApp(
                 CanopyBottomBar(
                     currentTab = current.tabOrNull ?: Tab.Today,
                     onTab = { nav(it.route) },
-                    onSos = { nav(Route.Sos) },
                 )
             }
         },
@@ -157,27 +176,38 @@ fun CanopyApp(
                 .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background),
         ) {
-            when {
-                // SOS bypasses onboarding and PIN gates — safety first.
-                current == Route.Sos -> SosScreen(vm, nav, back)
-
+            val activeKey: Any = when {
+                current == Route.Sos -> Route.Sos
                 !state.onboarded && (current.isTabRoute || current == Route.Onboarding) ->
-                    OnboardingScreen(vm, nav)
+                    Route.Onboarding
+                pinLocked -> "pin_lock"
+                else -> current
+            }
+            AnimatedContent(
+                targetState = activeKey,
+                transitionSpec = {
+                    val dur = if (targetState == Route.Sos || initialState == Route.Sos) 360 else 220
+                    fadeIn(tween(dur, easing = CanopyMotion.easing)) togetherWith
+                        fadeOut(tween(dur, easing = CanopyMotion.easing))
+                },
+                label = "canopyRouteTransition",
+            ) { target ->
+                when (target) {
+                    // SOS bypasses onboarding and PIN gates — safety first.
+                    Route.Sos -> SosScreen(vm, nav, back)
 
-                pinLocked -> PinLockGate(
-                    vm = vm,
-                    onUnlocked = { unlocked = true },
-                    onSos = { nav(Route.Sos) },
-                )
+                    "pin_lock" -> PinLockGate(
+                        vm = vm,
+                        onUnlocked = { unlocked = true },
+                        onSos = { nav(Route.Sos) },
+                    )
 
-                else -> when (val route = current) {
                     Route.Onboarding -> OnboardingScreen(vm, nav)
                     Route.Today -> TodayScreen(vm, nav)
                     Route.Learn -> LearnScreen(vm, nav)
                     Route.Tools -> ToolsScreen(vm, nav)
                     Route.Progress -> ProgressScreen(vm, nav)
                     Route.Profile -> ProfileScreen(vm, nav, back)
-                    Route.Sos -> SosScreen(vm, nav, back) // unreachable, exhaustive
                     Route.CheckIn -> CheckInScreen(vm, nav, back)
                     Route.Paywall -> PaywallScreen(vm, back)
                     Route.Blocker -> BlockerScreen(vm, back)
@@ -186,51 +216,119 @@ fun CanopyApp(
                     Route.Affirmations -> AffirmationsScreen(vm, back)
                     Route.Fitness -> FitnessScreen(vm, back)
                     Route.Ebook -> EbookScreen(vm, back)
-                    is Route.LessonDetail -> LessonDetailScreen(vm, route.id, nav, back)
-                    is Route.WorksheetDetail -> WorksheetScreen(vm, route.id, back)
-                    is Route.CourseDetail -> CourseDetailScreen(vm, route.id, nav, back)
+                    is Route.LessonDetail -> LessonDetailScreen(vm, target.id, nav, back)
+                    is Route.WorksheetDetail -> WorksheetScreen(vm, target.id, back)
+                    is Route.CourseDetail -> CourseDetailScreen(vm, target.id, nav, back)
                     is Route.SessionPlayer ->
-                        SessionPlayerScreen(vm, route.courseId, route.sessionId, back)
+                        SessionPlayerScreen(vm, target.courseId, target.sessionId, back)
                 }
             }
         }
     }
 }
 
-private fun tabIcon(tab: Tab): ImageVector = when (tab) {
-    Tab.Today -> Icons.Outlined.WbSunny
-    Tab.Learn -> Icons.Outlined.MenuBook
-    Tab.Tools -> Icons.Outlined.Handyman
-    Tab.Progress -> Icons.Outlined.ShowChart
-    Tab.Profile -> Icons.Outlined.Person
+private fun tabIcon(tab: Tab, selected: Boolean): ImageVector = when (tab) {
+    Tab.Today -> if (selected) Icons.Filled.WbSunny else Icons.Outlined.WbSunny
+    Tab.Learn -> if (selected) Icons.Filled.MenuBook else Icons.Outlined.MenuBook
+    Tab.Tools -> if (selected) Icons.Filled.Handyman else Icons.Outlined.Handyman
+    Tab.Progress -> if (selected) Icons.Filled.ShowChart else Icons.Outlined.ShowChart
+    Tab.Profile -> if (selected) Icons.Filled.Person else Icons.Outlined.Person
+}
+
+private fun formatMiniDuration(ms: Long): String {
+    val totalSec = (ms / 1000L).toInt().coerceAtLeast(0)
+    return "%d:%02d".format(totalSec / 60, totalSec % 60)
 }
 
 /**
- * Quiet chrome. The bar is a neutral surface under one hairline; the only
- * accent in it is the SOS decision. Selection reads from icon and label
- * colour plus weight (500 against 400) — no pill indicator, no second hue.
- * Colours come from the scheme and palette, so Midnight and Dawn reach
- * the shell instead of a fixed Editorial token set.
+ * Global hairline audio mini-player bar docked cleanly above the Material 3
+ * NavigationBar whenever soundscapes or course sessions are playing.
+ */
+@Composable
+private fun GlobalNowPlayingBar() {
+    val context = LocalContext.current
+    val player by CanopyAudioPlayer.state.collectAsState()
+    val track = player.track ?: return
+    val scheme = MaterialTheme.colorScheme
+    val palette = MaterialTheme.canopy
+    Column(modifier = Modifier.fillMaxWidth().background(scheme.surface)) {
+        HorizontalDivider(thickness = 1.dp, color = scheme.outlineVariant)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Outlined.GraphicEq,
+                contentDescription = null,
+                tint = palette.accent,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    track.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "${if (player.isPlaying) "Playing" else "Paused"} · " +
+                        "${formatMiniDuration(player.positionMs)} / ${formatMiniDuration(player.durationMs)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            IconButton(
+                onClick = { CanopyAudioPlayer.toggle(context, track) },
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    if (player.isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                    contentDescription = if (player.isPlaying) "Pause audio" else "Resume audio",
+                    tint = scheme.onSurface,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            IconButton(
+                onClick = { CanopyAudioPlayer.stop() },
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    Icons.Outlined.Close,
+                    contentDescription = "Stop audio",
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Native Material 3 bottom navigation bar synced with the Stitch design:
+ * clean hairline divider, sleek warm-amber tinted pill indicator behind the
+ * active icon only, filled/outlined icon pairs, and crisp 12sp labels.
+ * SOS sits directly in Today's top bar and Tools' hero card so it is always
+ * 1 tap away above the fold without crowding every tab's bottom chrome.
  */
 @Composable
 private fun CanopyBottomBar(
     currentTab: Tab,
     onTab: (Tab) -> Unit,
-    onSos: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val palette = MaterialTheme.canopy
     Column(modifier = Modifier.background(scheme.surface)) {
+        GlobalNowPlayingBar()
         HorizontalDivider(thickness = 1.dp, color = scheme.outlineVariant)
-        // SOS pinned above the tabs — always one thumb away, never paywalled.
-        PrimaryButton(
-            text = "SOS — ride the urge",
-            onClick = onSos,
-            accent = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-        )
-        NavigationBar(containerColor = scheme.surface, tonalElevation = 0.dp) {
+        NavigationBar(
+            containerColor = scheme.surface,
+            tonalElevation = 0.dp,
+        ) {
             Tab.entries.forEach { tab ->
                 val selected = tab == currentTab
                 NavigationBarItem(
@@ -238,9 +336,9 @@ private fun CanopyBottomBar(
                     onClick = { onTab(tab) },
                     icon = {
                         Icon(
-                            tabIcon(tab),
+                            tabIcon(tab, selected),
                             contentDescription = tab.label,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(22.dp),
                         )
                     },
                     label = {
@@ -248,16 +346,17 @@ private fun CanopyBottomBar(
                             tab.label,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (selected) {
-                                FontWeight.Medium
+                                FontWeight.SemiBold
                             } else {
                                 FontWeight.Normal
                             },
+                            maxLines = 1,
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = scheme.onSurface,
                         selectedTextColor = scheme.onSurface,
-                        indicatorColor = Color.Transparent,
+                        indicatorColor = palette.accent.copy(alpha = 0.22f),
                         unselectedIconColor = scheme.onSurfaceVariant,
                         unselectedTextColor = scheme.onSurfaceVariant,
                     ),

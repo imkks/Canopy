@@ -223,15 +223,18 @@ where possible. Top-level shape (see `data/ContentLoader.kt` /
 }
 ```
 
-Current seed counts: 20 exercises, 32 affirmations, 12 lessons,
-6 worksheets, 3 courses, 3 ebook chapters. Conventions: every item has
-a stable `id`, `category`, `premium` flag and `provenance`
-(`"seed-original"` now; set it to the export's provenance when real
-content lands). Daily exercise/affirmation picks are deterministic by
-date, so ids must stay stable across pack updates or favourites/history
-will orphan. Worksheet answers are keyed `"<worksheetId>:<promptIndex>"`.
-Audio/video packs are not in this schema yet — courses are honestly
-labelled guided text+timer until the S3 audio export arrives.
+Current bundled counts (`v2` in `assets/content.json` + `assets/audio/gongs/`):
+20 exercises, 32 affirmations, 29 lessons (12 original + 17 curated recovery
+articles), 7 worksheets, 3 courses, 4 ebook chapters, 39 starter blocked
+sites, 5 bodyweight fitness programs (17 exercises), 7 breathing techniques
+(with 4 real bundled gong MP3s), and 10 ambient soundscape catalog entries.
+Heavy optional media packs (117.87 MB across 74 files: nature soundscapes,
+spoken breathing guides, workout video demos, and printable 30-day detox PDF)
+are hosted on Cloudflare R2 (`https://canopy-media.evertraillabs.in`) and
+downloaded on-demand with SHA-256 verification via `Profile -> Offline media
+packs` (see `RESOURCES-INTEGRATION.md`). Daily exercise/affirmation picks
+stay deterministic by date with stable IDs. Worksheet answers are keyed
+`"<worksheetId>:<promptIndex>"`.
 
 ## Play policy notes
 

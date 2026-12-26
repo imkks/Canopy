@@ -2,9 +2,11 @@ package com.krish.canopy
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +32,14 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
         setContent {
             val themeChoice by viewModel.themeChoice.collectAsState()
+            val privacyBlur by viewModel.privacyBlurEnabled.collectAsState()
+            LaunchedEffect(privacyBlur) {
+                if (privacyBlur) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
             CanopyTheme(choice = themeChoice) {
                 CanopyApp(vm = viewModel, deepLink = deepLink)
             }

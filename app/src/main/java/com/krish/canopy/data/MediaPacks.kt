@@ -28,7 +28,7 @@ import org.json.JSONObject
  * 100% offline with bundled text, gong audio, and synth/text fallbacks.
  */
 object CloudflarePackConfig {
-    const val BASE_URL: String = ""
+    const val BASE_URL: String = "https://canopy-media.evertraillabs.in"
 
     val isConfigured: Boolean
         get() = BASE_URL.startsWith("https://")

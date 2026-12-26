@@ -11,13 +11,19 @@ package com.krish.canopy.ui.screens
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import android.graphics.pdf.PdfRenderer
 import android.net.VpnService
+import android.os.ParcelFileDescriptor
 import android.provider.Settings as AndroidSettings
+import android.widget.VideoView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +33,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,8 +44,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.viewinterop.AndroidView
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Assignment
@@ -50,8 +65,10 @@ import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -71,15 +88,19 @@ import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextOverflow
+import com.krish.canopy.ui.components.CanopyCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -623,52 +644,9 @@ private fun PlayerCard(track: AudioTrackInfo) {
     }
 }
 
-/** Now-playing ledger row for Learn and Tools. */
+/** Global audio mini-player now lives in CanopyApp above the bottom bar. */
 @Composable
-private fun NowPlayingCard() {
-    val context = LocalContext.current
-    val player by CanopyAudioPlayer.state.collectAsState()
-    val track = player.track ?: return
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(track.title, style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onBackground)
-                Text(
-                    "${if (player.isPlaying) "Playing" else "Paused"} · " +
-                        "${mmssMs(player.positionMs)} of ${mmssMs(player.durationMs)}" +
-                        if (track.isDummy) " · dummy tone" else "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(
-                onClick = { CanopyAudioPlayer.toggle(context, track) },
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    if (player.isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                    contentDescription = if (player.isPlaying) "Pause" else "Resume",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(CanopyIcon.size),
-                )
-            }
-            IconButton(
-                onClick = { CanopyAudioPlayer.stop() },
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(Icons.Outlined.Stop, contentDescription = "Stop playback",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(CanopyIcon.size))
-            }
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    }
-}
+private fun NowPlayingCard() = Unit
 
 // ==================================================================== LEARN
 // Editorial library: continue first, search subordinate, categories as a
@@ -1290,8 +1268,14 @@ fun SessionPlayerScreen(vm: AppViewModel, courseId: String, sessionId: String, b
 @Composable
 fun EbookScreen(vm: AppViewModel, back: () -> Unit) {
     val state by vm.state.collectAsState()
+    val context = LocalContext.current
     val chapters = state.content.ebookChapters
     var expanded by remember { mutableStateOf(setOf<String>()) }
+    val detoxPdf = remember(context) {
+        MediaPackStore.resolveDownloadedFile(context, "docs/dopamine-detox.pdf")
+    }
+    var showPdfViewer by remember { mutableStateOf(false) }
+
     ScreenColumn {
         Header(
             "The Quiet Comeback",
@@ -1302,6 +1286,31 @@ fun EbookScreen(vm: AppViewModel, back: () -> Unit) {
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onBackground)
+        FlatCard(hairline = true) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "30-Day Dopamine Detox workbook (PDF)",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    if (detoxPdf != null) {
+                        "45-page printable checklist and daily log, saved offline on this phone."
+                    } else {
+                        "Chapter 4 below covers the full rules offline. Download the 45-page " +
+                            "printable PDF tracker under Profile -> Offline media packs."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (detoxPdf != null) {
+                    GhostButton("Open offline PDF", icon = Icons.AutoMirrored.Outlined.MenuBook) {
+                        showPdfViewer = true
+                    }
+                }
+            }
+        }
         if (chapters.isEmpty()) {
             EmptyState(
                 Icons.AutoMirrored.Outlined.MenuBook, "No chapters in this pack",
@@ -1350,12 +1359,184 @@ fun EbookScreen(vm: AppViewModel, back: () -> Unit) {
             }
         }
     }
+
+    if (showPdfViewer && detoxPdf != null) {
+        OfflinePdfViewerDialog(
+            title = "30-Day Dopamine Detox",
+            pdfFile = detoxPdf,
+            onDismiss = { showPdfViewer = false },
+        )
+    }
+}
+
+@Composable
+private fun OfflinePdfViewerDialog(
+    title: String,
+    pdfFile: File,
+    onDismiss: () -> Unit,
+) {
+    var pageIndex by remember { mutableIntStateOf(0) }
+    var pageCount by remember { mutableIntStateOf(0) }
+    var pageBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
+    var loadError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(pdfFile.path, pageIndex) {
+        val rendered = withContext(Dispatchers.IO) {
+            runCatching {
+                ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                    PdfRenderer(pfd).use { renderer ->
+                        val count = renderer.pageCount
+                        if (count <= 0) error("PDF has no pages")
+                        val safePage = pageIndex.coerceIn(0, count - 1)
+                        renderer.openPage(safePage).use { page ->
+                            val scale = 2
+                            val width = (page.width * scale).coerceAtMost(1440)
+                            val height = (page.height * scale).coerceAtMost(2048)
+                            val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                            bmp.eraseColor(AndroidColor.WHITE)
+                            page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            count to bmp.asImageBitmap()
+                        }
+                    }
+                }
+            }
+        }
+        rendered.onSuccess { (count, img) ->
+            pageCount = count
+            pageBitmap = img
+            loadError = null
+        }.onFailure { err ->
+            loadError = err.message ?: "Could not render PDF page"
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                if (pageCount > 0) "$title (${pageIndex + 1} / $pageCount)" else title,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                when {
+                    loadError != null -> Text(
+                        loadError ?: "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    pageBitmap != null -> Image(
+                        bitmap = pageBitmap!!,
+                        contentDescription = "PDF page ${pageIndex + 1} of $pageCount",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 240.dp, max = 420.dp)
+                            .clip(MaterialTheme.shapes.small),
+                    )
+                    else -> Text(
+                        "Rendering page…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (pageCount > 1) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(
+                            onClick = { if (pageIndex > 0) pageIndex-- },
+                            enabled = pageIndex > 0,
+                        ) { Text("Previous") }
+                        Text(
+                            "Page ${pageIndex + 1} of $pageCount",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(
+                            onClick = { if (pageIndex < pageCount - 1) pageIndex++ },
+                            enabled = pageIndex < pageCount - 1,
+                        ) { Text("Next") }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
+        },
+    )
+}
+
+@Composable
+private fun ToolGridCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = scheme.surface,
+        contentColor = scheme.onSurface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant),
+        modifier = modifier.heightIn(min = 128.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(scheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = scheme.onSurface,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
 }
 
 // ==================================================================== TOOLS
-// Grouped by moment, not by feature name: urge now, tonight, protect
-// tomorrow. SOS is the one primary action; everything else is a ledger
-// row with the user's own numbers in the meta line.
+// Synced with Stitch Tools Hub: unified single header, dark SOS hero banner,
+// balanced 2-column Material 3 tool grid with uniform card heights, and
+// contract clauses below.
 @Composable
 fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     val state by vm.state.collectAsState()
@@ -1366,10 +1547,9 @@ fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         it.enabled && !it.allowed && it.kind != "lock"
     }
     val favCount = state.favouriteAffirmations.size
+    val ownReasons = state.profile.reasons.filterNot { it.startsWith("Plan:") }.filter { it.isNotBlank() }
+    val palette = MaterialTheme.canopy
 
-    // Danger window from the user's own logs only: tempted check-ins by
-    // their when-label, SOS sessions by the hour they started. Shown
-    // only with at least two logged urges, never invented.
     fun bucketOf(hour: Int) = when (hour) {
         in 5..11 -> "Morning"
         in 12..16 -> "Afternoon"
@@ -1404,10 +1584,9 @@ fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         Header(
             "Tools",
             if (danger != null) {
-                "${danger.value} of ${urgeBuckets.size} logged urges landed " +
-                    "in the ${danger.key.lowercase()}"
+                "${danger.value} of ${urgeBuckets.size} logged urges landed in the ${danger.key.lowercase()}"
             } else {
-                "SOS first, then tonight, then tomorrow's guard"
+                "Offline tools for hard moments"
             },
         )
         DayLine(
@@ -1420,82 +1599,150 @@ fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                 (danger?.let { ", danger window ${it.key.lowercase()}" } ?: "") +
                 (tonightMinute?.let { ", check-in at ${clockLabel(it)}" } ?: ""),
         )
-        NowPlayingCard()
+        Spacer(Modifier.height(4.dp))
 
-        // ----------------------------------------------------- right now
-        SectionTitle("Right now")
-        Text("Three minutes: breathe, surf, remember, act",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        AmberButton("SOS, ride the urge", icon = Icons.Outlined.Spa) { nav(Route.Sos) }
-        Column {
-            IconRow(null, "Breathing",
-                "${state.content.breathingTechniques.size.coerceAtLeast(3)} guided techniques, real gong cues") { nav(Route.Breathing) }
-            IconRow(null, "Move",
-                "${state.content.fitnessPrograms.size.coerceAtLeast(4)} bodyweight programs, no equipment") { nav(Route.Fitness) }
-            IconRow(null, "Affirmations",
-                if (favCount > 0) "$favCount favourited for hard moments"
-                else "${state.content.affirmations.size} cards, none favourited yet",
-            ) { nav(Route.Affirmations) }
+        // Grounded dark SOS Hero Card (matching Stitch Tools Hub).
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = palette.hero,
+            contentColor = palette.onHero,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = palette.onHero.copy(alpha = 0.10f),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Shield,
+                            contentDescription = null,
+                            tint = palette.accent,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            "Immediate support",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.onHero,
+                        )
+                    }
+                }
+                Text(
+                    "Feeling an urge right now?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = palette.onHero,
+                )
+                Text(
+                    "Take a steady breath. Guided grounding and urge-surfing tools are ready offline.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onHeroMuted,
+                )
+                Spacer(Modifier.height(2.dp))
+                PrimaryButton(
+                    text = "SOS — ride the urge",
+                    onClick = { nav(Route.Sos) },
+                    accent = true,
+                    icon = Icons.Outlined.Spa,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
-        // ------------------------------------------------------- tonight
-        SectionTitle(
-            "Tonight",
-            tonightMinute?.let { "Check-in reminder ${clockLabel(it)}" },
-        )
-        Column {
-            IconRow(
-                null, "Check-in",
-                when {
-                    lastCheckIn == null ->
-                        "No check-ins yet, tonight's starts the pattern"
-                    lastCheckIn.dateEpochDay == today ->
-                        "Done today, mood ${lastCheckIn.mood} of 5" +
-                            if (lastCheckIn.tempted) ", tempted" else ", not tempted"
-                    else ->
-                        "Last check-in ${today - lastCheckIn.dateEpochDay} " +
-                            "days ago, mood ${lastCheckIn.mood} of 5"
-                },
-            ) { nav(Route.CheckIn) }
-            IconRow(null, "Journal and letters",
-                if (state.journal.isEmpty()) "No entries yet, on this phone only"
-                else "${state.journal.size} entries, on this phone only",
+        Spacer(Modifier.height(8.dp))
+
+        // Balanced 2-Column Material 3 Tool Grid (equal card heights, zero badge spam).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ToolGridCard(
+                icon = Icons.Outlined.Spa,
+                title = "Breathing",
+                subtitle = "${state.content.breathingTechniques.size.coerceAtLeast(3)} guided sessions",
+                modifier = Modifier.weight(1f),
+            ) { nav(Route.Breathing) }
+            ToolGridCard(
+                icon = Icons.Outlined.Edit,
+                title = "Journal",
+                subtitle = if (state.journal.isEmpty()) "Private, on-device"
+                else "${state.journal.size} private entries",
+                modifier = Modifier.weight(1f),
             ) { nav(Route.Journal) }
         }
-
-        // ----------------------------------------------- before tomorrow
-        SectionTitle("Before tomorrow")
-        Column {
-            IconRow(
-                null, "Blocker",
-                if (blockerStatus.running) {
-                    "On, ${blockerStatus.blockedQueries} queries blocked this session"
-                } else if (enabledBlocker > 0) {
-                    "Off, $enabledBlocker guarded items ready"
-                } else {
-                    "Off, nothing guarded yet"
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ToolGridCard(
+                icon = Icons.Outlined.CheckCircle,
+                title = "Check-in",
+                subtitle = when {
+                    lastCheckIn == null -> "Log mood & triggers"
+                    lastCheckIn.dateEpochDay == today -> "Done · mood ${lastCheckIn.mood}/5"
+                    else -> "${today - lastCheckIn.dateEpochDay}d ago · mood ${lastCheckIn.mood}/5"
                 },
+                modifier = Modifier.weight(1f),
+            ) { nav(Route.CheckIn) }
+            ToolGridCard(
+                icon = Icons.Outlined.FavoriteBorder,
+                title = "Affirmations",
+                subtitle = if (favCount > 0) "$favCount favourited"
+                else "${state.content.affirmations.size} daily cards",
+                modifier = Modifier.weight(1f),
+            ) { nav(Route.Affirmations) }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ToolGridCard(
+                icon = Icons.Outlined.DirectionsRun,
+                title = "Fitness resets",
+                subtitle = "${state.content.fitnessPrograms.size.coerceAtLeast(4)} bodyweight sets",
+                modifier = Modifier.weight(1f),
+            ) { nav(Route.Fitness) }
+            ToolGridCard(
+                icon = Icons.Outlined.Shield,
+                title = "Blocker",
+                subtitle = if (blockerStatus.running) "On · ${blockerStatus.blockedQueries} saved"
+                else "$enabledBlocker guarded items",
+                modifier = Modifier.weight(1f),
             ) { nav(Route.Blocker) }
         }
 
         // ---------------------------------------------------- contract
         SectionTitle("Your contract", "Resurfaces during SOS")
-        if (state.profile.reasons.isEmpty()) {
-            Text("No reasons saved yet. One concrete reason, in your words, " +
-                "is what SOS shows you before the danger window",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            GhostButton("Add your reasons in Profile") { nav(Route.Profile) }
+        if (ownReasons.isEmpty()) {
+            CanopyCard(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "No reasons saved yet. One concrete reason, in your words, is what SOS shows you before the danger window.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                GhostButton("Add your reasons in Profile") { nav(Route.Profile) }
+            }
         } else {
-            Column {
-                state.profile.reasons.forEach { reason ->
-                    Column(Modifier.fillMaxWidth()) {
-                        Text(reason, style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(vertical = 12.dp))
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant)
+            CanopyCard(modifier = Modifier.fillMaxWidth()) {
+                ownReasons.forEachIndexed { idx, reason ->
+                    Text(
+                        reason,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                    if (idx < ownReasons.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -1971,6 +2218,7 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
     var totalSeconds by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
     var checkedSteps by remember { mutableStateOf(setOf<Int>()) }
+    var previewVideo by remember { mutableStateOf<Pair<String, File>?>(null) }
     LaunchedEffect(running) {
         while (running && remaining > 0) {
             delay(1000)
@@ -2059,6 +2307,9 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     program.exercises.forEachIndexed { i, ex ->
                         val checked = i in checkedSteps
+                        val cachedVideo = remember(ex.videoKey) {
+                            MediaPackStore.resolveDownloadedFile(context, ex.videoKey)
+                        }
                         Column(
                             Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
                                 .clickable {
@@ -2084,6 +2335,11 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
                                     color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant
                                         else MaterialTheme.colorScheme.onBackground,
                                     modifier = Modifier.weight(1f))
+                                if (cachedVideo != null) {
+                                    TextButton(onClick = { previewVideo = ex.name to cachedVideo }) {
+                                        Text("Demo", style = MaterialTheme.typography.labelMedium)
+                                    }
+                                }
                                 if (checked) {
                                     Text("Done",
                                         style = MaterialTheme.typography.labelMedium,
@@ -2169,6 +2425,55 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
             }
         }
     }
+
+    previewVideo?.let { (name, file) ->
+        OfflineVideoDemoDialog(
+            title = name,
+            videoFile = file,
+            onDismiss = { previewVideo = null },
+        )
+    }
+}
+
+@Composable
+private fun OfflineVideoDemoDialog(
+    title: String,
+    videoFile: File,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AndroidView(
+                    factory = { ctx ->
+                        VideoView(ctx).apply {
+                            setVideoPath(videoFile.absolutePath)
+                            setOnPreparedListener { mp ->
+                                mp.isLooping = true
+                                mp.setVolume(0f, 0f)
+                                start()
+                            }
+                        }
+                    },
+                    onRelease = { view -> runCatching { view.stopPlayback() } },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(MaterialTheme.shapes.small),
+                )
+                Text(
+                    "Looping offline form demo, muted",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
+        },
+    )
 }
 
 // ----------------------------------------------------------------- blocker
@@ -2328,14 +2633,38 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
 
         // ---------------------------------------------------------- status
         if (status.running) {
-            HeroCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        if (scheduleActiveNow) "Blocker is on" else "Blocker on, outside its window",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+            CanopyCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.canopy.accent.copy(alpha = 0.18f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Outlined.Shield,
+                                contentDescription = null,
+                                tint = MaterialTheme.canopy.accent,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                if (scheduleActiveNow) "Local DNS shield active" else "Shield active, outside window",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                "On-device only · Nothing leaves your phone",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                     if (scheduleEnabled) {
                         DayLine(
                             nowMinute = nowMinuteOfDay(),
@@ -2347,21 +2676,17 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                                 "now ${clockLabel(nowMinuteOfDay())}",
                         )
                     }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
                         if (scheduleActiveNow) {
-                            "${config.blockedDomains.size} blocked domains, " +
-                                "${config.keywords.size} keywords, " +
-                                "${status.blockedQueries} queries blocked this session"
+                            "${config.blockedDomains.size} domains blocked · ${status.blockedQueries} quiet saves this session"
                         } else {
-                            "Schedule is ${ScheduleRules.formatMinute(scheduleStart)}-" +
-                                "${ScheduleRules.formatMinute(scheduleEnd)}. Queries are " +
-                                "forwarded unfiltered until the window starts."
+                            "Schedule ${ScheduleRules.formatMinute(scheduleStart)}–${ScheduleRules.formatMinute(scheduleEnd)} · paused until window opens."
                         },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodySmall,
                     )
-                    status.lastBlockedDomain?.let {
-                        Text("Last blocked: $it", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    }
                     if (status.failedQueries > 0) {
                         Text(
                             "${status.failedQueries} lookups failed to forward. If browsing " +
@@ -2370,7 +2695,7 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                         )
                     }
                     AmberButton(
-                        "Stop blocker", icon = Icons.Outlined.Stop,
+                        "Stop shield", icon = Icons.Outlined.Stop,
                         enabled = pinSet || !timerLocked,
                     ) {
                         guardedChange {
@@ -2390,11 +2715,38 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                 }
             }
         } else {
-            HeroCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Blocker is off", style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onBackground)
+            CanopyCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Outlined.Shield,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Local DNS shield off",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                "${guarded.count { it.enabled }} guarded items ready · ${allowed.size} always allowed",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                     if (scheduleEnabled) {
                         DayLine(
                             nowMinute = nowMinuteOfDay(),
@@ -2406,24 +2758,14 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
                                 "now ${clockLabel(nowMinuteOfDay())}",
                         )
                     }
-                    Text(
-                        "${guarded.count { it.enabled }} guarded items ready · " +
-                            "${allowed.size} always allowed" +
-                            if (scheduleEnabled) {
-                                " · schedule ${ScheduleRules.formatMinute(scheduleStart)}-" +
-                                    ScheduleRules.formatMinute(scheduleEnd)
-                            } else "",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
-                    )
                     status.lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     AmberButton(
-                        if (checkingForwarding) "Checking forwarding on this phone" else "Start blocker",
+                        if (checkingForwarding) "Checking forwarding on this phone" else "Start local DNS shield",
                         icon = Icons.Outlined.Shield,
                         enabled = !checkingForwarding,
                     ) { startWithPreflight() }
                     Text(
-                        "Android will ask for VPN permission. Canopy uses it only to answer " +
-                            "DNS lookups on this phone, no traffic is sent to Canopy or anyone else",
+                        "Android asks for local VPN permission only to answer DNS lookups on this phone. Nothing leaves your device.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -3028,10 +3370,11 @@ fun JournalScreen(vm: AppViewModel, back: () -> Unit) {
             .let { if (it < 0) it + journalPrompts.size else it },
     ]
 
+    Box(modifier = Modifier.fillMaxSize()) {
     ScreenColumn {
         Header(
-            "Journal and letters",
-            "${entries.size} entries, ${letters.size} letters, on this phone only",
+            "Journal",
+            "${entries.size} entries · ${letters.size} letters · on this phone only",
             back,
         )
 
@@ -3218,6 +3561,25 @@ fun JournalScreen(vm: AppViewModel, back: () -> Unit) {
                 }
             }
         }
+        // Generous bottom clearance so the Extended FAB never overlaps the last card.
+        Spacer(Modifier.height(84.dp))
+    }
+
+    ExtendedFloatingActionButton(
+        onClick = {
+            editing = null
+            composeKind = "journal"
+            composePrompt = null
+            composing = true
+        },
+        icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+        text = { Text("New entry", fontWeight = FontWeight.SemiBold) },
+        containerColor = MaterialTheme.canopy.accent,
+        contentColor = MaterialTheme.canopy.onAccent,
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(20.dp),
+    )
     }
 
     if (composing) {
