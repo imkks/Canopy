@@ -85,7 +85,62 @@ object ContentLoader {
             }.filter { it.id.isNotEmpty() },
             ebookChapters = root.optJSONArray("ebookChapters").mapObjects { parseLesson(it) }
                 .filter { it.id.isNotEmpty() },
+            starterBlockedSites = root.optJSONArray("starterBlockedSites").mapStrings(),
+            fitnessPrograms = root.optJSONArray("fitnessPrograms").mapObjects { o ->
+                FitnessProgram(
+                    id = o.optString("id"),
+                    title = o.optString("title"),
+                    minutes = o.optInt("minutes", 3),
+                    durationSec = o.optInt("durationSec", 180),
+                    provenance = o.optString("provenance", DEFAULT_PROVENANCE),
+                    exercises = o.optJSONArray("exercises").mapObjects { e ->
+                        FitnessExercise(
+                            id = e.optString("id"),
+                            name = e.optString("name"),
+                            description = e.optString("description"),
+                            reps = e.optInt("reps", 12),
+                            videoKey = e.optNullableString("videoKey"),
+                            imageKey = e.optNullableString("imageKey"),
+                            previewImageKey = e.optNullableString("previewImageKey"),
+                        )
+                    }.filter { it.id.isNotEmpty() && it.name.isNotEmpty() },
+                )
+            }.filter { it.id.isNotEmpty() && it.exercises.isNotEmpty() },
+            breathingTechniques = root.optJSONArray("breathingTechniques").mapObjects { o ->
+                BreathingTechnique(
+                    id = o.optString("id"),
+                    name = o.optString("name"),
+                    description = o.optString("description"),
+                    recommendedSets = o.optInt("recommendedSets", 5),
+                    gongAsset = o.optNullableString("gongAsset"),
+                    voiceKey = o.optNullableString("voiceKey"),
+                    imageKey = o.optNullableString("imageKey"),
+                    provenance = o.optString("provenance", DEFAULT_PROVENANCE),
+                    phases = o.optJSONArray("phases").mapObjects { p ->
+                        BreathingPhase(
+                            label = p.optString("label"),
+                            subtitle = p.optString("subtitle"),
+                            seconds = p.optInt("seconds", 4).coerceAtLeast(1),
+                        )
+                    }.filter { it.label.isNotEmpty() },
+                )
+            }.filter { it.id.isNotEmpty() && it.phases.isNotEmpty() },
+            ambientTracks = root.optJSONArray("ambientTracks").mapObjects { o ->
+                AmbientTrack(
+                    id = o.optString("id"),
+                    title = o.optString("title"),
+                    audioKey = o.optString("audioKey"),
+                    imageKey = o.optNullableString("imageKey"),
+                    fallbackTone = o.optString("fallbackTone", "ambient"),
+                    provenance = o.optString("provenance", DEFAULT_PROVENANCE),
+                )
+            }.filter { it.id.isNotEmpty() && it.audioKey.isNotEmpty() },
         )
+    }
+
+    private fun JSONObject.optNullableString(key: String): String? {
+        if (isNull(key)) return null
+        return optString(key).takeIf { it.isNotEmpty() && it != "null" }
     }
 
     private fun parseLesson(o: JSONObject): Lesson = Lesson(

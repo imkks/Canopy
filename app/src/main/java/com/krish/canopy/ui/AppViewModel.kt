@@ -250,6 +250,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Adds a curated list of domains to the guard list in one atomic write,
+     * skipping any domain already present (case-insensitive).
+     */
+    fun addStarterBlockedSites(domains: List<String>) {
+        val normalized = domains.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
+        if (normalized.isEmpty()) return
+        update { s ->
+            val existing = s.blockerItems
+                .filter { !it.allowed && it.kind == "site" }
+                .map { it.label.trim().lowercase() }
+                .toSet()
+            val toAdd = normalized.filterNot { it in existing }.map { domain ->
+                BlockerItem(
+                    id = UUID.randomUUID().toString(),
+                    label = domain,
+                    kind = "site",
+                    allowed = false,
+                    enabled = true,
+                )
+            }
+            if (toAdd.isEmpty()) s else s.copy(blockerItems = s.blockerItems + toAdd)
+        }
+    }
+
     fun removeBlocker(id: String) {
         update { s -> s.copy(blockerItems = s.blockerItems.filterNot { it.id == id }) }
     }

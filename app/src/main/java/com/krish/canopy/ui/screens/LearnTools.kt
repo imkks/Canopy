@@ -109,6 +109,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.krish.canopy.audio.AudioTrackInfo
 import com.krish.canopy.audio.CanopyAudioPlayer
+import com.krish.canopy.audio.DummyToneKind
 import com.krish.canopy.audio.DummyTracks
 import com.krish.canopy.blocker.BlockerStatusStore
 import com.krish.canopy.blocker.BlockerStore
@@ -116,7 +117,10 @@ import com.krish.canopy.blocker.CanopyVpnService
 import com.krish.canopy.blocker.DnsForwarder
 import com.krish.canopy.blocker.DomainRules
 import com.krish.canopy.blocker.ScheduleRules
+import com.krish.canopy.data.BreathingPhase
+import com.krish.canopy.data.BreathingTechnique
 import com.krish.canopy.data.JournalEntry
+import com.krish.canopy.data.MediaPackStore
 import com.krish.canopy.ui.AppViewModel
 import com.krish.canopy.ui.components.PrimaryButton
 import com.krish.canopy.ui.components.QuietButton
@@ -1426,9 +1430,9 @@ fun ToolsScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         AmberButton("SOS, ride the urge", icon = Icons.Outlined.Spa) { nav(Route.Sos) }
         Column {
             IconRow(null, "Breathing",
-                "4-4-6, box, or 4-7-8, with a pacer") { nav(Route.Breathing) }
+                "${state.content.breathingTechniques.size.coerceAtLeast(3)} guided techniques, real gong cues") { nav(Route.Breathing) }
             IconRow(null, "Move",
-                "7 min urge-buster circuit, no equipment") { nav(Route.Fitness) }
+                "${state.content.fitnessPrograms.size.coerceAtLeast(4)} bodyweight programs, no equipment") { nav(Route.Fitness) }
             IconRow(null, "Affirmations",
                 if (favCount > 0) "$favCount favourited for hard moments"
                 else "${state.content.affirmations.size} cards, none favourited yet",
@@ -1526,61 +1530,137 @@ private val breathPatterns = listOf(
 
 @Composable
 fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
-    vm.state.collectAsState()
+    val state by vm.state.collectAsState()
     val context = LocalContext.current
+    val techniques = remember(state.content.breathingTechniques) {
+        if (state.content.breathingTechniques.isNotEmpty()) {
+            state.content.breathingTechniques
+        } else {
+            breathPatterns.mapIndexed { idx, p ->
+                BreathingTechnique(
+                    id = "fallback-$idx",
+                    name = p.name,
+                    description = p.desc,
+                    phases = p.phases.map { BreathingPhase(it.first, "", it.second) },
+                )
+            }
+        }
+    }
     var patternIdx by remember { mutableIntStateOf(0) }
-    val pattern = breathPatterns[patternIdx]
+    val safeIdx = patternIdx.coerceIn(0, techniques.lastIndex)
+    val technique = techniques[safeIdx]
     var running by remember { mutableStateOf(false) }
     var phaseIdx by remember { mutableIntStateOf(0) }
-    var phaseLeft by remember { mutableIntStateOf(pattern.phases[0].second) }
+    var phaseLeft by remember(technique.id) { mutableIntStateOf(technique.phases[0].seconds) }
     var cycles by remember { mutableIntStateOf(0) }
     var elapsed by remember { mutableIntStateOf(0) }
-    var toneFollowsPacer by remember { mutableStateOf(false) }
-    val toneTrack = remember(pattern.name) { DummyTracks.breathing(pattern.name) }
+    var toneFollowsPacer by remember { mutableStateOf(true) }
+    var preferVoice by remember { mutableStateOf(false) }
 
-    fun reset(p: ToolBreathPattern) {
+    val voiceFile = remember(technique.voiceKey) {
+        MediaPackStore.resolveDownloadedFile(context, technique.voiceKey)
+    }
+    val cycleDurationMs = remember(technique) {
+        technique.phases.sumOf { it.seconds }.coerceAtLeast(1) * 1000L
+    }
+    val guidanceTrack = remember(technique.id, voiceFile?.path, preferVoice) {
+        when {
+            preferVoice && voiceFile != null -> AudioTrackInfo(
+                id = "breathing:voice:${technique.id}",
+                title = "${technique.name} — voice guide",
+                subtitle = "Spoken cues synced to this pattern, looping offline",
+                durationMs = cycleDurationMs,
+                filePath = voiceFile.absolutePath,
+                looping = true,
+            )
+            technique.gongAsset != null -> AudioTrackInfo(
+                id = "breathing:gong:${technique.id}",
+                title = "${technique.name} — gong cues",
+                subtitle = "Real gong cues synced to each phase, bundled offline",
+                durationMs = cycleDurationMs,
+                assetPath = technique.gongAsset,
+                looping = true,
+            )
+            else -> DummyTracks.breathing(technique.name)
+        }
+    }
+
+    fun reset(t: BreathingTechnique) {
         running = false
         phaseIdx = 0
-        phaseLeft = p.phases[0].second
+        phaseLeft = t.phases[0].seconds
         cycles = 0
         elapsed = 0
     }
-    LaunchedEffect(running, patternIdx) {
+    LaunchedEffect(running, safeIdx) {
         while (running) {
             delay(1000)
             elapsed++
             if (phaseLeft > 1) {
                 phaseLeft--
             } else {
-                val next = (phaseIdx + 1) % pattern.phases.size
+                val next = (phaseIdx + 1) % technique.phases.size
                 if (next == 0) cycles++
                 phaseIdx = next
-                phaseLeft = pattern.phases[next].second
+                phaseLeft = technique.phases[next].seconds
             }
         }
     }
-    val phase = pattern.phases[phaseIdx]
+    val phase = technique.phases[phaseIdx.coerceIn(0, technique.phases.lastIndex)]
     val targetScale = when {
         !running -> 1f
-        phase.first.startsWith("Breathe in") -> 1.3f
-        phase.first.startsWith("Breathe out") -> 0.82f
-        else -> if (phaseIdx == 1) 1.3f else 0.82f
+        phase.label.startsWith("Breathe in", ignoreCase = true) -> 1.3f
+        phase.label.startsWith("Breathe out", ignoreCase = true) -> 0.82f
+        else -> if (phaseIdx == 1 || phaseIdx == 4) 1.3f else 0.82f
     }
     val scale by animateFloatAsState(
         targetValue = targetScale,
         animationSpec = tween(
-            durationMillis = if (running) phase.second * 1000 else CanopyMotion.enterMs,
+            durationMillis = if (running) phase.seconds * 1000 else CanopyMotion.enterMs,
             easing = CanopyMotion.easing,
         ),
         label = "breathScale",
     )
 
+    val ambientList = state.content.ambientTracks
+    var selectedAmbientIdx by remember { mutableIntStateOf(0) }
+    val selectedAmbient = ambientList.getOrNull(selectedAmbientIdx)
+    val ambientTrack = remember(selectedAmbient?.id, context) {
+        if (selectedAmbient == null) {
+            DummyTracks.ambient()
+        } else {
+            val cached = MediaPackStore.resolveDownloadedFile(context, selectedAmbient.audioKey)
+            if (cached != null) {
+                AudioTrackInfo(
+                    id = "ambient:${selectedAmbient.id}",
+                    title = selectedAmbient.title,
+                    subtitle = "Nature soundscape, saved offline on this phone",
+                    durationMs = 120_000L,
+                    filePath = cached.absolutePath,
+                    looping = true,
+                )
+            } else {
+                AudioTrackInfo(
+                    id = "ambient:${selectedAmbient.id}",
+                    title = selectedAmbient.title,
+                    subtitle = "On-device synth fallback · real recording in Nature Soundscapes pack",
+                    durationMs = 15 * 60_000L,
+                    dummyKind = if (selectedAmbient.fallbackTone == "rain") {
+                        DummyToneKind.RAIN
+                    } else {
+                        DummyToneKind.AMBIENT_PAD
+                    },
+                )
+            }
+        }
+    }
+
     ScreenColumn {
         Header("Breathing", "Stop and breathe normally if you feel dizzy", back)
         Row(Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            breathPatterns.forEachIndexed { i, p ->
-                Chip(p.name, i == patternIdx) { patternIdx = i; reset(p) }
+            techniques.forEachIndexed { i, t ->
+                Chip(t.name, i == safeIdx) { patternIdx = i; reset(t) }
             }
         }
         Column(
@@ -1588,13 +1668,13 @@ fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(pattern.desc, style = MaterialTheme.typography.bodyMedium,
+            Text(technique.description, style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth())
             Box(Modifier.size(224.dp), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.size(192.dp).scale(scale).clip(CircleShape)
-                        .border(2.dp, MaterialTheme.canopy.accent, CircleShape),
+                        .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
                 )
                 Box(
                     Modifier.size(160.dp).clip(CircleShape),
@@ -1603,7 +1683,7 @@ fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            if (running) phase.first else "Ready",
+                            if (running) phase.label else "Ready",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -1615,12 +1695,20 @@ fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
                                     fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onBackground)
+                            if (phase.subtitle.isNotBlank()) {
+                                Text(
+                                    phase.subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                     }
                 }
             }
             Text(
-                "${mmss(elapsed)} elapsed, $cycles full cycles",
+                "${mmss(elapsed)} elapsed, $cycles of ${technique.recommendedSets} sets",
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1641,12 +1729,27 @@ fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
                     ) {
                         running = !running
                         if (toneFollowsPacer) {
-                            if (running) CanopyAudioPlayer.play(context, toneTrack)
+                            if (running) CanopyAudioPlayer.play(context, guidanceTrack)
                             else CanopyAudioPlayer.pause()
                         }
                     }
                 }
-                QuietButton("Reset", onClick = { reset(pattern) })
+                QuietButton("Reset", onClick = {
+                    reset(technique)
+                    if (toneFollowsPacer) CanopyAudioPlayer.pause()
+                })
+            }
+            if (voiceFile != null && technique.gongAsset != null) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Cue audio", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Chip("Gong", !preferVoice) { preferVoice = false }
+                    Chip("Voice", preferVoice) { preferVoice = true }
+                }
             }
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -1654,29 +1757,46 @@ fun BreathingScreen(vm: AppViewModel, back: () -> Unit) {
             ) {
                 Column(Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Tone follows pacer",
+                    Text("Audio follows pacer",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onBackground)
-                    Text("Start and pause the dummy breathing tone with the pacer",
+                    Text(
+                        if (guidanceTrack.isDummy) {
+                            "Start and pause the breathing tone with the pacer"
+                        } else {
+                            "Start and pause real gong/voice cues with the pacer"
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 Switch(
                     checked = toneFollowsPacer,
                     onCheckedChange = { toneFollowsPacer = it },
                     modifier = Modifier.semantics {
-                        contentDescription = "Tone follows pacer"
+                        contentDescription = "Audio follows pacer"
                     },
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
-        SectionTitle("Breathing tone")
-        PlayerCard(toneTrack)
-        SectionTitle("Ambient tones")
-        PlayerCard(DummyTracks.ambient())
-        PlayerCard(DummyTracks.rain())
+        SectionTitle("Breathing audio")
+        PlayerCard(guidanceTrack)
+        SectionTitle("Ambient soundscapes",
+            if (ambientList.isNotEmpty()) "${ambientList.size} nature loops" else null)
+        if (ambientList.isNotEmpty()) {
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ambientList.forEachIndexed { i, item ->
+                    Chip(item.title, i == selectedAmbientIdx) { selectedAmbientIdx = i }
+                }
+            }
+            PlayerCard(ambientTrack)
+        } else {
+            PlayerCard(DummyTracks.ambient())
+            PlayerCard(DummyTracks.rain())
+        }
     }
 }
 
@@ -1843,9 +1963,12 @@ private val seedWorkouts = listOf(
 
 @Composable
 fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
-    vm.state.collectAsState()
+    val state by vm.state.collectAsState()
+    val context = LocalContext.current
+    val programs = state.content.fitnessPrograms
     var selected by remember { mutableIntStateOf(-1) }
     var remaining by remember { mutableIntStateOf(0) }
+    var totalSeconds by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
     var checkedSteps by remember { mutableStateOf(setOf<Int>()) }
     LaunchedEffect(running) {
@@ -1856,48 +1979,64 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
         if (remaining == 0) running = false
     }
     ScreenColumn {
-        Header("Move", "Seed workouts in this build, no equipment", back)
-        seedWorkouts.forEachIndexed { i, workout ->
-            IconRow(
-                null, workout.title,
-                "${workout.level}, ${workout.steps.size} moves" +
-                    if (selected == i) ", selected" else "",
-                meta = "${workout.minutes} min",
-            ) {
-                selected = i
-                remaining = workout.minutes * 60
-                running = false
-                checkedSteps = emptySet()
+        Header(
+            "Move",
+            if (programs.isNotEmpty()) "${programs.size} bodyweight programs, no equipment"
+            else "Seed workouts in this build, no equipment",
+            back,
+        )
+        if (programs.isNotEmpty()) {
+            programs.forEachIndexed { i, program ->
+                IconRow(
+                    null, program.title,
+                    "${program.exercises.size} exercises" +
+                        if (selected == i) ", selected" else "",
+                    meta = "${program.minutes} min",
+                ) {
+                    selected = i
+                    totalSeconds = program.durationSec.coerceAtLeast(60)
+                    remaining = totalSeconds
+                    running = false
+                    checkedSteps = emptySet()
+                }
             }
-        }
-        if (selected < 0) {
-            Text("Choose a workout, the moves and timer open below",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            val workout = seedWorkouts[selected]
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(workout.title, style = MaterialTheme.typography.headlineSmall,
+            if (selected !in programs.indices) {
+                Text("Choose a program above, the form cues and timer open below",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                val program = programs[selected]
+                val videosCached = remember(program.id) {
+                    program.exercises.count { ex ->
+                        MediaPackStore.resolveDownloadedFile(context, ex.videoKey) != null
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(program.title, style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onBackground)
-                    Text(workout.desc, style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        if (videosCached == program.exercises.size) {
+                            "Move at a steady pace, stop if anything hurts. Video demos cached offline."
+                        } else {
+                            "Move at a steady pace, stop if anything hurts. Video demos available in Profile -> Offline media packs."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text(
                         mmss(remaining),
                         style = MaterialTheme.typography.displayLarge.copy(
                             fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier
-                            .semantics {
-                                contentDescription = "Workout time remaining ${mmss(remaining)}"
-                            },
+                        modifier = Modifier.semantics {
+                            contentDescription = "Workout time remaining ${mmss(remaining)}"
+                        },
                     )
                     HairlineProgress(
-                        progress = {
-                            val total = workout.minutes * 60
-                            if (total == 0) 0f else 1f - remaining.toFloat() / total
-                        }(),
+                        progress = if (totalSeconds == 0) 0f
+                            else 1f - remaining.toFloat() / totalSeconds,
                         description = "Workout progress, ${mmss(remaining)} left",
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1908,45 +2047,57 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
                                 icon = if (running) Icons.Outlined.Pause
                                     else Icons.Outlined.PlayArrow,
                             ) {
-                                if (remaining == 0) remaining = workout.minutes * 60
+                                if (remaining == 0) remaining = totalSeconds
                                 running = !running
                             }
                         }
                         QuietButton("Reset", onClick = {
-                            running = false; remaining = workout.minutes * 60
+                            running = false; remaining = totalSeconds
                         })
                     }
-                    Text("Tap a move when it is done", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    workout.steps.forEachIndexed { i, step ->
+                    Text("Tap a move when it is done", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    program.exercises.forEachIndexed { i, ex ->
                         val checked = i in checkedSteps
-                        Row(
+                        Column(
                             Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
                                 .clickable {
                                     checkedSteps =
                                         if (checked) checkedSteps - i else checkedSteps + i
                                 }
-                                .heightIn(min = 48.dp).padding(vertical = 8.dp)
+                                .padding(vertical = 8.dp)
                                 .semantics {
                                     contentDescription =
-                                        "$step${if (checked) ", done" else ""}"
+                                        "${ex.name}, ${ex.reps} reps${if (checked) ", done" else ""}"
                                 },
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text("%02d".format(i + 1),
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontFeatureSettings = "tnum"),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Spacer(Modifier.width(16.dp))
-                            Text(step, style = MaterialTheme.typography.bodyLarge,
-                                color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant
-                                    else MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.weight(1f))
-                            if (checked) {
-                                Text("Done",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Medium,
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text("%02d".format(i + 1),
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontFeatureSettings = "tnum"),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.width(12.dp))
+                                Text("${ex.name} · ${ex.reps} reps",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant
+                                        else MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier.weight(1f))
+                                if (checked) {
+                                    Text("Done",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
+                            if (ex.description.isNotBlank()) {
+                                Text(ex.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 28.dp))
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
                     if (remaining == 0 && checkedSteps.isNotEmpty()) {
@@ -1955,6 +2106,66 @@ fun FitnessScreen(vm: AppViewModel, back: () -> Unit) {
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                }
+            }
+        } else {
+            seedWorkouts.forEachIndexed { i, workout ->
+                IconRow(
+                    null, workout.title,
+                    "${workout.level}, ${workout.steps.size} moves" +
+                        if (selected == i) ", selected" else "",
+                    meta = "${workout.minutes} min",
+                ) {
+                    selected = i
+                    totalSeconds = workout.minutes * 60
+                    remaining = totalSeconds
+                    running = false
+                    checkedSteps = emptySet()
+                }
+            }
+            if (selected in seedWorkouts.indices) {
+                val workout = seedWorkouts[selected]
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(workout.title, style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    Text(workout.desc, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(mmss(remaining),
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.weight(1f)) {
+                            AmberButton(if (running) "Pause timer" else "Start timer",
+                                icon = if (running) Icons.Outlined.Pause else Icons.Outlined.PlayArrow) {
+                                if (remaining == 0) remaining = workout.minutes * 60
+                                running = !running
+                            }
+                        }
+                        QuietButton("Reset", onClick = {
+                            running = false; remaining = workout.minutes * 60
+                        })
+                    }
+                    workout.steps.forEachIndexed { i, step ->
+                        val checked = i in checkedSteps
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                checkedSteps = if (checked) checkedSteps - i else checkedSteps + i
+                            }.heightIn(min = 48.dp).padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("%02d".format(i + 1), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.width(16.dp))
+                            Text(step, style = MaterialTheme.typography.bodyLarge,
+                                color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant
+                                    else MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
             }
         }
     }
@@ -2256,6 +2467,42 @@ fun BlockerScreen(vm: AppViewModel, back: () -> Unit) {
 
         // ------------------------------------------------------ guard list
         SectionTitle("Guarded sites and keywords")
+        val starterSites = state.content.starterBlockedSites
+        if (starterSites.isNotEmpty()) {
+            val existingDomains = guarded
+                .filter { it.kind == "site" }
+                .map { it.label.trim().lowercase() }
+                .toSet()
+            val missingStarter = starterSites.filterNot { it in existingDomains }
+            FlatCard(hairline = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Starter adult-site guard list",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        if (missingStarter.isNotEmpty()) {
+                            "Add ${missingStarter.size} common adult domains in one tap. " +
+                                "Subdomains are covered too, and you can toggle or remove any entry."
+                        } else {
+                            "All ${starterSites.size} starter sites are in your guard list."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (missingStarter.isNotEmpty()) {
+                        GhostButton(
+                            "Add ${missingStarter.size} starter sites",
+                            icon = Icons.Outlined.Shield,
+                        ) {
+                            vm.addStarterBlockedSites(missingStarter)
+                        }
+                    }
+                }
+            }
+        }
         if (guarded.isEmpty()) {
             EmptyState(
                 Icons.Outlined.Block, "Nothing guarded yet",

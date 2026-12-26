@@ -50,10 +50,14 @@ data class AudioTrackInfo(
     val subtitle: String,
     val durationMs: Long,
     val dummyKind: DummyToneKind = DummyToneKind.AMBIENT_PAD,
-    /** Absolute path to a real audio file; null means dummy synth tone. */
+    /** Absolute path to a real audio file (e.g. cached Cloudflare R2 pack). */
     val filePath: String? = null,
+    /** Bundled APK asset path (e.g. `audio/gongs/gong-478.mp3`). */
+    val assetPath: String? = null,
+    /** Whether real [MediaPlayer] playback should loop continuously. */
+    val looping: Boolean = false,
 ) {
-    val isDummy: Boolean get() = filePath == null
+    val isDummy: Boolean get() = filePath == null && assetPath == null
 }
 
 data class PlayerState(
@@ -113,6 +117,8 @@ object CanopyAudioPlayer {
         )
         if (track.filePath != null && File(track.filePath).exists()) {
             startMediaPlayer(track, startAtMs)
+        } else if (track.assetPath != null) {
+            startMediaPlayerFromAsset(context.applicationContext, track, startAtMs)
         } else {
             if (track.filePath != null) {
                 Log.w(TAG, "Audio file missing, falling back to dummy tone: ${track.filePath}")
@@ -144,7 +150,7 @@ object CanopyAudioPlayer {
             return
         }
         synthPlaying = true
-        if (track.filePath == null && synthJob?.isActive != true) {
+        if (track.isDummy && synthJob?.isActive != true) {
             // Writer exited (track completed, then user seeked back):
             // restart synthesis from the current position.
             runCatching { audioTrack?.pause(); audioTrack?.flush(); audioTrack?.release() }
@@ -353,6 +359,7 @@ object CanopyAudioPlayer {
                     .build(),
             )
             mp.setDataSource(track.filePath)
+            mp.isLooping = track.looping
             mp.setOnPreparedListener { player ->
                 if (startAtMs > 0) player.seekTo(startAtMs.toInt())
                 applySpeed(player, _state.value.speed)
@@ -377,6 +384,54 @@ object CanopyAudioPlayer {
         }.onFailure { e ->
             Log.w(TAG, "MediaPlayer setup failed for ${track.id}", e)
             _state.update { it.copy(isPlaying = false, error = "Could not open this audio file.") }
+        }
+    }
+
+    private fun startMediaPlayerFromAsset(
+        context: Context,
+        track: AudioTrackInfo,
+        startAtMs: Long,
+    ) {
+        val assetPath = track.assetPath ?: return
+        val mp = MediaPlayer()
+        mediaPlayer = mp
+        runCatching {
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build(),
+            )
+            context.assets.openFd(assetPath).use { afd ->
+                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            }
+            mp.isLooping = track.looping
+            mp.setOnPreparedListener { player ->
+                if (startAtMs > 0) player.seekTo(startAtMs.toInt())
+                applySpeed(player, _state.value.speed)
+                player.start()
+                _state.update {
+                    it.copy(
+                        durationMs = player.duration.toLong().takeIf { d -> d > 0 }
+                            ?: track.durationMs,
+                        isPlaying = true,
+                    )
+                }
+            }
+            mp.setOnCompletionListener { onCompleted() }
+            mp.setOnErrorListener { _, what, extra ->
+                Log.w(TAG, "MediaPlayer asset error what=$what extra=$extra for ${track.id}")
+                _state.update {
+                    it.copy(isPlaying = false, error = "Could not play this audio asset.")
+                }
+                true
+            }
+            mp.prepareAsync()
+        }.onFailure { e ->
+            Log.w(TAG, "MediaPlayer asset setup failed for ${track.id}", e)
+            runCatching { mp.release() }
+            mediaPlayer = null
+            startSynth(track, startAtMs)
         }
     }
 

@@ -1,9 +1,9 @@
 {
   "meta": {
-    "version": 1,
+    "version": 2,
     "locale": "en",
-    "provenance": "seed-original",
-    "notes": "Original seed content ported from app-v1/content.js. Supportive, non-shaming, no medical claims. Replaceable by server exports with the same fields; set provenance per item on replacement."
+    "provenance": "seed-original+server-export-1.4.0",
+    "notes": "Original Canopy seed content plus curated offline text/JSON resources integrated from the 1.4.0 server export (17 learn articles, 39 starter blocked sites, 5 fitness programs, 5 breathing techniques, 10 ambient catalog entries, and 30-day dopamine reset chapter & worksheet). Heavy media lives in Cloudflare R2 packs via media_catalog.json."
   },
   "exercises": [
     {
@@ -585,6 +585,176 @@
       "body": "How to turn a slip into a lesson instead of a spiral.\n\nWhat happens after a slip matters more than the slip itself. The spiral usually starts with 'I have ruined it, so it does not matter now.' That sentence, not the slip, does the lasting damage.\n\nIn the first hour, do four things: stop and change location, write down the cue and the sequence while it is fresh, tell your support person or log it honestly in the app, and set the next 24-hour goal.\n\nThen adjust one thing in your environment based on what you learned: a new blocker keyword, an earlier phone curfew, a different route through the evening. One concrete change converts regret into progress.\n\nYour streak is a tool, not your identity. The deeper measure is how quickly and kindly you return, and that skill improves every time you practise it.\n\nKey takeaway: Return fast, learn one thing, change one thing.",
       "summary": "How to turn a slip into a lesson instead of a spiral.",
       "keyTakeaway": "Return fast, learn one thing, change one thing."
+    },
+    {
+      "id": "lesson-qb-01",
+      "title": "Understanding Pornography Addiction",
+      "category": "Core recovery",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Pornography addiction refers to the compulsive and excessive consumption of pornographic material despite experiencing negative consequences. It is different from having a high libido or occasionally viewing pornography. The key feature of addiction is the inability to control behavior, even when it causes distress or impairs life functions.\n\nWhat Is Compulsive Sexual Behavior Disorder (CSBD)?\n\nThe World Health Organization (WHO) defines a related condition called Compulsive Sexual Behavior Disorder (CSBD) in its ICD-11 classification. CSBD involves:\n\n- A pattern of intense, repetitive sexual urges or behaviors over six months or more\n- Inability to control these urges\n- Significant distress or impairment in personal, social, or professional life\n\nWhile not all cases of compulsive pornography use fit CSBD exactly, this framework helps explain the compulsive nature of the issue.\n\nCommon Signs and Symptoms\n\nRecognizing the signs of pornography addiction is essential. These may include:\n\n- Obsessive thoughts about pornography\n- Spending excessive time viewing porn\n- Repeated failed attempts to reduce or quit\n- Neglecting responsibilities and relationships\n- Feelings of guilt, shame, or anxiety\n- Hiding or lying about usage\n\nHow Addiction Affects the Brain\n\nPornography can strongly stimulate the brain’s reward system by triggering dopamine release, a chemical linked to pleasure. Over time, this can cause:\n\n- Tolerance – needing more or stronger content to feel the same effect\n- Withdrawal symptoms such as irritability or restlessness when trying to quit\n\nPsychological and Emotional Factors\n\nMany individuals use pornography to cope with:\n\n- Stress or anxiety\n- Depression or loneliness\n- Low self-esteem\n- Unresolved trauma\n\nFor some, it becomes a way to escape from emotional pain or gain a sense of control.\n\nSocial and Cultural Influences\n\nEnvironmental and societal factors also contribute, such as:\n\n- Easy access and anonymity of online pornography\n- Normalizing of pornographic content in media and peer groups\n- Social pressure, especially among younger users\n\nConclusion\n\nPornography addiction is a complex issue influenced by biological, psychological, and social factors. Recognizing the problem and its impact is the first step toward healing.\n\nUnderstanding these aspects allows individuals to seek help and work towards a healthier relationship with their sexuality and overall well-being.",
+      "summary": "Pornography addiction refers to the compulsive and excessive consumption of pornographic material despite experiencing negative consequences. It is different fr"
+    },
+    {
+      "id": "lesson-qb-02",
+      "title": "Impacts of Pornography Addiction",
+      "category": "Core recovery",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "The Impact of Pornography Addiction\n\nPornography addiction, like any addiction, can have far-reaching and detrimental impacts on an individual's life, affecting their mental well-being, relationships, physical health, and overall daily functioning. Understanding these potential consequences is a crucial step in recognizing the problem and seeking help.\n\nMental Health Consequences\n\nOne of the most significant impacts of pornography addiction is on mental health. Individuals may experience:\n\n- Increased Anxiety and Depression: The compulsive nature of the addiction, coupled with feelings of guilt and shame, can exacerbate or trigger anxiety and depressive disorders.\n- Low Self-Esteem and Body Image Issues: Comparing oneself to often unrealistic portrayals in pornography can lead to feelings of inadequacy, low self-worth, and distorted body image.\n- Isolation and Loneliness: Individuals may withdraw from social interactions and real-life relationships, preferring the virtual world of pornography.\n- Shame and Guilt: The secretive nature of pornography addiction often leads to intense feelings of shame and guilt, fueling the cycle further.\n\nRelationship Problems\n\nPornography addiction can wreak havoc on intimate relationships:\n\n- Decreased Intimacy and Connection: Excessive use can lead to a reduced desire for emotional and physical intimacy with a partner.\n- Infidelity and Trust Issues: Pornography use may be perceived as infidelity, causing broken trust and emotional strain.\n- Objectification of Partners: Constant exposure to porn may lead to seeing partners as objects rather than whole individuals.\n- Unrealistic Sexual Expectations: Pornographic content often sets unrealistic standards for sexual performance and appearance.\n- Communication Breakdown: Secrecy and shame may hinder honest communication and create conflict.\n\nSexual Health Issues\n\nThe compulsive use of pornography can also negatively affect sexual health:\n\n- Erectile Dysfunction (ED): Some research suggests a link between frequent porn use and ED, especially among younger men.\n- Delayed Ejaculation: Chronic use may lead to difficulty climaxing due to overstimulation.\n- Decreased Sexual Satisfaction: Real-life experiences may feel less satisfying compared to high-intensity pornographic content.\n\nImpact on Daily Functioning\n\nPornography addiction can disrupt various aspects of daily life:\n\n- Decreased Productivity: Time spent on pornography can reduce focus on work or studies.\n- Financial Problems: Spending money on content or subscriptions may cause financial strain.\n- Neglect of Responsibilities: Personal hygiene, chores, or commitments may be ignored.\n- Legal Issues: In severe cases, it may lead to illegal behavior with serious consequences.\n\nThe Cycle of Addiction\n\nUnderstanding the cycle of addiction is key to breaking it. The cycle often includes:\n\n- A trigger (e.g., stress, boredom, loneliness)\n- A craving for pornography\n- Engagement with porn for temporary relief\n- Followed by guilt or shame, which becomes a new trigger\n\nThis loop reinforces itself unless interrupted with awareness and intervention.\n\nConclusion\n\nRecognizing these impacts is the first step toward seeking help and breaking the cycle of pornography addiction. Though the consequences can be serious, recovery is possible with proper support, understanding, and action.",
+      "summary": "The Impact of Pornography Addiction"
+    },
+    {
+      "id": "lesson-qb-03",
+      "title": "Treatment and Recovery Strategies",
+      "category": "Core recovery",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Overcoming Pornography Addiction\n\nOvercoming pornography addiction is a challenging yet achievable journey. This app is designed to be your comprehensive self-help solution, guiding you through various strategies and providing tools to support your recovery. Understanding these strategies can empower you to take control and build a healthier future.\n\nPsychotherapy Approaches for Self-Help\n\nUnderstanding the principles behind effective therapies can significantly enhance self-help efforts. Many of these principles can be applied through structured exercises and personal reflection:\n\n- Cognitive Behavioral Therapy (CBT) Principles: CBT helps identify and change negative thought patterns and behaviors. For example, replacing thoughts like \"I need pornography to relax\" with healthier alternatives like deep breathing or journaling.\n- Acceptance and Commitment Therapy (ACT) Inspired Exercises: ACT encourages acceptance of difficult thoughts and feelings while taking action aligned with personal values. Setting value-based goals is key to this process.\n- Understanding Psychodynamic Concepts: Reflecting on past experiences and unconscious behaviors through journaling can reveal root causes of addiction and support long-term change.\n\nKey Lifestyle Changes for Recovery\n\nModifying one's lifestyle is fundamental to recovery. Here are key areas to focus on:\n\n- Managing Access to Pornography: Use filtering tools and establish accountability with trusted individuals to reduce temptation.\n- Identifying and Managing Triggers: Keep a journal to recognize when and where urges occur, and develop strategies to manage these triggers effectively.\n- Developing Healthy Coping Mechanisms: Replace pornography with positive activities like exercise, mindfulness, hobbies, and time in nature.\n- Building a Support System: Share your journey with supportive friends or groups to gain encouragement and accountability.\n- Addressing Co-occurring Mental Health Issues: If depression, anxiety, or trauma are present, learning about and addressing them is vital for holistic healing.\n\nThe Value of Peer Support\n\nPeer support plays a crucial role in recovery. Sharing your experiences, listening to others, and growing together fosters connection, empathy, and motivation. A supportive community helps reduce isolation and strengthens your commitment to recovery.\n\nConclusion\n\nEmbarking on the path to recovery requires courage and persistence. By integrating these treatment and recovery strategies into a self-help plan, individuals can break free from the grip of pornography addiction and reclaim their lives.",
+      "summary": "Overcoming Pornography Addiction"
+    },
+    {
+      "id": "lesson-qb-04",
+      "title": "Relapse Prevention and Long-Term Recovery",
+      "category": "Core recovery",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Relapse Prevention and Sustaining Recovery\n\nThe journey to overcome pornography addiction is a significant achievement, and maintaining that progress is key to long-term well-being. Relapse prevention and a focus on sustained recovery are crucial components of this ongoing process. Understanding how to navigate challenges and continue personal growth will empower you to build a resilient and fulfilling life free from the grip of addiction.\n\nUnderstanding Relapse\n\nIt's important to recognize that relapse can be a part of the recovery journey for many individuals. A relapse is not a sign of failure, nor does it erase the progress made. Instead, it can be viewed as a learning opportunity—a chance to understand triggers better, identify areas where coping strategies need strengthening, and recommit to recovery with renewed insight. Approaching relapse with self-compassion rather than harsh judgment is vital for getting back on track quickly.\n\nIdentifying Relapse Warning Signs and Triggers\n\nBeing attuned to personal warning signs and triggers is a cornerstone of relapse prevention. These might include:\n\n- Increased stress or emotional overwhelm\n- Feelings of isolation or boredom\n- Romanticizing past pornography use\n- Neglecting self-care routines\n\nTriggers can be:\n\n- Internal: Anxiety, loneliness, excitement\n- External: Certain situations, environments, time of day, or specific online content\n\nKeeping a reflective journal can help identify these personal patterns and anticipate risks.\n\nDeveloping a Relapse Prevention Plan\n\nA proactive relapse prevention plan provides a roadmap for handling high-risk moments. It may include:\n\n- Specific coping strategies: Mindfulness, exercise, creativity, social connection\n- Emergency contacts: Trusted individuals or support resources\n- Action steps for early warning signs: Increase self-care, distract yourself, review goals\n- Plan for lapses: Recommit quickly without self-blame; prevent a lapse from becoming a full relapse\n\nBuilding Resilience and Coping Skills for Long-Term Recovery\n\nLong-term recovery involves cultivating resilience—the ability to bounce back from setbacks. This includes:\n\n- Mindfulness practices\n- Stress management techniques\n- Problem-solving skills\n- Maintaining a positive outlook\n\nPracticing these skills consistently strengthens your ability to stay on course during future challenges.\n\nThe Importance of Ongoing Self-Care and Personal Growth\n\nSustained recovery requires consistent self-care and growth. Key components include:\n\n- Physical health: Sleep, nutrition, exercise\n- Emotional health: Stress regulation, healthy emotional expression\n- Mental health: Learning, creativity, mental stimulation\n- Personal growth: Setting goals, discovering interests, developing identity beyond addiction\n\nRebuilding Trust and Intimacy in Relationships\n\nRebuilding trust with partners and loved ones is a gradual but crucial part of recovery. This process involves:\n\n- Consistent honesty and transparency\n- Open, empathetic communication\n- Demonstrating commitment to change\n- Developing healthy, respectful intimacy\n\nPatience and understanding from both sides help heal emotional wounds and strengthen bonds.\n\nFinding Meaning and Purpose Beyond Addiction\n\nLiving with purpose helps protect against relapse. Meaning can be found in:\n\n- Supporting causes you care about\n- Investing in relationships\n- Pursuing spiritual or personal growth\n- Living in alignment with your core values\n\nConclusion\n\nSustaining recovery is an active, ongoing process. By embracing these strategies for relapse prevention and long-term well-being, individuals can navigate the path forward with confidence and create a life rich in connection, purpose, and authentic happiness.",
+      "summary": "Relapse Prevention and Sustaining Recovery"
+    },
+    {
+      "id": "lesson-qb-05",
+      "title": "The Impact of Technology and the Internet",
+      "category": "Core recovery",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Technology, the Internet, and Pornography Addiction\n\nTechnology and the internet have fundamentally reshaped our world, offering unprecedented access to information, connection, and entertainment. However, this digital revolution has also played a significant role in the context of pornography consumption and the development of addictive behaviors. Understanding this impact is crucial for navigating the online world more consciously and fostering a healthier relationship with technology.\n\nThe Triple-A Engine: Accessibility, Affordability, and Anonymity\n\nOne of the most profound impacts of the internet is what addiction specialists often refer to as the \"Triple-A Engine\":\n\n- Accessibility: High-speed internet and smart devices make pornography available anytime, anywhere. This constant access makes it difficult for individuals to avoid triggers or break free from compulsive use.\n- Affordability: Much of the content is free, eliminating cost as a limiting factor and allowing limitless consumption, which can reinforce addictive behaviors.\n- Anonymity: Online access often feels private and untraceable, reducing inhibition and accountability. This can foster secretive behavior that conflicts with personal values.\n\nAlgorithmic Reinforcement and Novelty\n\nOnline platforms use sophisticated algorithms that can deepen addiction by:\n\n- Personalizing Content: Algorithms track viewing patterns and suggest similar or more stimulating content, creating a loop of engagement.\n- Providing Endless Novelty: The vast variety of content keeps the brain’s reward system stimulated, often leading to tolerance and the pursuit of more extreme material.\n\nThe Role of Social Media and Online Communities\n\nSocial media and online communities can also play a role in compulsive behaviors:\n\n- They may normalize excessive sexual content or create unrealistic body expectations.\n- Some forums may expose users to triggers or reinforce unhealthy patterns.\n- However, some online communities offer support and shared recovery tools.\n\nThe Blurring of Lines and Desensitization\n\nWith constant exposure to explicit material, users may become desensitized. What once seemed extreme may begin to feel normal, leading to:\n\n- Unrealistic expectations about sex and relationships\n- Disconnection from real-life intimacy and emotional connection\n\nNavigating Technology for Recovery\n\nTechnology is not only part of the problem — it can be part of the solution. Canopy helps leverage technology for good through:\n\n- Awareness and Tracking: Monitor your digital habits and gain insight into usage patterns.\n- Filtering and Blocking Tools: Use filters to limit access and reduce impulsive viewing.\n- Mindful Technology Use: Set time limits, create tech-free zones, and cultivate healthier digital habits.\n- Utilizing Supportive Resources: Access guided exercises, habit trackers, and educational materials digitally.\n\nConclusion\n\nBy understanding the complex interplay between technology, the internet, and pornography addiction, individuals can become more empowered to use technology in a way that supports their well-being and recovery goals, rather than undermines them.",
+      "summary": "Technology, the Internet, and Pornography Addiction"
+    },
+    {
+      "id": "lesson-qb-06",
+      "title": "Healthy Sexuality and Intimacy: Developing a Positive and Fulfilling Sexual Life After Addiction",
+      "category": "Core recovery",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Reclaiming Healthy Sexuality After Pornography Addiction\n\nReclaiming a healthy and fulfilling sexual life after overcoming pornography addiction is a vital part of long-term recovery and overall well-being. This journey involves redefining intimacy, understanding consent and boundaries, learning to communicate effectively, and exploring sensuality in ways that are authentic and connecting, rather than performative or objectifying.\n\nRedefining Intimacy Beyond Pornography\n\nPornography often presents a narrow and distorted view of sex, focused on physical performance rather than emotional connection. True intimacy includes:\n\n- Emotional Connection: Sharing feelings, vulnerabilities, and experiences.\n- Intellectual Connection: Engaging in meaningful conversations and respecting each other’s thoughts.\n- Spiritual Connection: Sharing values or a sense of purpose, whether religious or secular.\n- Physical (Non-Sexual) Connection: Affectionate touch such as hugging, cuddling, and holding hands.\n\nRebuilding these aspects shifts focus from the impersonal nature of pornography to real human connection.\n\nUnderstanding Consent and Healthy Boundaries\n\nA healthy sex life is built on consent and mutual respect. Important principles include:\n\n- Enthusiastic Consent: Not just the absence of “no,” but the presence of an active “yes.”\n- Respecting Boundaries: Clearly communicated limits must be acknowledged and honored.\n- Relearning Cues: Understanding a partner’s verbal and non-verbal signals of comfort and desire.\n\nCommunicating Needs and Desires\n\nOpen and respectful communication is essential for fulfilling intimacy. This includes:\n\n- Expressing Your Needs: Clearly and kindly sharing your preferences and boundaries.\n- Active Listening: Hearing your partner’s thoughts without judgment or interruption.\n- Negotiation and Compromise: Finding mutual solutions that work for both partners.\n\nExploring Sensuality and Pleasure\n\nHealthy sexuality is about mutual pleasure and connection, not just performance. You can explore this by:\n\n- Focusing on Sensual Pleasure: Massage, kissing, touch—beyond intercourse or orgasm.\n- Mindfulness in Intimacy: Being present, emotionally and physically, during connection.\n- Challenging Unrealistic Expectations: Letting go of porn-influenced ideas about sex and bodies.\n\nAddressing Lingering Effects\n\nAfter addiction, some may face challenges such as:\n\n- Performance anxiety\n- Body image struggles\n- Difficulty with arousal or emotional intimacy\n\nPatience, self-compassion, and time are key. Healing is a gradual process.\n\nConclusion\n\nDeveloping a positive and fulfilling sexual life after pornography addiction is a journey of rediscovery and growth. It’s about cultivating authentic connection, mutual respect, and shared pleasure—building a sexuality that is healthy, grounded, and deeply satisfying.",
+      "summary": "Reclaiming Healthy Sexuality After Pornography Addiction"
+    },
+    {
+      "id": "lesson-qb-07",
+      "title": "What Is Addiction? What Happens in the Brain? How Is It Different from a Habit?",
+      "category": "Breaking the cycle",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "The Dopamine Loop, Reward Mechanisms, and Impulse Control\n\nA habit is an action that becomes automatic through repetition. Drinking coffee in the morning or brushing your teeth before bed are simple examples. Addiction, however, goes beyond that—people lose control over their behavior, and it begins to harm their lives.\n\nFrom Habits to Addiction\n\nMany daily actions happen without us even noticing. Checking the phone, scrolling social media, or eating sweets may seem harmless, but they can slip out of control. Behaviors that start as sources of pleasure can, over time, turn into an addiction cycle. Addiction is not only about substances—it can also appear in behaviors.\n\nWhen and Why Addiction Starts\n\nThe brain’s reward system is central to addiction. Pleasurable activities release dopamine, sending a message: “Keep doing this—it feels good.” Over time, the brain adapts, and normal dopamine levels no longer feel satisfying. The person craves the same stimulus more often, and the behavior becomes a compulsion, even when it’s exhausting or shameful.\n\nThe Role of Dopamine\n\nDopamine is linked to pleasure, learning, and motivation. Once the brain learns to repeat a pleasurable behavior, the drive is reinforced by a neurological process, not just emotion. This is why “I want to quit” is often not enough—the brain itself pushes to repeat the behavior, creating strong biological pressure.\n\nLoss of Control\n\nIn addiction, control shifts from the person to the brain’s dopamine receptors. Stopping becomes difficult because both mental and neurological processes work against change. Addiction is not only about how often something is done—it’s about why it happens, how it feels, and how it shapes the brain.\n\nWhy Stopping the Behavior Isn’t Enough\n\nBreaking addiction isn’t just about blocking the behavior. A person must recognize their triggers, the emotions tied to them, and the thought patterns that sustain them. For example, smoking during stress or using the phone when lonely reveals emotional roots. Without this awareness, most attempts to quit fail.\n\nThe First Step: Awareness\n\nOvercoming addiction means focusing on the full chain—thoughts, emotions, and actions. Addiction is not a weakness of willpower but a loop of brain and behavior. Understanding this loop is the first and strongest step to breaking it. With awareness, addiction becomes less like an unbreakable chain and more like a knot that can be untied. Once the first knot loosens, the rest follows.",
+      "summary": "The Dopamine Loop, Reward Mechanisms, and Impulse Control"
+    },
+    {
+      "id": "lesson-qb-08",
+      "title": "Porn, Nicotine, Sugar… Do They All Trigger the Same Mechanism?",
+      "category": "Breaking the cycle",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "The Shared Neurobiological Roots of Different Addictions\n\nMany addictions seem completely different at first glance. One involves visual stimulation through a screen, another comes from inhaling a substance, and another brings pleasure through taste. Yet they all share a fundamental commonality: they target the brain’s reward system. Pornography, nicotine, sugar, and many other addictions all trigger the same basic neurobiological mechanism: the “feel good → repeat” loop.\n\nThe Brain’s Reward System\n\nThe brain’s reward system evolved to ensure our survival. Activities like eating, socializing, and reproducing release dopamine, making them feel good. This system helped our species thrive. But in the modern world, this natural mechanism is highly vulnerable to artificial stimulation. Energy drinks, fast food, infinite social media feeds, and online games are all designed to hijack a system that evolved millions of years ago to keep us alive.\n\nHow Addictions Begin\n\nMost addictions begin with a pleasant experience—eating sweets, responding to pornography, or smoking. The brain records these as rewards, and dopamine levels rise. From that point, the brain learns to crave them repeatedly. Once a certain threshold is crossed, the choice no longer feels voluntary—the brain takes over.\n\nThe Illusion of Harmlessness\n\nAt first, these behaviors seem harmless: “Just one more dessert,” “Just one more video,” or “Just one more cigarette.” But the brain’s dopamine system encodes every repetition. If the behavior provides emotional relief, the risk increases, because the brain also codes the reduction of stress as a reward.\n\nWhy Artificial Stimulation is Powerful\n\nStimulants like sugar, nicotine, and pornography cause dopamine surges far above natural levels. These artificial highs overshadow normal sources of pleasure. Over time, simple joys—like conversations or hobbies—lose their appeal.\n\nHedonic Adaptation\n\nAs the brain adapts to strong stimulation, the old “normal” no longer feels fulfilling. It demands more frequent and intense stimulation. One candy becomes several, one video leads to hours of watching, and one cigarette quickly becomes a pack. This stage is dangerous because it often goes unnoticed.\n\nWho is at Risk?\n\nAddictions can affect anyone, but certain groups are more vulnerable:\n\n- Those exposed to intense stimulation at an early age\n- People with poor stress management skills\n- Individuals who have experienced trauma\n- Those with naturally impulsive personalities\n\nStimulants act as shortcuts for emotional regulation, numbing feelings rather than solving the root problem.\n\nEscaping Through Addiction\n\nIn many cases, addiction is an escape—used to avoid feelings, fill emptiness, or suppress pain. The brain rewards this temporary relief, but because the root cause remains, the cycle continues.\n\nWhy Addictions Often Go Unnoticed\n\nMany addictions are legal and socially accepted. Porn is one click away, sugary foods are everywhere, and nicotine is part of social culture. These factors lower self-awareness and allow addictions to progress quietly. Some, like social media or pornography, are rarely questioned despite consuming hours of daily life.\n\nSilent Addictions\n\nSilent addictions thrive in secrecy, as they fall outside visible social judgment. Spending 6–7 hours on social media might not raise alarms, but it can still erode quality of life. Without acknowledging the problem, the cycle will not break.\n\nThe Emotional Root of Addiction\n\nNo matter the form, addictions share similar neurobiological pathways and emotional gaps. The core issue is often not the behavior itself, but the emptiness it temporarily masks.\n\nFirst Steps to Breaking the Cycle\n\nTo begin overcoming addiction, ask yourself:\n\n- Which emotion triggers this behavior?\n- What empty space in my life does this fill?\n- How do I feel when I can’t do it?\n\nHonest answers to these questions open the first door to recognizing and breaking the cycle.",
+      "summary": "The Shared Neurobiological Roots of Different Addictions"
+    },
+    {
+      "id": "lesson-qb-09",
+      "title": "Not Avoidance, but Emotional Coping: The Psychological Roots of Addiction",
+      "category": "Breaking the cycle",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Triggers Like Stress, Loneliness, and Boredom\n\nAddiction is often seen from the outside as nothing more than a lack of willpower. But beneath the surface, it is not just a behavior—it is also a coping strategy. A person is not truly attached to the substance or the act itself, but to the relief it provides. Porn, sugar, cigarettes, social media—each of these may be used as a way to avoid feeling something uncomfortable. Some emotions are hard, even painful, to face. Instead of confronting them, the mind often chooses the easier path: escape. And addictions are among the fastest escape routes available.\n\nEscape as a Coping Mechanism\n\nEscape behaviors feel good in the short term because moving away from a negative feeling sends the brain a “danger has passed” signal. This instant relief is rewarded with a dopamine release. But in the long run, escape does not erase the feeling—it only allows its shadow to grow larger. Each avoidance makes us more emotionally fragile, and the addiction more powerful.\n\nThe Real Struggle Behind Urges\n\nMany believe that when an addictive urge strikes, the battle is about wanting the thing too much. In reality, the struggle is about being unable to handle the underlying emotion. For example, if someone spends an entire day alone and dislikes that loneliness, the brain interprets it as a threat needing soothing. It then directs the person toward the fastest-known escape route. After this cycle repeats a few times, it becomes automatic: the emotional trigger sparks a thought, the thought triggers a craving, and the craving leads to behavior.\n\nThe Automatic Cycle\n\nOnce the chain becomes automatic, a person often doesn’t even recognize why they are doing the behavior before it starts. Reaching for the phone, for example, may actually be triggered by loneliness, anxiety, or boredom—but because the brain is already conditioned to escape, it feels like “I just felt like it.” This lack of awareness is the invisible glue that holds addiction in place.\n\nFacing the Emotions Beneath Addiction\n\nBreaking free from addiction is not just about stopping the behavior. It is about learning to stay with the emotions the behavior has been covering up. Addiction is often the learned result of avoiding emotions. To overcome it, you must understand and address its psychological roots.\n\nThe first step is recognizing which emotion you are trying to escape. For some, it is loneliness; for others, anger or a sense of worthlessness. Learning to sit with these emotions without judgment and allow them to pass is key. Supportive therapy techniques, mindfulness exercises, and gradually building emotional resilience play a critical role in this process.\n\nThe Emotion Journal\n\nOne practical tool for facing these emotions is to keep a simple Emotion Journal. This takes just two minutes a day and helps you see your emotional triggers clearly.",
+      "summary": "Triggers Like Stress, Loneliness, and Boredom"
+    },
+    {
+      "id": "lesson-qb-10",
+      "title": "Modern Life and Next-Gen Addictions: Why Porn Is a Hidden Threat",
+      "category": "Breaking the cycle",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Social Norms, Cycles of Shame, and the Ease of Access\n\nToday, addiction is no longer just about substances. With the rise of technology, we now live in an era immersed in screens, notifications, instant pleasures, and quick escapes. Social media, sugar, gaming, shopping—the list of addictions goes on. And within this list lies a less-discussed addiction: pornography. Unlike many other addictions, porn is typically experienced in secret. It exists in a space society does not openly approve of, yet many experience silently, making it more isolating and, in some ways, more harmful.\n\nThe Digital Escape Capsule\n\nModern life, with its fast pace and constant stream of stimuli, makes it easy to disconnect from our inner world. As being alone with our thoughts becomes more uncomfortable, quick and easy sources of pleasure grow more appealing. Porn functions as a kind of “digital escape capsule,” much like social media or gaming—a way to delay facing emotions. But if left unchecked, this capsule can turn into a cage.\n\nNormalization Through Social Norms\n\nSocial norms make porn uniquely dangerous. Among men especially, porn consumption is often portrayed as “normal.” Phrases like “A real man watches,” or “Everyone does it,” normalize the behavior. This normalization creates a dangerous silence. When a behavior becomes the norm, it goes unchallenged. Even if a person senses a problem, they may convince themselves it’s fine because “everyone does it.” Loss of focus, detached intimacy, and feelings of shame may follow, but these feelings are often swept under the rug.\n\nThe Role of Silence in Addiction\n\nThis societal silence makes seeking help harder. Admitting an addiction requires honesty—first with yourself, then with others. But when someone believes their environment sees the behavior as normal—or fears judgment—they remain trapped in a quiet cycle. Silence is one of the strongest fuels for addiction.\n\nThe Shame-Escape Loop\n\nAt the deepest layer of porn addiction is often shame. A person may feel good immediately after watching, but soon after, they are hit with guilt and self-reproach: “Why did I do it again?” Unable to cope with this guilt, they return to the same behavior. This shame-escape loop appears in many addictions, but with porn, it is especially corrosive—repeated cycles slowly erode self-respect. Addictions like sugar or phone use rarely carry the same depth of shame, making porn addiction quieter but more dangerous.\n\nShame, paradoxically, feeds the addiction. The person feels guilty, turns that guilt into self-directed anger, then seeks relief—and the cycle repeats. Unless this loop is broken, the addiction continues to feed itself. Learning to cope with shame is one of the most critical steps toward recovery.\n\nUnlimited Accessibility\n\nAnother factor that makes porn a uniquely hidden threat is its limitless accessibility: millions of videos, endless categories, infinite variations—all just one click away. No prescription, no age verification, and available 24/7 on any device, often for free. Whenever a trigger arises, porn is instantly accessible. Few other stimuli offer such easy access to such intense dopamine spikes.\n\nDesensitization to Natural Pleasures\n\nThis unlimited availability desensitizes the brain to natural sources of pleasure. Ordinary joys—like heartfelt conversations, working on a hobby, or real sexual experiences—start to feel dull. While the brain craves its next dopamine surge, everyday life fades into the background.\n\nMore Than a Sexual Behavior\n\nPorn addiction is not just about sexual behavior. It is a silent cycle that quietly erodes overall quality of life.",
+      "summary": "Social Norms, Cycles of Shame, and the Ease of Access"
+    },
+    {
+      "id": "lesson-qb-11",
+      "title": "Breaking Addiction Isn’t the Goal—Rebuilding Is",
+      "category": "Breaking the cycle",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Identity Transformation, Habit Design, and Replacement Behaviors\n\nAddiction does not truly end by simply quitting; the real question is what will replace it. Life does not tolerate a vacuum. When we give up a habit but fail to fill the gap it leaves behind, the old cycle eventually pulls us back in. That’s why overcoming addiction is not just about breaking it, but about building a new structure within life itself—and that structure only becomes permanent through a transformation at the level of identity.\n\nQuitting vs. Transforming\n\nQuitting a behavior is not the final step—it is often the first. If the freed-up energy, time, and attention are not redirected, the old behavior will eventually return. This is why the mindset of “replace and transform” is far more effective than simply “quit.” True transformation requires rebuilding both identity and daily routines.\n\nA powerful starting point is to ask yourself:\n\n\"“Am I someone trying to quit this behavior, or am I someone who no longer does this behavior at all?”\"\n\nThe difference is huge. The first identity is still struggling; the second has already let go of that self. Even small choices can shift identity. For example, replacing watching a video with a 10-minute walk may seem minor, but over time it reshapes mental direction. Behavior feeds identity, and identity shapes behavior.\n\nThe Power of Micro Choices\n\nMajor lifestyle changes can feel overwhelming, but small, repeated choices become the building blocks of a new identity. For example:\n\n- Day 1: Skip the addictive behavior for one evening.\n- Day 2: Add a short social interaction.\n- Day 3: Take a brief walk.\n\nThese tiny steps, when repeated, gradually build a new identity almost effortlessly.\n\nUnderstanding Triggers\n\nHabits form through repetition of the same trigger, the same feeling, and the same action. If a person always reacts to loneliness, boredom, or stress in the same way, noticing this pattern is invaluable. Addiction is not just about the action—it is intertwined with environment, timing, and emotional state. Changing behavior alone is rarely enough; the triggers, feelings, and mental context must also change.\n\nRecognizing a trigger gives a person the power to regain control. For example, if the urge typically arises during moments of loneliness, planning an alternative routine in advance can help. You might change your environment, add a new sensory stimulus (music, fresh air, short movement), and most importantly, make the moment conscious instead of automatic.\n\nReplacement Behaviors\n\nInstead of abruptly cutting off the old habit, it is more sustainable to insert a supportive behavior under the same conditions. Examples include:\n\n- Feeling lonely? Send a voice message to someone instead of watching a video.\n- Feeling bored? Do a quick movement practice instead of reaching for your phone.\n\nSmall substitutions create a domino effect because habits are linked chains. Transforming one behavior often leads to the gradual transformation of many others.\n\nNoticing Small Wins\n\nEach new choice not only suppresses the old habit—it builds self-trust. Feeling “I can change this behavior” forms the foundation of motivation and confidence. Over time, a person stops being someone fighting an addiction and becomes someone actively transforming their life.\n\nTrue, Lasting Transformation\n\nThe path out of addiction is not a battle—it’s a reconstruction process. Building a new foundation, a new routine, and a new identity takes time and patience. But every new, intentional choice replaces what was once automatic, and these small choices reshape the self. Ultimately, freedom from addiction is not just the absence of an old behavior—it is the presence of a new life. The person is no longer just “someone who quit,” but someone living aligned with their values, goals, and strengths.",
+      "summary": "Identity Transformation, Habit Design, and Replacement Behaviors"
+    },
+    {
+      "id": "lesson-qb-12",
+      "title": "Digital Dopamine: Notifications, TikTok, and the Endless Scroll",
+      "category": "Breaking the cycle",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Where Tech Addiction and Pornography Meet\n\nSocial media, gaming, online shopping, and short video feeds all have a direct impact on the brain’s reward system. Every second spent on these platforms provides small bursts of dopamine. Actions like receiving a notification, getting a “like,” or seeing new content stimulate the brain’s pleasure centers. When repeated, this stimulation turns into a learning loop, and the person unconsciously starts seeking it out.\n\nThe Quick-Pleasure Loop\n\nThese micro-dopamine spikes may seem harmless at first, but over time, they condition the brain for “quick pleasure.” Through the same principle as classical conditioning, each notification or new piece of content acts as a tiny reward, reinforcing the urge to repeat the behavior. This explains why time spent on social media stretches without notice: the brain is waiting for the next dopamine hit.\n\nParallels with Porn Addiction\n\nThe same mechanism is at play in porn addiction. When users have fast and easy access to highly stimulating content, the brain activates the same dopamine circuit. The difference is that porn usually triggers a more intense and rapid release of dopamine. Combined with the cumulative effects of other digital dopamine sources, the nervous system adapts to constant stimulation. Eventually, natural rewards—like social interactions, physical touch, or simply being in a calm environment—begin to feel insufficient.\n\nLoss of Natural Pleasure\n\nOne of the most insidious aspects of addiction is the loss of pleasure in natural experiences. Conversations with friends, reading a book, or walking in nature no longer generate enough dopamine. This drives the person to seek stronger, faster stimuli, reinforcing the cycle with high-dopamine behaviors like porn.\n\nThe Role of Infinite Scrolling\n\nInfinite scrolling amplifies the sustainability of digital dopamine addiction. The more content consumed, the more the brain is stimulated. This cycle feeds the pursuit of instant gratification and can weaken decision-making skills. At the same time, impulse control decreases because the brain becomes conditioned to fast and intense rewards rather than slow and deep ones.\n\nImpact on Attention Span\n\nThis process directly impacts attention span. As the brain adapts to fast rewards, long-focus tasks feel boring and effortful. After bingeing short videos or rapid-fire content, even the first page of a book can feel challenging to focus on. This neurobiological adaptation plays a major role in the modern rise of distraction and low motivation.\n\nFrom Tech Use to Pornography\n\nIn these conditions, the likelihood of turning to pornography increases. When mental fatigue, boredom, or social isolation set in, the brain naturally seeks to continue the fast-pleasure loop with a stronger stimulus. Social media and short-form video consumption often pave the way for porn use, becoming part of the same addictive system.\n\nThe Risk for Younger Audiences\n\nThe neurobiological and behavioral overlap between technology addiction and pornography is particularly harmful when it begins young. Exposure to intense digital stimulation before the brain fully matures reduces the sensitivity of the reward system and can deeply affect satisfaction in real-life experiences. Digital dopamine sources don’t just cause distraction—they lay the foundation for deeper addictions.\n\nRebuilding the Brain’s Reward System\n\nRecognizing this makes it clear that managing digital life is not just about using less technology—it’s about rebuilding the brain’s natural reward system. Reintroducing slow but lasting sources of pleasure—such as hobbies, physical activity, and strong social connections—is one of the most powerful ways to break the digital dopamine loop.",
+      "summary": "Where Tech Addiction and Pornography Meet"
+    },
+    {
+      "id": "lesson-qb-13",
+      "title": "Relapses Are Normal: Slipping Up",
+      "category": "Breaking the cycle",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Understanding Relapse, Self-Compassion, and Strategies to Start Again\n\nIn behavioral addictions, change is not linear—it’s a wave-like process. Many people, while trying to build a new routine, occasionally fall back into old habits. This is called a relapse, and contrary to what many believe, it does not mean the process has failed. Scientific studies on behavior change emphasize that relapse is often a natural part of recovery. Each relapse gives the individual a chance to re-examine not just the behavior, but also the emotional and environmental triggers behind it.\n\nThe Wave, Not the Staircase\n\nIt helps to imagine change not as a staircase, but as a wave. After each rise, a small dip may follow. Yet with every wave that pulls back, the person gains new awareness. A relapse does not mean change has stopped—it means change is still in motion. Viewing it this way allows for a long-term perspective on recovery.\n\nTurning Relapse into a Lesson\n\nThe most common responses to relapse are guilt, shame, and frustration. These feelings can undermine self-confidence and even lead to abandoning the process entirely. The key is to see relapse not as a defeat, but as a learning opportunity. After a setback, reflecting with questions like:\n\n- What triggered this?\n- Which emotion or situation played a role?\n- What could I do differently next time?\n\n…helps reduce the likelihood of repeating the same cycle. While a relapse feels negative, it carries powerful insights for lasting change. Each setback exposes a person’s weakest points and triggers, creating the chance to build a stronger defense next time.\n\nThe Role of Self-Compassion\n\nIn this process, self-compassion is critical. Self-compassion means approaching your mistakes with understanding rather than harsh judgment. Research shows that people with higher self-compassion recover faster and more effectively after a relapse. Instead of self-blame, being able to say, “I’m human, and it’s normal to struggle,” helps maintain motivation. Self-compassion is not just being kind to yourself—it is also the courage to learn from mistakes and try again. This mindset pulls you out of all-or-nothing thinking and opens the door to sustainable change.\n\nPost-Relapse Strategies\n\nOne of the most effective post-relapse strategies is to return to short-term goals. Instead of focusing on long-term milestones, plan just a day or even a few hours at a time. This restores a sense of control and makes rebuilding the behavior easier. Reintroducing previously effective support systems—like exercise routines, digital limits, or social support—is also essential for regaining balance.\n\nCelebrating Small Victories\n\nNoticing small victories along the way is just as important. Every deliberate choice—whether for a day, a week, or a month—strengthens the journey of change. A single relapse does not erase progress; in fact, it adds a new layer of experience that can build a more resilient foundation.\n\nRelapse Does Not Equal Failure\n\nRepeating a behavior does not always equal failure. Relapse reveals the vulnerable points in the process, and this awareness prepares the ground for lasting change. When examined carefully, relapse is not a step backward, but a powerful lesson in transformation.\n\nRelapse Awareness Journal Template\n\nA relapse journal helps you see setbacks as lessons instead of sources of guilt, increasing your awareness and control:\n\n- Date / Time: When the urge or relapse occurred\n- Triggering Situation / Environment: Alone at home, stressed, bored, etc.\n- Emotion Felt: Loneliness, anxiety, emptiness\n- Automatic Thought: “If I watch a video, I’ll feel better.”\n- Action Taken: Did I watch, delay, or do something else instead?\n- Idea for Next Time: Call someone, go for a walk, try a breathing exercise\n\nEvery relapse carries a lesson. The more you document and analyze them, the easier it becomes to manage and overcome relapses. Tracking your triggers also reveals how often and under what conditions they occur, allowing you to take proactive steps to avoid them.",
+      "summary": "Understanding Relapse, Self-Compassion, and Strategies to Start Again"
+    },
+    {
+      "id": "lesson-qb-14",
+      "title": "Stopping Self-Sabotage with Cognitive Behavioral Therapy (CBT)",
+      "category": "Breaking the cycle",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Learning to Recognize, Question, and Replace Negative Thought Patterns\n\nPorn addiction is not just a habit—it is also a complex problem fueled by deep cognitive and emotional patterns. Often, we become trapped in self-sabotaging thought loops without even realizing it. These mental traps feed the addiction cycle through negative beliefs, distorted logic, and unrealistic expectations.\n\nThe Role of Cognitive Behavioral Therapy (CBT)\n\nCBT is a powerful tool that helps us recognize, question, and replace unhealthy thought patterns with more realistic and supportive ones. One of its greatest strengths is that it holds a mirror to the mind. As individuals identify the thoughts that trigger their addiction, they start to see that control is still in their hands. Addiction often thrives on automatic thoughts and unnoticed beliefs. Once awareness is established, a person can take concrete steps to manage their urges.\n\nCommon Self-Sabotaging Thoughts\n\nThe most common form of self-sabotage in porn addiction is a harsh inner voice filled with negative, judgmental messages:\n\n- “I have no willpower.”\n- “I can never change.”\n- “This is just who I am.”\n\nThese thoughts undermine recovery efforts. They fuel guilt and shame, which push the person back toward porn as an escape mechanism, creating a vicious cycle. The more trapped someone feels, the stronger the addiction becomes.\n\nHow Negative Thoughts Reinforce Addiction\n\nCBT is built on the principle that our thoughts directly influence our emotions and behaviors. Negative thinking patterns can trigger and sustain the behaviors that drive porn addiction.\n\nExample:\n\n- Thought: “I’m stressed. Watching porn is the only way to relax.”\n- Behavior: Watch porn\n- Emotion afterward: Guilt and shame\n- New thought: “I’m a bad person. Why even try?”\n\nThis self-fulfilling loop reinforces the addiction.\n\nThe CBT Process: Catch → Question → Replace\n\n1. Catch the thought: Recognize the automatic thought when the urge arises.\n2. Question it: Ask, “Is this true? What evidence do I have? Is there another perspective?”\n3. Replace it: Introduce a balanced, realistic thought that supports healthier behavior.\n\nStep 1: Awareness\n\nBegin by identifying and labeling destructive thoughts. For example, when you feel the urge to watch porn, notice your inner dialogue:\n\n- “I feel lonely.”\n- “This will make me feel better.”\n- “I’m not hurting anyone.”\n\nWrite these thoughts down to make them visible and concrete.\n\nStep 2: Challenging the Thought\n\nAsk yourself:\n\n- How realistic is this thought?\n- What evidence supports or contradicts it?\n- Is there a healthier alternative perspective?\n\nExample:\n\n- Thought: “I’m lonely.”\n- Question: “Am I truly alone, or is this just a temporary feeling?”\n- Alternative: “I can reach out to someone or engage in an activity I enjoy instead.”\n\nStep 3: Replacing the Thought\n\nReplacement is not self-deception—it’s developing a more balanced perspective:\n\n- “I feel lonely, but this is temporary. I have people who care about me.”\n- “Porn gives short-term escape but causes long-term harm. I can choose healthier coping strategies.”\n\nBuilding Mental Resilience\n\nThis process is like building mental muscles. It takes time and effort, and it may feel challenging at first. But with consistent practice, your mental habits begin to shift.\n\nIn the fight against porn addiction, your own mind can be your greatest ally. By learning to notice, challenge, and change destructive thought patterns, you can stop self-sabotage and take a significant step toward breaking free from addiction. Working with a professional can provide guidance and accelerate progress along this path.",
+      "summary": "Learning to Recognize, Question, and Replace Negative Thought Patterns"
+    },
+    {
+      "id": "lesson-qb-15",
+      "title": "The Cost of Addiction: Sex Life, Focus, and Confidence",
+      "category": "Breaking the cycle",
+      "minutes": 4,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Long-Term Consequences and Insights from Real User Experiences\n\nPorn addiction is often seen as a private problem, but in reality, it leaves deep and destructive marks across multiple areas of life. These effects may not be obvious at first, but over time they extend from sexual health to focus, and even to self-confidence. The cost of addiction is far beyond a fleeting moment of pleasure.\n\nImpact on Sexual Life\n\nOne of the most insidious effects of porn addiction is the damage it causes to real-life sexual experiences. The brain, constantly bombarded with virtual and often unrealistic scenarios, gradually becomes less responsive to real sexual encounters. Many users report that sexual intimacy with their partners starts to feel dull or unsatisfying.\n\n\"“My wife and I used to have a great sex life, but after I got into porn, nothing feels the same. Real sex feels like a chore, and my mind keeps looking for something more.” — John, 35\"\n\nThis shift can lead to orgasm difficulties, erectile dysfunction, and reduced libido. It also erodes intimacy and emotional closeness between partners because porn suppresses the natural need for real emotional connection.\n\nImpact on Focus and Brain Function\n\nScientific research also supports the effects of porn addiction on the brain. The constant overstimulation of dopamine release desensitizes the brain’s reward system, resulting in:\n\n- Lack of motivation\n- Disinterest in daily tasks and activities\n- Difficulty concentrating\n\n\"“I can’t focus at work like I used to. My mind keeps drifting to porn, and even the simplest tasks take me hours. It feels like my brain is constantly waiting for its next ‘dose.’” — Lilly, 28\"\n\nThis mental distraction can undermine academic performance, work efficiency, and social interactions, as the brain remains stuck in the loop of craving stimulation.\n\nImpact on Self-Confidence and Self-Perception\n\nPorn addiction is closely tied to secrecy and shame, which can deeply harm self-esteem. Many users feel weak, powerless, or unworthy, and these negative self-perceptions can trigger or worsen mental health issues like social anxiety, depression, or general anxiety.\n\n\"“The more I watched porn, the more I started to hate myself. I would look in the mirror and see an addict. It wore me down. I avoided closeness with people because I was afraid of being judged.” — Harry, 37\"\n\nThis cycle of withdrawal and self-criticism prevents individuals from realizing their potential and lowers overall quality of life.\n\nBuilding Your Own Support System\n\nBreaking free from this cycle requires both external help and personal support systems. Here are a few effective strategies:\n\nJournaling\n\nWriting down your emotions and thoughts helps you recognize triggers and track your progress:\n\n- Note when you feel the urge to watch porn\n- Record what you felt in that moment\n- Write what happened afterward\n\nSeeing these patterns on paper is a powerful awareness tool.\n\nUsing Support Apps\n\nApps designed for quitting porn, like Canopy, can provide practical strategies, motivational reminders, and community support to help manage urges and stay accountable.\n\nGoal Visualization\n\nKeeping your goals visible helps maintain motivation. Represent the life you want after breaking free—better focus, a healthy sex life, higher confidence—with visual reminders:\n\n- Post them on your wall\n- Place them on your phone’s home screen\n- Keep a small card in your wallet\n\nThe cost of porn addiction is high, but you do not have to pay it. By building internal and external support systems, you can lighten the burden of addiction and regain control of your life. You are not alone on this path, and every small step you take creates a big difference on your journey toward a healthier, freer future.",
+      "summary": "Long-Term Consequences and Insights from Real User Experiences"
+    },
+    {
+      "id": "lesson-qb-16",
+      "title": "The Anatomy of Procrastination: The ‘I’ll Quit Tomorrow’ Lie",
+      "category": "Breaking the cycle",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "The Psychology of Delaying Behavior Change and How to Build Mental Resilience\n\nFor many people struggling with porn addiction, one of the biggest enemies is procrastination. Those familiar lies—“I’ll quit tomorrow,” “I’ll start on Monday,” “This was the last time”—fuel the addiction cycle and sabotage the recovery process. This is not just a matter of willpower; it is a complex psychological pattern. So, why is the psychology of procrastination so common, and how can we build mental resilience to overcome it?\n\nThe Roots of Procrastination in Porn Addiction\n\nThe Pull of Instant Gratification\n\nThe brain perceives porn-induced dopamine spikes as a reward and prioritizes immediate pleasure over the long-term benefits of quitting. This is explained by the concept of delayed gratification: the brain naturally prefers a small reward now over a larger reward later.\n\nFear of Failure and Perfectionism\n\nMany people avoid even starting the recovery process because they fear the struggle or anticipate failure. Others fall into a perfectionist mindset, abandoning progress after the slightest slip.\n\n\"Example: “I already watched once, so I might as well start over from zero.”\"\n\nEmotional Avoidance\n\nPorn is often used to escape difficult emotions—stress, anxiety, loneliness, or boredom. Rather than face these feelings, the mind seeks the easier path of temporary relief.\n\n\"Underlying thought: “Dealing with this emotion is too hard—porn is easier.”\"\n\nStrategies for Building Mental Resilience and Breaking Procrastination\n\nStart Small\n\nSet specific, achievable micro-goals instead of overwhelming yourself with big promises. Instead of “I won’t watch porn ever again,” start with:\n\n\"“I will avoid any porn websites today.”\"\n\nSmall successes build confidence and momentum.\n\nIdentify Triggers and Prepare Alternatives\n\nRecognize the situations, emotions, or times that trigger your urges—loneliness, late nights, stress, or alcohol use. Prepare preventive strategies:\n\n- Bored? Call a friend, take a walk, or try a hobby instead.\n- Stressed? Do a short workout or breathing exercise.\n\nPractice Self-Compassion\n\nRecovery is challenging, and setbacks are normal. Be kind to yourself instead of self-punishing. Adopt the mindset:\n\n\"“I made a mistake, but this will not stop me.”\"\n\nSelf-compassion fosters persistence and reduces shame-driven relapses.\n\nBuild a Supportive Environment\n\nIsolation makes quitting harder. Share your journey with a trusted friend, family member, or support group. Accountability and encouragement can strengthen motivation and resilience.\n\nLearn to Face Your Emotions\n\nAt the root of procrastination is often emotional avoidance. Learn to sit with uncomfortable feelings through:\n\n- Meditation or mindfulness practices\n- Breathing exercises\n- Therapy or coaching to explore and manage difficult emotions\n\nWhen you can handle your emotions in a healthy way, the need for porn as an escape naturally decreases.\n\nThe Time to Change Is Now\n\nRemember: “Tomorrow” never comes. The best time to change is now. By taking small, intentional steps, practicing self-compassion, and building support systems, you can break the cycle of procrastination, escape the grip of porn addiction, and strengthen your mental resilience for a healthier future.",
+      "summary": "The Psychology of Delaying Behavior Change and How to Build Mental Resilience"
+    },
+    {
+      "id": "lesson-qb-17",
+      "title": "Making Peace with Yourself: Becoming the Observer",
+      "category": "Breaking the cycle",
+      "minutes": 3,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0",
+      "body": "Mindfulness, Breathing Exercises, and Handling Inner Dialogue: Moving from a Pleasure-Driven Life to a Meaning-Driven One\n\nIn the fight against porn addiction, it is not enough to simply change behaviors—we must also rebuild our relationship with ourselves. At the core of this relationship is making peace with yourself: approaching your inner experiences without judgment and developing self-awareness. This shift opens the door to moving from a pleasure-driven, instant-gratification mindset to a deeper, more meaningful life.\n\nFrom Escape to Self-Awareness\n\nPorn addiction often serves as an escape from one’s inner world. Emotional pain, stress, boredom, or loneliness can drive a person to seek porn as a refuge. But this escape never provides a true solution; instead, it tightens the chains of addiction and pushes the person further from themselves. Making peace with yourself means stopping the escape and turning toward your inner experiences in a healthy, conscious way.\n\nMindfulness Practices for Recovery\n\nThe journey toward inner peace and self-awareness begins with mindfulness practices—paying attention to the present moment without judgment.\n\nObserving Your Thoughts and Feelings\n\nWhen the urge to watch porn arises, notice your thoughts, emotions, and bodily sensations as if you were an observer.\n\n\"Example inner dialogue: “I feel very tense right now, and I’m filled with the urge to watch porn. My mind is saying, ‘Just watch, and you’ll feel better.’”\"\n\nLearning to observe in this way helps you separate yourself from your thoughts. You recognize that your thoughts belong to you, but you are not your thoughts.\n\nReturning to the Moment with Breathing Exercises\n\nDuring intense urges, breathing exercises are powerful tools. Slow, deep breathing helps reduce immediate stress and bring your focus back to your body, breaking the automatic reaction to watch porn.\n\nExample: Try the 4-7-8 breathing technique—inhale for 4 seconds, hold for 7 seconds, exhale for 8 seconds.\n\nManaging Inner Dialogue\n\nAddiction often comes with a harsh, self-critical inner voice that erodes confidence. Instead of being cruel to yourself, develop a compassionate inner voice:\n\n- “This was a learning experience; I can try again.”\n- “I can handle this feeling, and I am not alone.”\n\nTreat yourself as you would a supportive friend.\n\nMoving from Pleasure-Driven to Meaning-Driven\n\nPorn addiction represents a search for shallow, momentary pleasure. While it offers brief relief, it leaves behind emptiness, guilt, and regret. Making peace with yourself and building awareness breaks this pleasure-driven cycle, replacing it with a life filled with deeper meaning.\n\nElements of a Meaning-Driven Life\n\n- Making choices aligned with your values\n- Nurturing relationships\n- Focusing on personal growth\n- Practicing kindness toward yourself and others\n\nThese sources of fulfillment are more lasting and satisfying than the temporary dopamine spikes of porn use. Activities such as:\n\n- Building real connections\n- Developing hobbies\n- Contributing to your community\n- Spending time in nature\n\n…add true value to life and reduce the need for porn.\n\nSelf-Discovery and Lasting Change\n\nUltimately, this journey is about self-discovery—understanding your inner strengths and what truly adds value to your life.\n\n- Be gentle with yourself.\n- Be patient with the process.\n- Remember that each step transforms you into a healthier, calmer, and more self-aligned person.\n\nThis is not just about breaking free from porn addiction—it is about building a more fulfilling and meaningful life.",
+      "summary": "Mindfulness, Breathing Exercises, and Handling Inner Dialogue: Moving from a Pleasure-Driven Life to a Meaning-Driven One"
     }
   ],
   "worksheets": [
@@ -951,6 +1121,22 @@
           "placeholder": "Obstacle: ... Backup: ..."
         }
       ]
+    },
+    {
+      "id": "ws-07",
+      "title": "30-day dopamine reset plan",
+      "category": "Lifestyle",
+      "minutes": 10,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0-adapted",
+      "intro": "Distilled from the 30-Day Dopamine Detox guide. Define your why, pick your replacement habits, and sketch an ideal day before urges negotiate with you.",
+      "prompts": [
+        "What is it about your current daily routine that you are no longer okay with?",
+        "What is your main purpose for running a 30-day reset right now?",
+        "What would your life look like at Day 30 for you to consider this reset a success?",
+        "List 3 delayed-gratification habits you will lean on (e.g., reading, lifting, walking, journaling, learning).",
+        "Sketch your rough daily timetable (morning anchor, focus block, movement, evening wind-down)."
+      ]
     }
   ],
   "courses": [
@@ -1162,6 +1348,536 @@
       "body": "Ask people who have changed a stubborn habit what made the difference, and few will say they never slipped again. More often they will describe learning to return quickly: same day, without the week of shame and drift that used to follow.\n\nThe comeback has a shape. Stop and change location. Write down the cue and the sequence while the details are fresh. Tell someone, or log it honestly. Change one thing in the environment. Set the next twenty-four-hour goal. Five moves, none of them heroic, all of them available within the hour.\n\nThis is why a streak, useful as it is, should never become your identity. Streaks break; skills compound. The person who returns in an hour after a slip is not behind the person with a perfect record. In the ways that matter most, they may be ahead, because they have practised the exact skill that long-term change requires.\n\nSo measure yourself by return speed and honesty, not only by unbroken days. Keep the environment on your side, keep the goals near and kind, and keep coming back. The quiet comeback, repeated, is how a new life actually gets built.",
       "bookTitle": "The Quiet Comeback",
       "bookSubtitle": "A short, kind field guide to changing a habit that has had too much of your time"
+    },
+    {
+      "id": "ebook-01-ch4",
+      "title": "Chapter 4: The 30-day dopamine reset",
+      "category": "ebook",
+      "minutes": 7,
+      "premium": false,
+      "provenance": "quitbuddy-export-1.4.0-adapted",
+      "bookTitle": "The Quiet Comeback",
+      "bookSubtitle": "A short, kind field guide to changing a habit that has had too much of your time",
+      "body": "A 30-day dopamine reset is not an all-or-nothing stunt. Short 24-hour detoxes feel dramatic, but lasting change requires rules flexible enough to live with while your baseline resets.\n\nSix practical rules for the month\n- Replace instant gratification with delayed gratification: exercise, walking, reading, journaling, studying, building a project, or learning a skill.\n- Step down gradually instead of going extreme on Day 1. Cap low-friction screen entertainment to under two hours in the evening at first, then trim it week by week so you do not burn out and rebound.\n- Remove the highest-spike triggers completely: pornography, compulsive feeds, and mindless late-night scrolling.\n- Pair music or podcasts with active, delayed-gratification habits like walking, training, or chores.\n- Keep your phone charging outside the bedroom so your first and last hour belong to you.\n- Protect sleep and movement; a tired nervous system reaches for the fastest hit available.\n\nAnchor your reset with a clear Why and a simple daily timetable\nBefore you start, write down what you are tired of in your current routine and what a good day looks like thirty days from now. Then sketch a rough timetable for your ideal day: morning ritual, focused work blocks, a midday reset, movement, and an intentional evening wind-down. You will not follow the timetable perfectly, and you do not have to — its job is to give you a ready next step whenever boredom shows up.\n\nThe Sunday 15-minute review\nOnce a week, pause and answer four questions in your journal:\n1. Where did instant gratification creep in this week, and what single boundary will reduce it next week?\n2. What progress did I make toward my real goals?\n3. Which delayed-gratification activities energized me — and did I get outside or try something new?\n4. What is the single most important lesson I want my future self to remember from this week?\n\nGood routines build steady people. Focus on today's block, review on Sunday, and let thirty ordinary days quietly reset what feels rewarding."
+    }
+  ],
+  "starterBlockedSites": [
+    "xvideos.com",
+    "xhamster.com",
+    "pornhub.com",
+    "xnxx.com",
+    "redtube.com",
+    "youporn.com",
+    "tube8.com",
+    "youjizz.com",
+    "hardsextube.com",
+    "beeg.com",
+    "motherless.com",
+    "drtuber.com",
+    "nuvid.com",
+    "pornerbros.com",
+    "spankwire.com",
+    "tukif.com",
+    "boards.4chan.org",
+    "naughtyamerica.com",
+    "pornhub.org",
+    "bestpornsites.org",
+    "www4.hentaila.com",
+    "3movs.com",
+    "chaturbate.com",
+    "xhamster.desi",
+    "xvideos.es",
+    "porngameshub.com",
+    "dirtyship.com",
+    "rule34.xxx",
+    "danbooru.donmai.us",
+    "celeb.gate.cc",
+    "fanbox.cc",
+    "eroticbeauties.net",
+    "sexygirlspics.com",
+    "freexcafe.com",
+    "sexywoman.com",
+    "newbrazz.com",
+    "vixen.com",
+    "hclips.com",
+    "sexvideo.com"
+  ],
+  "fitnessPrograms": [
+    {
+      "id": "fit-prog-01",
+      "title": "Quick Energy Release",
+      "minutes": 2,
+      "durationSec": 132,
+      "provenance": "quitbuddy-export-1.4.0",
+      "exercises": [
+        {
+          "id": "fit-ex-01",
+          "name": "Standing Heel Raise",
+          "description": "Inhale deeply and rise onto your tiptoe while your heels lift off from the floor. Touch your heels back to the floor as you exhale.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id6-1.mp4",
+          "imageKey": "fitness/images/id6.jpg",
+          "previewImageKey": "fitness/images/id6-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-02",
+          "name": "Squat",
+          "description": "Spread your legs shoulder-width apart and take a deep breath. As you exhale, slowly bend your knees and push your hips back as if you were sitting on a chair. Make sure that your upper legs come down parallel to the floor and then stand up to return to the initial position.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id12-1.mp4",
+          "imageKey": "fitness/images/id12.jpg",
+          "previewImageKey": "fitness/images/id12-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-03",
+          "name": "Plank",
+          "description": "Come to a crawling position. In this position, lift your whole torso off the floor with your arms straight, without bending your elbows, with the support of your hands and feet. You should be straight from head to toe. Do not forget to breathe in and out while in this position.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id17-1.mp4",
+          "imageKey": "fitness/images/id17.jpg",
+          "previewImageKey": "fitness/images/id17-large-4.jpg"
+        }
+      ]
+    },
+    {
+      "id": "fit-prog-02",
+      "title": "Mindful Stretching",
+      "minutes": 4,
+      "durationSec": 228,
+      "provenance": "quitbuddy-export-1.4.0",
+      "exercises": [
+        {
+          "id": "fit-ex-04",
+          "name": "Child's Pose",
+          "description": "Come to a seated position on your knees and heels. Inhale and reach forward towards floor with your arms while lowering your torso to the ground. Place your hands shoulder-width apart on the floor. Keep your head in contact with the floor if possible. Feel your spine stretch in this position and exhale.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id1-2.mp4",
+          "imageKey": "fitness/images/id1.jpg",
+          "previewImageKey": "fitness/images/id1-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-05",
+          "name": "Cat Cow Exercise",
+          "description": "Come to a crawling position with your hands on the floor and inhale. As you exhale, arch your back like an angry cat and roll your spine inwards. Then, roll your spine outwards in the opposite direction and lift your head towards the ceiling.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id2-1.mp4",
+          "imageKey": "fitness/images/id2.jpg",
+          "previewImageKey": "fitness/images/id2-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-06",
+          "name": "Knees to Chest Stretch",
+          "description": "Lie on your back. Inhale, and as you exhale, pull both legs towards you. Clasp your hands together under your knees and feel the stretch towards your thighs.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id4-1.mp4",
+          "imageKey": "fitness/images/id4.jpg",
+          "previewImageKey": "fitness/images/id4-large-4.jpg"
+        }
+      ]
+    },
+    {
+      "id": "fit-prog-03",
+      "title": "Standing Sequence",
+      "minutes": 4,
+      "durationSec": 224,
+      "provenance": "quitbuddy-export-1.4.0",
+      "exercises": [
+        {
+          "id": "fit-ex-07",
+          "name": "Standing Forward Bend Against the Wall",
+          "description": "Lean against the wall while standing and inhale. As you exhale, slowly bring your upper body closer to your legs, bending from your waist. Then, return to the starting position.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id28-1.mp4",
+          "imageKey": "fitness/images/id28.jpg",
+          "previewImageKey": "fitness/images/id28.jpg"
+        },
+        {
+          "id": "fit-ex-08",
+          "name": "Standing Lunge Stretch",
+          "description": "Come to standing, and spread your legs hip-width apart. Inhale, as you exhale take a big step forward. Bring the front leg to 90 degrees, lock your back knee and slowly squat down. Repeat this movement with the other leg.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id33-1.mp4",
+          "imageKey": "fitness/images/id33.jpg",
+          "previewImageKey": "fitness/images/id33-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-09",
+          "name": "Standing Heel Raise",
+          "description": "Inhale deeply and rise onto your tiptoe while your heels lift off from the floor. Touch your heels back to the floor as you exhale.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id6-1.mp4",
+          "imageKey": "fitness/images/id6.jpg",
+          "previewImageKey": "fitness/images/id6-large-4.jpg"
+        }
+      ]
+    },
+    {
+      "id": "fit-prog-04",
+      "title": "Core Focus",
+      "minutes": 3,
+      "durationSec": 192,
+      "provenance": "quitbuddy-export-1.4.0",
+      "exercises": [
+        {
+          "id": "fit-ex-10",
+          "name": "Pelvic Tilt",
+          "description": "Lie on your back and place your hands behind your lower back at your waist. Inhale and as you exhale, tighten your belly and roll your hips inward. Inhale, and return to your initial position. Remember, you must press into your lower back with your hands in this position!",
+          "reps": 12,
+          "videoKey": "fitness/videos/id5-1.mp4",
+          "imageKey": "fitness/images/id5.jpg",
+          "previewImageKey": "fitness/images/id5-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-11",
+          "name": "Basic Bridge",
+          "description": "Lie on your back and place the soles of your feet on the floor. Your feet should be hip distance apart. Inhale and as you exhale, slowly raise your hip upwards with the support of your feet. Inhale and then lower your hip slowly to the ground. You should make sure to keep your posture stable and your shoulders in contact with the floor in this movement.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id7-1.mp4",
+          "imageKey": "fitness/images/id7.jpg",
+          "previewImageKey": "fitness/images/id7-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-12",
+          "name": "Bird Dog",
+          "description": "Come into a crawling position. Your back should be straight and your neck should be neutral. Take a deep breath, then extend your left leg and right arm straight and synchronized in the opposite direction upwards. Keep your pelvis and shoulders in a neutral position. Exhale, and return to the initial position. Repeat the same movement for the right arm and left leg.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id15-1.mp4",
+          "imageKey": "fitness/images/id15.jpg",
+          "previewImageKey": "fitness/images/id15-large-4.jpg"
+        }
+      ]
+    },
+    {
+      "id": "fit-prog-05",
+      "title": "Full Body Reset",
+      "minutes": 5,
+      "durationSec": 324,
+      "provenance": "quitbuddy-export-1.4.0",
+      "exercises": [
+        {
+          "id": "fit-ex-13",
+          "name": "Wall Squat",
+          "description": "Lean your back against the wall and inhale. As you exhale, slowly squat down as if you were sitting on a chair. When your knees are at 90 degrees to the floor, go back to the initial position and repeat the movement.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id10.mp4",
+          "imageKey": "fitness/images/id10.jpg",
+          "previewImageKey": "fitness/images/id10-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-14",
+          "name": "Push Ups",
+          "description": "Lie facing down and place your hands at shoulder level. Then, come to the plank position. Inhale, and as you exhale, try to come down towards the floor with your arms bent at the elbows. As you inhale, return to the initial position.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id20-1.mp4",
+          "imageKey": "fitness/images/id20.jpg",
+          "previewImageKey": "fitness/images/id20-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-15",
+          "name": "Downward Dog",
+          "description": "Inhale while standing up and, as you exhale, slowly bend from the waist and bring your torso closer to your upper legs. Then, step by step, walk your hands forward on the floor and make an inverted V-shape. Then slowly step back with your hands and, return to the initial position, standing upright.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id27-1.mp4",
+          "imageKey": "fitness/images/id27.jpg",
+          "previewImageKey": "fitness/images/id27-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-16",
+          "name": "Sit-Up",
+          "description": "Lie on your back and put your hands on your chest. In this position, bend your knees and place the soles of your feet on the floor. Inhale, and as you exhale, bring your upper torso closer to your legs with support from your abdomen. As you exhale, return to the initial position. In this exercise, you need to focus on getting strength from your abdomen, not your neck.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id23-1.mp4",
+          "imageKey": "fitness/images/id23.jpg",
+          "previewImageKey": "fitness/images/id23-large-4.jpg"
+        },
+        {
+          "id": "fit-ex-17",
+          "name": "Child's Pose",
+          "description": "Come to a seated position on your knees and heels. Inhale and reach forward towards floor with your arms while lowering your torso to the ground. Place your hands shoulder-width apart on the floor. Keep your head in contact with the floor if possible. Feel your spine stretch in this position and exhale.",
+          "reps": 12,
+          "videoKey": "fitness/videos/id1-2.mp4",
+          "imageKey": "fitness/images/id1.jpg",
+          "previewImageKey": "fitness/images/id1-large-4.jpg"
+        }
+      ]
+    }
+  ],
+  "breathingTechniques": [
+    {
+      "id": "breath-calm-446",
+      "name": "Calm 4-4-6",
+      "description": "In for 4, hold for 4, out for 6. An everyday pattern for settling urges.",
+      "recommendedSets": 5,
+      "gongAsset": null,
+      "voiceKey": null,
+      "imageKey": null,
+      "provenance": "seed-original",
+      "phases": [
+        {
+          "label": "Breathe in",
+          "subtitle": "Inhale steadily through your nose",
+          "seconds": 4
+        },
+        {
+          "label": "Hold",
+          "subtitle": "Keep your shoulders soft",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe out slowly",
+          "subtitle": "Longer exhale to settle",
+          "seconds": 6
+        }
+      ]
+    },
+    {
+      "id": "breath-box-4444",
+      "name": "Box 4-4-4-4",
+      "description": "Equal sides, a steady pattern to refocus before a hard moment.",
+      "recommendedSets": 5,
+      "gongAsset": null,
+      "voiceKey": null,
+      "imageKey": null,
+      "provenance": "seed-original",
+      "phases": [
+        {
+          "label": "Breathe in",
+          "subtitle": "Steady nasal inhale",
+          "seconds": 4
+        },
+        {
+          "label": "Hold",
+          "subtitle": "Pause gently at the top",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe out",
+          "subtitle": "Even, unhurried exhale",
+          "seconds": 4
+        },
+        {
+          "label": "Hold, empty",
+          "subtitle": "Rest before the next breath",
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "id": "breath-sleep-478",
+      "name": "Sleep 4-7-8",
+      "description": "This breathing technique will help you relax and make it easier to fall asleep.",
+      "recommendedSets": 5,
+      "gongAsset": "audio/gongs/gong-478.mp3",
+      "voiceKey": "breathing/voices/english_4-7-8.mp3",
+      "imageKey": "breathing/images/4-7-8.png",
+      "provenance": "quitbuddy-export-1.4.0",
+      "phases": [
+        {
+          "label": "Breathe In",
+          "subtitle": "Breathe in through your nose",
+          "seconds": 4
+        },
+        {
+          "label": "Hold",
+          "subtitle": "",
+          "seconds": 7
+        },
+        {
+          "label": "Breathe Out",
+          "subtitle": "Breathe Out Slowly",
+          "seconds": 8
+        }
+      ]
+    },
+    {
+      "id": "breath-belly-46",
+      "name": "Belly 4-6",
+      "description": "You can practice this breathing technique before exercising. It will allow you to breathe more comfortably and efficiently during exercise and increase your awareness.",
+      "recommendedSets": 5,
+      "gongAsset": "audio/gongs/gong-diaphragm-refreshing.mp3",
+      "voiceKey": "breathing/voices/english_diaphragmatic.mp3",
+      "imageKey": "breathing/images/diaphragmatic.png",
+      "provenance": "quitbuddy-export-1.4.0",
+      "phases": [
+        {
+          "label": "Breathe in through your nose",
+          "subtitle": "Let your belly rise",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe Out",
+          "subtitle": "Breathe out slow and steadily",
+          "seconds": 6
+        }
+      ]
+    },
+    {
+      "id": "breath-nostril-calming",
+      "name": "Alternate Nostril",
+      "description": "This breathing technique balances the nervous system and helps you to calm down. It is an alternating breathing technique. It is important in this technique to start by breathing through the left nostril.",
+      "recommendedSets": 5,
+      "gongAsset": "audio/gongs/gong-notrill.mp3",
+      "voiceKey": "breathing/voices/english_nostril.mp3",
+      "imageKey": "breathing/images/nostrill.png",
+      "provenance": "quitbuddy-export-1.4.0",
+      "phases": [
+        {
+          "label": "Breathe In",
+          "subtitle": "Focus on your breath",
+          "seconds": 4
+        },
+        {
+          "label": "Hold",
+          "subtitle": "Close both nostrils",
+          "seconds": 1
+        },
+        {
+          "label": "Breathe Out",
+          "subtitle": "Focus on your breath",
+          "seconds": 6
+        },
+        {
+          "label": "Breathe In",
+          "subtitle": "Focus on your breath",
+          "seconds": 4
+        },
+        {
+          "label": "Hold",
+          "subtitle": "Close both nostrils",
+          "seconds": 1
+        },
+        {
+          "label": "Breathe Out",
+          "subtitle": "Focus on your breath",
+          "seconds": 6
+        }
+      ]
+    },
+    {
+      "id": "breath-pursed-48",
+      "name": "Pursed-Lip 4-8",
+      "description": "This breathing technique will help you get rid of negative thoughts and help you focus. When you notice that you are distracted, focus on your breathing again. Over time, you will notice that you focus more easily.",
+      "recommendedSets": 3,
+      "gongAsset": "audio/gongs/gong-pursedlips.mp3",
+      "voiceKey": "breathing/voices/english_pursedlips.mp3",
+      "imageKey": "breathing/images/pursedlips.png",
+      "provenance": "quitbuddy-export-1.4.0",
+      "phases": [
+        {
+          "label": "Breathe In",
+          "subtitle": "Take a deep breath in through your nose",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe Out",
+          "subtitle": "Breathe out through pursing your lips",
+          "seconds": 8
+        }
+      ]
+    },
+    {
+      "id": "breath-refresh-46",
+      "name": "Morning Refresh",
+      "description": "You can do this breathing technique when you wake up in the morning, when you feel tired during the day and want to increase your energy.",
+      "recommendedSets": 3,
+      "gongAsset": "audio/gongs/gong-diaphragm-refreshing.mp3",
+      "voiceKey": "breathing/voices/english_pursedlips.mp3",
+      "imageKey": "breathing/images/refreshing.png",
+      "provenance": "quitbuddy-export-1.4.0",
+      "phases": [
+        {
+          "label": "Breathe In",
+          "subtitle": "Breathe in through your right nostril",
+          "seconds": 4
+        },
+        {
+          "label": "Breathe Out",
+          "subtitle": "Breathe out through your left nostril",
+          "seconds": 6
+        }
+      ]
+    }
+  ],
+  "ambientTracks": [
+    {
+      "id": "amb-300",
+      "title": "Rain Sounds",
+      "audioKey": "ambient/audio/rainsound.mp3",
+      "imageKey": "ambient/images/rainsound.jpg",
+      "fallbackTone": "rain",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-302",
+      "title": "Spring Forest",
+      "audioKey": "ambient/audio/springforest.mp3",
+      "imageKey": "ambient/images/springforest.jpg",
+      "fallbackTone": "ambient",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-303",
+      "title": "Winter Wind",
+      "audioKey": "ambient/audio/winterwind.mp3",
+      "imageKey": "ambient/images/winterwind.jpg",
+      "fallbackTone": "ambient",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-304",
+      "title": "Lake Sound",
+      "audioKey": "ambient/audio/lakesound.mp3",
+      "imageKey": "ambient/images/lakesound.jpg",
+      "fallbackTone": "ambient",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-305",
+      "title": "Crackling Fire",
+      "audioKey": "ambient/audio/cracklingfire.mp3",
+      "imageKey": "ambient/images/cracklingfire.jpg",
+      "fallbackTone": "ambient",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-306",
+      "title": "River",
+      "audioKey": "ambient/audio/river.mp3",
+      "imageKey": "ambient/images/river.jpg",
+      "fallbackTone": "rain",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-307",
+      "title": "Noise Blocker",
+      "audioKey": "ambient/audio/noiseblocker.mp3",
+      "imageKey": "ambient/images/brownnoiseblocker.jpg",
+      "fallbackTone": "rain",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-309",
+      "title": "Ocean Waves",
+      "audioKey": "ambient/audio/oceanwaves.mp3",
+      "imageKey": "ambient/images/oceanwaves.jpg",
+      "fallbackTone": "rain",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-310",
+      "title": "Space Waves",
+      "audioKey": "ambient/audio/spacewaves.mp3",
+      "imageKey": "ambient/images/spacewaves.jpg",
+      "fallbackTone": "ambient",
+      "provenance": "quitbuddy-export-1.4.0"
+    },
+    {
+      "id": "amb-311",
+      "title": "Morning Birdsong",
+      "audioKey": "ambient/audio/birdsound.mp3",
+      "imageKey": "ambient/images/birdsound.jpg",
+      "fallbackTone": "ambient",
+      "provenance": "quitbuddy-export-1.4.0"
     }
   ]
 }

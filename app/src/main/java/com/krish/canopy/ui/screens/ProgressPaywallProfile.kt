@@ -66,9 +66,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,9 +87,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.krish.canopy.data.AppState
+import com.krish.canopy.data.CloudflarePackConfig
+import com.krish.canopy.data.MediaPackDownloader
+import com.krish.canopy.data.MediaPackStore
 import com.krish.canopy.data.Reminders
 import com.krish.canopy.domain.Logic
 import com.krish.canopy.ui.AppViewModel
+import kotlinx.coroutines.launch
 import com.krish.canopy.ui.theme.CanopyThemeChoice
 import com.krish.canopy.ui.Route
 import com.krish.canopy.ui.components.LifeTree
@@ -218,8 +224,13 @@ private fun PPrimaryButton(
 }
 
 @Composable
-private fun PSecondaryButton(text: String, icon: ImageVector? = null, onClick: () -> Unit) {
-    SecondaryButton(text, onClick, Modifier.fillMaxWidth(), true, icon)
+private fun PSecondaryButton(
+    text: String,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    SecondaryButton(text, onClick, Modifier.fillMaxWidth(), enabled, icon)
 }
 
 @Composable
@@ -1761,6 +1772,84 @@ fun ProfileScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        // Offline media packs (Cloudflare R2 optional downloads)
+        val mediaCatalog = remember(context) { MediaPackStore.loadCatalog(context) }
+        val packScope = rememberCoroutineScope()
+        var packRefreshTick by remember { mutableIntStateOf(0) }
+        var downloadingPackId by remember { mutableStateOf<String?>(null) }
+        var packProgressText by remember { mutableStateOf<String?>(null) }
+        var packStatusMsg by remember { mutableStateOf<String?>(null) }
+
+        if (mediaCatalog.packs.isNotEmpty()) {
+            PSection("Offline media packs")
+            PCard {
+                Text(
+                    if (CloudflarePackConfig.isConfigured) {
+                        "Download optional soundscapes, workout videos, voice guides, or the " +
+                            "printable detox workbook once and keep them offline on this phone."
+                    } else {
+                        "Lessons, breathing gongs, worksheets, starter blocker list, and workout " +
+                            "guides already live on this phone. Optional heavy media packs stay " +
+                            "off-device until Cloudflare R2 hosting is connected."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                mediaCatalog.packs.forEachIndexed { idx, pack ->
+                    val status = remember(pack.id, packRefreshTick) {
+                        MediaPackStore.packStatus(context, pack)
+                    }
+                    val isBusy = downloadingPackId == pack.id
+                    if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        MetricRow(
+                            pack.title,
+                            when {
+                                isBusy -> packProgressText ?: "Downloading…"
+                                status.isComplete -> "Saved offline (${MediaPackStore.formatBytes(status.downloadedBytes)})"
+                                status.hasAny -> "${status.downloadedFiles}/${status.totalFiles} files cached"
+                                else -> "${MediaPackStore.formatBytes(pack.totalBytes)} · ${pack.fileCount} files"
+                            },
+                            pack.description,
+                        )
+                        if (CloudflarePackConfig.isConfigured && !status.isComplete) {
+                            PSecondaryButton(
+                                if (isBusy) "Downloading…" else "Download pack (${MediaPackStore.formatBytes(pack.totalBytes)})",
+                                enabled = downloadingPackId == null,
+                            ) {
+                                downloadingPackId = pack.id
+                                packStatusMsg = null
+                                packScope.launch {
+                                    val res = MediaPackDownloader.downloadPack(context, pack) { done, total ->
+                                        packProgressText = "$done / $total files"
+                                    }
+                                    downloadingPackId = null
+                                    packProgressText = null
+                                    packRefreshTick++
+                                    packStatusMsg = if (res.isSuccess) {
+                                        "${pack.title} saved for offline use"
+                                    } else {
+                                        "Could not download ${pack.title}: ${res.exceptionOrNull()?.message ?: "network error"}"
+                                    }
+                                }
+                            }
+                        } else if (status.hasAny) {
+                            PSecondaryButton("Remove downloaded files") {
+                                MediaPackStore.deletePack(context, pack)
+                                packRefreshTick++
+                                packStatusMsg = "Removed ${pack.title} files from this phone"
+                            }
+                        }
+                    }
+                }
+                packStatusMsg?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
 

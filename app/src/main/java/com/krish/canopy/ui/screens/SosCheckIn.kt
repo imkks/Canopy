@@ -1862,7 +1862,9 @@ private fun TrendBlock(sessions: List<SosSession>, ground: Ground) {
 private val MoodWords = listOf("Rough", "Low", "Okay", "Good", "Great")
 
 private val EmotionOptions = listOf(
-    "Calm", "Proud", "Tired", "Anxious", "Bored", "Grateful", "Lonely", "Focused",
+    "Calm", "Relaxed", "Proud", "Grateful", "Motivated", "Focused",
+    "Tired", "Exhausted", "Anxious", "Stressed", "Bored", "Frustrated",
+    "Lonely", "Sad",
 )
 
 /** Same labels as the onboarding danger windows, so plans line up. */

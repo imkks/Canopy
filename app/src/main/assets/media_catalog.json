@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "quitbuddy-export-1.4.0",
+  "packs": [
+    {
+      "id": "ambient-sounds",
+      "title": "Nature Soundscapes",
+      "description": "10 real looping ambient audio tracks (rain, forest, fire, ocean, river, brown noise, birdsong) and cover art.",
+      "assets": [
+        {
+          "key": "ambient/audio/rainsound.mp3",
+          "bytes": 2813678,
+          "sha256": "e3200684a43b5da3ccaa071268cab05552a02f7da4e02cd7c35a13ad3c6e322d"
+        },
+        {
+          "key": "ambient/images/rainsound.jpg",
+          "bytes": 108410,
+          "sha256": "5f939e60f3e96224f8e777523a53554c854e21c329fdad27f4a6cf751ef64317"
+        },
+        {
+          "key": "ambient/audio/springforest.mp3",
+          "bytes": 2738618,
+          "sha256": "ad89ab64f13a332e2191694aa47decf2fa291d64c00b81ac687b8e2ec44d687d"
+        },
+        {
+          "key": "ambient/images/springforest.jpg",
+          "bytes": 63498,
+          "sha256": "5ef54f727d1f3688311d73dcbe4d73323521eb9e96c3463f185e3c1f3da86956"
+        },
+        {
+          "key": "ambient/audio/winterwind.mp3",
+          "bytes": 2672378,
+          "sha256": "4e69f5e02848f28111e98f7b94405278018f92341a569cbd3fb61c225fab1468"
+        },
+        {
+          "key": "ambient/images/winterwind.jpg",
+          "bytes": 85978,
+          "sha256": "a888a0f730dd4e43fd529d53e1ab1bd69c6f09ce3491716e5381072dd004853c"
+        },
+        {
+          "key": "ambient/audio/lakesound.mp3",
+          "bytes": 2848081,
+          "sha256": "4e3e7b3c23084fcf43b0c1818079022210216e7e07a773530cd77234053193d9"
+        },
+        {
+          "key": "ambient/images/lakesound.jpg",
+          "bytes": 87404,
+          "sha256": "432b044905967665ac2fd025207c3864fe715bf4f95ab397e947511f592b5c33"
+        },
+        {
+          "key": "ambient/audio/cracklingfire.mp3",
+          "bytes": 2666222,
+          "sha256": "7a53b51567e104200864abaac7bcb1e5859df32be41cd971ed79bd6d401f8ac7"
+        },
+        {
+          "key": "ambient/images/cracklingfire.jpg",
+          "bytes": 46022,
+          "sha256": "fdbb1460985c5d151585cd6cec95f583d992db483424384a102c49f503e7e742"
+        },
+        {
+          "key": "ambient/audio/river.mp3",
+          "bytes": 2817134,
+          "sha256": "addd74eb16e9e900b6cfd836d406cb42e418f5d7776885592c398d586f6e1750"
+        },
+        {
+          "key": "ambient/images/river.jpg",
+          "bytes": 185262,
+          "sha256": "757319427ac723a73c64ffccd87e27e2f60c8357d072d6255b715ca578fbebe1"
+        },
+        {
+          "key": "ambient/audio/noiseblocker.mp3",
+          "bytes": 2657132,
+          "sha256": "299f6ad96fa74ede2107968e45fbc91ab198fc198b36548e2bca152e753ce59b"
+        },
+        {
+          "key": "ambient/images/brownnoiseblocker.jpg",
+          "bytes": 83930,
+          "sha256": "8a350381a25d138afc0402a50f9968fe389aff086094b92ff1488a6365728bf6"
+        },
+        {
+          "key": "ambient/audio/oceanwaves.mp3",
+          "bytes": 2683898,
+          "sha256": "eab9d2dea2bcb1e76ae823c6ef494b718440eee0712c9fbb1b2de8d1e15fd7fb"
+        },
+        {
+          "key": "ambient/images/oceanwaves.jpg",
+          "bytes": 100348,
+          "sha256": "b11d1e79e1593c380ee084701bf64f969d578020489c1721f2798578d9d67c35"
+        },
+        {
+          "key": "ambient/audio/spacewaves.mp3",
+          "bytes": 2487968,
+          "sha256": "ed6c53f020ccfc8b228541236cca14277a9b72a8460612432b558d36d942d48c"
+        },
+        {
+          "key": "ambient/images/spacewaves.jpg",
+          "bytes": 75165,
+          "sha256": "c3cc9b0d43f4bd3cb878c25b1b3ddf6448d4e4e609ea976662c6685dddbc85ea"
+        },
+        {
+          "key": "ambient/audio/birdsound.mp3",
+          "bytes": 2750624,
+          "sha256": "5aa8b1915901d51708f561181342b6cc94c17616a305e951877aeaf0751b1c6e"
+        },
+        {
+          "key": "ambient/images/birdsound.jpg",
+          "bytes": 57318,
+          "sha256": "aeed05fa1ed9ff93d4b6a0ad83ff9ed3b5aafb575376493079c930d48f501bf5"
+        }
+      ],
+      "totalBytes": 28029068,
+      "fileCount": 20
+    },
+    {
+      "id": "breathing-voices",
+      "title": "Voice-Guided Breathing",
+      "description": "4 spoken English breathing voice guides and 5 technique illustrations (gongs already ship offline inside Canopy).",
+      "assets": [
+        {
+          "key": "breathing/voices/english_4-7-8.mp3",
+          "bytes": 465147,
+          "sha256": "5bb719130d9d13b9220e94a9ecd130f8e96e0b3266afd2a0479f64ddc14e1aa7"
+        },
+        {
+          "key": "breathing/voices/english_diaphragmatic.mp3",
+          "bytes": 249147,
+          "sha256": "e5270c52426eed77541399f55978e599ee4e1350021db7ca74e51787efbaf49a"
+        },
+        {
+          "key": "breathing/voices/english_nostril.mp3",
+          "bytes": 537147,
+          "sha256": "2c562f4322b682108e0e60ddbe33508d3a0d4ba9ba25a364424d3a5f15c22e74"
+        },
+        {
+          "key": "breathing/voices/english_pursedlips.mp3",
+          "bytes": 296955,
+          "sha256": "8d8379c75aaa1290b5aae639bb83fa9bcfe6b8cc8960607ef918a5a66a1ca7d3"
+        },
+        {
+          "key": "breathing/images/4-7-8.png",
+          "bytes": 19029,
+          "sha256": "549be616f5d8ffcf4e98489bf4c0b1c9404e5ecdec9f7fd22f4e9719f377db4f"
+        },
+        {
+          "key": "breathing/images/diaphragmatic.png",
+          "bytes": 17382,
+          "sha256": "3bee688833d8ab865c3957756210b6d07399db0b6d9ee01063cb8ac8bae2427b"
+        },
+        {
+          "key": "breathing/images/nostrill.png",
+          "bytes": 17388,
+          "sha256": "44349a0624e4f7144d556d856ae3feaf430bac75f73f08570dbc786990fd1745"
+        },
+        {
+          "key": "breathing/images/pursedlips.png",
+          "bytes": 16191,
+          "sha256": "b9214c918debe23abf3f41256740b14d43e92c289358c5a44399080d1c68ac85"
+        },
+        {
+          "key": "breathing/images/refreshing.png",
+          "bytes": 17058,
+          "sha256": "a0d1f082d3e21dd35e7f0e48ac4ff3319e3a19377b3b9075cf73aa85f34ea9d7"
+        }
+      ],
+      "totalBytes": 1635444,
+      "fileCount": 9
+    },
+    {
+      "id": "fitness-videos",
+      "title": "Workout Video Demos",
+      "description": "15 looping bodyweight exercise demonstration videos and 29 thumbnails for all 5 movement programs.",
+      "assets": [
+        {
+          "key": "fitness/videos/id1-2.mp4",
+          "bytes": 7554592,
+          "sha256": "93684c89a5746fdcf65d8552ede2b66409a5a0d0aa0356169584450718783ed3"
+        },
+        {
+          "key": "fitness/videos/id10.mp4",
+          "bytes": 6401201,
+          "sha256": "fba70ec192e9685f30ff2e5139ca7cff0acda208ffee183844ac6440de94c27f"
+        },
+        {
+          "key": "fitness/videos/id12-1.mp4",
+          "bytes": 4452616,
+          "sha256": "b51ea8507b4d69ee39092577e00d4766b1dd92d5a2c2c6df8fccb8186adb9658"
+        },
+        {
+          "key": "fitness/videos/id15-1.mp4",
+          "bytes": 8202487,
+          "sha256": "02f3fa0d8d2c6b890b16b16e7d288aab32462c63d045d734fc3cc13b802a163d"
+        },
+        {
+          "key": "fitness/videos/id17-1.mp4",
+          "bytes": 5002045,
+          "sha256": "73ec3bae14882b257cbbf313eed8e6c56ebd0ee639f7abe6968b507a34e483da"
+        },
+        {
+          "key": "fitness/videos/id2-1.mp4",
+          "bytes": 5393687,
+          "sha256": "984659b0f6f3122aed7ed7366fc1098dc075f217ddba86c9be5ffbf55649b00d"
+        },
+        {
+          "key": "fitness/videos/id20-1.mp4",
+          "bytes": 3194840,
+          "sha256": "013a4ee3b92182c5fd63413a069bb73f4320586e6d33b6b362643acba342c0c5"
+        },
+        {
+          "key": "fitness/videos/id23-1.mp4",
+          "bytes": 3124172,
+          "sha256": "8857d2172dde20c4c7b14bb626de2c93381b7c4a490566132a0c9bba9ebf691c"
+        },
+        {
+          "key": "fitness/videos/id27-1.mp4",
+          "bytes": 6665307,
+          "sha256": "6625282a1ed52dcdb9e54de23ae44e2643adaa153f5b9e88274ec025323eac8b"
+        },
+        {
+          "key": "fitness/videos/id28-1.mp4",
+          "bytes": 13097218,
+          "sha256": "7cfdd5b28a78d6721609c53af094e970e2a5197b644c3ccd123e7c89945431a9"
+        },
+        {
+          "key": "fitness/videos/id33-1.mp4",
+          "bytes": 4653432,
+          "sha256": "7f038728764747ffcc3b11cb94ed9901ba4635027b0f33df22a9ff59e9e4cb52"
+        },
+        {
+          "key": "fitness/videos/id4-1.mp4",
+          "bytes": 5783984,
+          "sha256": "4bd614f65aa6820238eca1d37bf9896a3c635f4660db316b5f8c2c5ff28e9843"
+        },
+        {
+          "key": "fitness/videos/id5-1.mp4",
+          "bytes": 3590880,
+          "sha256": "688e30b5ba009be290868d4e8e924e98c814340c1beea7604422ed1af00ac549"
+        },
+        {
+          "key": "fitness/videos/id6-1.mp4",
+          "bytes": 2759393,
+          "sha256": "0bbaed5e605d4783d5262f7f6af24f465f317aeff42496509a65dd19317aebcb"
+        },
+        {
+          "key": "fitness/videos/id7-1.mp4",
+          "bytes": 4196098,
+          "sha256": "2ee74f5f35b3a555386015b6b7145c1a5385e72a7fd8edb16831ce5108de2305"
+        },
+        {
+          "key": "fitness/images/id1-large-4.jpg",
+          "bytes": 39392,
+          "sha256": "e6a58ce7e0faa4ebbf8e2f962c9c9a9613afe88785893b1d07aaf9a0d4b5849f"
+        },
+        {
+          "key": "fitness/images/id1.jpg",
+          "bytes": 23255,
+          "sha256": "df775cde726192ba2b5a11942ab07ebf7ccf57f6771fc82583f08d9886c1c8d6"
+        },
+        {
+          "key": "fitness/images/id10-large-4.jpg",
+          "bytes": 37043,
+          "sha256": "947aa3acae7fd5aa0fb8c63e271198cee087f4a70f03bc237e4beb04b265b731"
+        },
+        {
+          "key": "fitness/images/id10.jpg",
+          "bytes": 26464,
+          "sha256": "4ef4806a2712a97e69766feb46157ea60c6eb6d3b507eaa348a83062356e1fea"
+        },
+        {
+          "key": "fitness/images/id12-large-4.jpg",
+          "bytes": 39117,
+          "sha256": "161cf16cfdcd1073412ce3e87e32790d5cf97191c28a0ff566416a83029e5f45"
+        },
+        {
+          "key": "fitness/images/id12.jpg",
+          "bytes": 23799,
+          "sha256": "31ce57f943b0be3c74c8411f19f021682e2a612e75b62ec8b887be8fe1f390b1"
+        },
+        {
+          "key": "fitness/images/id15-large-4.jpg",
+          "bytes": 42014,
+          "sha256": "2dce6231601557053b60438942d55fd23cc1aeda66650f1659dde765fd983098"
+        },
+        {
+          "key": "fitness/images/id15.jpg",
+          "bytes": 24988,
+          "sha256": "1475951b948dc046335dbc8815fd557ce07029d0c978892b114ceea004be000f"
+        },
+        {
+          "key": "fitness/images/id17-large-4.jpg",
+          "bytes": 42401,
+          "sha256": "dc0b75d28c244606d5599220bce13431e2cdfefde90c3d76e973c44c48edef15"
+        },
+        {
+          "key": "fitness/images/id17.jpg",
+          "bytes": 23794,
+          "sha256": "ac656d3b2b1af555253f96d1e9e18abd564ac591ad3023895bc115bcd3b98fd3"
+        },
+        {
+          "key": "fitness/images/id2-large-4.jpg",
+          "bytes": 43502,
+          "sha256": "5631e43c07087a1a4c4beccaa2ede111331edd1492d20fe8d7add2b8babb1b05"
+        },
+        {
+          "key": "fitness/images/id2.jpg",
+          "bytes": 25950,
+          "sha256": "08a688a862868911e0cfd65c57446931eec4cbee76c9da865683f43698bff03b"
+        },
+        {
+          "key": "fitness/images/id20-large-4.jpg",
+          "bytes": 42206,
+          "sha256": "445d31c594a17e701e25186551501d8cb5caacbd5622df7616c4ee75bd7aa6ad"
+        },
+        {
+          "key": "fitness/images/id20.jpg",
+          "bytes": 23937,
+          "sha256": "1a49f13906df0ed95d86d0f76688df9cdc1b2f4a194eacad7a341053f097a2a4"
+        },
+        {
+          "key": "fitness/images/id23-large-4.jpg",
+          "bytes": 39017,
+          "sha256": "aef5bade501de01dedd7bb4c703bb855e439fd41f9e7288af0fbdfc586a093e3"
+        },
+        {
+          "key": "fitness/images/id23.jpg",
+          "bytes": 23414,
+          "sha256": "3d9a8874ee1173dac5ea2b9484935620b4820419534b49af1d9db30d0916c2e2"
+        },
+        {
+          "key": "fitness/images/id27-large-4.jpg",
+          "bytes": 38899,
+          "sha256": "15601e4d293328dae02663bd34ec1a2978afe4ac566c88db91340aeaf90cca49"
+        },
+        {
+          "key": "fitness/images/id27.jpg",
+          "bytes": 23030,
+          "sha256": "1ce35412b308361bbb79429b39c2c1506d1c158f6d15632ff2517751daf4ec25"
+        },
+        {
+          "key": "fitness/images/id28.jpg",
+          "bytes": 24880,
+          "sha256": "2b8c332db4abfea97e746d4b067926e0bc6284e103b7779d139e2b1117533c22"
+        },
+        {
+          "key": "fitness/images/id33-large-4.jpg",
+          "bytes": 37961,
+          "sha256": "5e632775994b9092f2cef8aff5d933d9f05ae46f3137e9ede862645fb2ae323d"
+        },
+        {
+          "key": "fitness/images/id33.jpg",
+          "bytes": 23978,
+          "sha256": "cf20f4555dcfbc8669b7b79cd9621805a597f2b33e44e976f277c436e718d451"
+        },
+        {
+          "key": "fitness/images/id4-large-4.jpg",
+          "bytes": 38760,
+          "sha256": "01aea1a06aaf7e809627c1a71ae2dca31579787c9bfd0df5fb6dc4503bb64954"
+        },
+        {
+          "key": "fitness/images/id4.jpg",
+          "bytes": 23167,
+          "sha256": "e9a13a2b611620298bcf384976233f8b5924f3e4e2c22fa2f074b80777e7b185"
+        },
+        {
+          "key": "fitness/images/id5-large-4.jpg",
+          "bytes": 37218,
+          "sha256": "87bf0779e8b3bdbee3d87f0b755469864d3c653ffa9b69fdaf35a4ef1ca08318"
+        },
+        {
+          "key": "fitness/images/id5.jpg",
+          "bytes": 22075,
+          "sha256": "e1b34dc5c2096bbdfcc0f414df3424d5396e053423cc26f32d76a1bcb29c6848"
+        },
+        {
+          "key": "fitness/images/id6-large-4.jpg",
+          "bytes": 40612,
+          "sha256": "b6b89f077bf27a87792688409c4388d6b94bbd643ee4666cc086398654b52b9c"
+        },
+        {
+          "key": "fitness/images/id6.jpg",
+          "bytes": 24036,
+          "sha256": "74e8ffa8bd0b5bd1a2ca3e374315ac77d51dcb0ea97507a1554eb80f29e2e402"
+        },
+        {
+          "key": "fitness/images/id7-large-4.jpg",
+          "bytes": 39041,
+          "sha256": "0ff63334e4f56ab9ccb08f07047bdcad270181ced2301a575ab2d6b6df667afc"
+        },
+        {
+          "key": "fitness/images/id7.jpg",
+          "bytes": 23442,
+          "sha256": "5afd95afd9fecf07be1a5783a1858cbe6d216d09b058ab8f0bdb3fc44eb98b6c"
+        }
+      ],
+      "totalBytes": 84989344,
+      "fileCount": 44
+    },
+    {
+      "id": "detox-pdf",
+      "title": "30-Day Detox Printable PDF",
+      "description": "Printable 45-page 30-Day Dopamine Detox checklist and daily log workbook.",
+      "assets": [
+        {
+          "key": "docs/dopamine-detox.pdf",
+          "bytes": 3196728,
+          "sha256": "437393775722925d0745560310b48548f0aa4af00f83a87d205280b438179a94"
+        }
+      ],
+      "totalBytes": 3196728,
+      "fileCount": 1
+    }
+  ]
+}

@@ -130,6 +130,52 @@ data class Course(
     val sessions: List<CourseSession> = emptyList(),
 )
 
+data class FitnessExercise(
+    val id: String,
+    val name: String,
+    val description: String = "",
+    val reps: Int = 12,
+    val videoKey: String? = null,
+    val imageKey: String? = null,
+    val previewImageKey: String? = null,
+)
+
+data class FitnessProgram(
+    val id: String,
+    val title: String,
+    val minutes: Int = 3,
+    val durationSec: Int = 180,
+    val provenance: String = "seed-original",
+    val exercises: List<FitnessExercise> = emptyList(),
+)
+
+data class BreathingPhase(
+    val label: String,
+    val subtitle: String = "",
+    val seconds: Int = 4,
+)
+
+data class BreathingTechnique(
+    val id: String,
+    val name: String,
+    val description: String = "",
+    val recommendedSets: Int = 5,
+    val gongAsset: String? = null,
+    val voiceKey: String? = null,
+    val imageKey: String? = null,
+    val provenance: String = "seed-original",
+    val phases: List<BreathingPhase> = emptyList(),
+)
+
+data class AmbientTrack(
+    val id: String,
+    val title: String,
+    val audioKey: String,
+    val imageKey: String? = null,
+    val fallbackTone: String = "ambient",
+    val provenance: String = "seed-original",
+)
+
 data class ContentPack(
     val exercises: List<Exercise> = emptyList(),
     val affirmations: List<Affirmation> = emptyList(),
@@ -137,6 +183,10 @@ data class ContentPack(
     val worksheets: List<Worksheet> = emptyList(),
     val courses: List<Course> = emptyList(),
     val ebookChapters: List<Lesson> = emptyList(),
+    val starterBlockedSites: List<String> = emptyList(),
+    val fitnessPrograms: List<FitnessProgram> = emptyList(),
+    val breathingTechniques: List<BreathingTechnique> = emptyList(),
+    val ambientTracks: List<AmbientTrack> = emptyList(),
 )
 
 data class AppState(
