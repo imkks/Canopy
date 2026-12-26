@@ -16,7 +16,9 @@ import com.krish.canopy.ui.components.lifeTreeStageName
 import com.krish.canopy.widget.CanopyWidgetProvider
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import com.krish.canopy.ui.theme.CanopyThemeChoice
 import kotlinx.coroutines.launch
 
 /**
@@ -29,6 +31,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: CanopyRepository = CanopyRepository.create(application)
 
     val state: StateFlow<AppState> = repository.state
+
+    // v3 theme choice, persisted in prefs (not Room: it is a device
+    // preference, not user data, and survives delete-all by design).
+    private val themePrefs = application.getSharedPreferences("canopy_theme", android.content.Context.MODE_PRIVATE)
+    private val _themeChoice = MutableStateFlow(
+        CanopyThemeChoice.fromStorageKey(themePrefs.getString("theme_key", null))
+    )
+    val themeChoice: StateFlow<CanopyThemeChoice> = _themeChoice
+    fun setThemeChoice(choice: CanopyThemeChoice) {
+        _themeChoice.value = choice
+        themePrefs.edit().putString("theme_key", choice.storageKey).apply()
+    }
 
     init {
         // v2 paywall OFF: force-unlock any state persisted by v1.

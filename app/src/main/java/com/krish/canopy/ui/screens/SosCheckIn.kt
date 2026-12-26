@@ -1,38 +1,43 @@
 package com.krish.canopy.ui.screens
 
 /*
- * Lane Onboarding/Today/SOS — Canopy v2.
+ * Lane C — Canopy v3 unslop: SOS + Check-in hero flows.
+ * Audit: kotlin-app/UNSLOP-AUDIT-lane-c.md
+ * Method: unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
  *
- * SOS "Ride the Urge": 6 steps + celebration, works standalone (widget /
- * QS tile / notification deep-link land here; entry points are the shell's).
- * Upgrades: ambient placeholder tone toggle, post-SOS reflection saved to
- * journal via upsertJournal, intensity trend from past sessions.
- * Check-in: danger-window when/why/where + urge strength. Notification
- * permission timing is the shell's job (ask after first check-in); this
- * screen only points at Profile reminders after saving.
+ * SOS is a single-breath gesture flow: one decision per stage, minimal
+ * words, primary action pinned in the thumb zone, content directly on the
+ * ground with hairlines — no cards in this file. The signature is the
+ * breath ring: one ring that expands/contracts with the phase, tap to
+ * pause, haptics marking inhale/hold/exhale. The same ring recurs as the
+ * intensity-scale thumb and the radio mark, so the whole flow is one motif.
  *
- * Persistence notes (no schema change available to this lane):
- *  - SosSession has no note/action/reflection fields, so the reflection is
- *    saved as a JournalEntry carrying trigger, intensities, outcome,
- *    chosen action and the in-flow note.
- *  - CheckIn has no urge-strength/where fields, so they are encoded as a
- *    "[Urge 7/10 · In bed]" prefix on note and parsed back on edit.
- *    Coordinator: real fields would replace both encodings.
- *  - Outcome strings: "rode_out" | "struggling" | "slipped" (Logic.isWin
- *    and AppViewModel both recognise "rode_out"; wins also count "rode").
+ * Check-in is a 10-second ritual: mood word-scale, emotion chips, tempted
+ * as two tap words; when/why/where + urge scale only if tempted; saved
+ * state ends on a concrete tomorrow hook built from the answers.
+ *
+ * All colour comes from MaterialTheme.colorScheme roles and all type from
+ * MaterialTheme.typography, so the theme retune and dark mode reach these
+ * screens. SOS night stages sit on inverseSurface; day stages and
+ * check-in on background.
+ *
+ * Persistence notes (unchanged from v2, no schema change in this lane):
+ *  - Reflection is saved as a JournalEntry (SosSession has no note fields).
+ *  - Check-in urge/where are encoded as a "[Urge 7/10 · In bed]" note
+ *    prefix and parsed back on edit.
+ *  - Outcome strings: "rode_out" | "struggling" | "slipped".
  *  - Ambient sound is a generated placeholder tone, labelled as such.
- *    The audio lane's player should replace AmbientTonePlayer.
  */
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,51 +59,32 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.SentimentDissatisfied
-import androidx.compose.material.icons.filled.SentimentNeutral
-import androidx.compose.material.icons.filled.SentimentSatisfied
-import androidx.compose.material.icons.filled.SentimentVeryDissatisfied
-import androidx.compose.material.icons.filled.SentimentVerySatisfied
-import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -106,17 +92,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.krish.canopy.data.AppState
 import com.krish.canopy.data.CheckIn
 import com.krish.canopy.data.JournalEntry
@@ -124,24 +113,11 @@ import com.krish.canopy.data.SosSession
 import com.krish.canopy.domain.Logic
 import com.krish.canopy.ui.AppViewModel
 import com.krish.canopy.ui.Route
-import com.krish.canopy.ui.components.CanopyCard
 import com.krish.canopy.ui.components.LifeTree
 import com.krish.canopy.ui.components.PrimaryButton
-import com.krish.canopy.ui.components.SecondaryButton
-import com.krish.canopy.ui.theme.Amber
-import com.krish.canopy.ui.theme.BorderWarm
-import com.krish.canopy.ui.theme.Cream
-import com.krish.canopy.ui.theme.CreamDeep
-import com.krish.canopy.ui.theme.Forest
-import com.krish.canopy.ui.theme.Ink
-import com.krish.canopy.ui.theme.Muted
-import com.krish.canopy.ui.theme.OnDark
-import com.krish.canopy.ui.theme.OnDarkMuted
-import com.krish.canopy.ui.theme.SurfaceWarm
-import com.krish.canopy.ui.theme.Teal700
-import com.krish.canopy.ui.theme.Teal850
 import java.util.UUID
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
@@ -183,18 +159,12 @@ private fun buildSosSession(
     durationSec = durationSec,
 )
 
-private fun AppState.reasonsOrDefault(): List<String> =
+/** The user's own reasons only — never invented defaults (UNSLOP rule 3). */
+private fun AppState.ownReasons(): List<String> =
     profile.reasons
         .filterNot { it.startsWith("Plan:") }
         .map { it.trim() }
         .filter { it.isNotEmpty() }
-        .ifEmpty {
-            listOf(
-                "Be present for the people I love",
-                "Reclaim my mornings and focus",
-                "Prove to myself I can finish hard things",
-            )
-        }
 
 private fun AppState.sosWins(): Int =
     sosSessions.count { it.outcome == "rode" || it.outcome == "rode_out" }
@@ -208,7 +178,7 @@ private fun AppState.streak(): Int =
 
 /**
  * Looping soft generated tone (196 Hz + 294 Hz, low volume) standing in
- * for real ambient audio. Placeholder only — the audio lane replaces this.
+ * for real ambient audio. Placeholder only.
  */
 private class AmbientTonePlayer {
     private var track: AudioTrack? = null
@@ -267,131 +237,251 @@ private class AmbientTonePlayer {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Ground: every colour is a colorScheme role, resolved for night/day stages
+// ---------------------------------------------------------------------------
+
+private data class Ground(
+    val bg: Color,
+    val fg: Color,
+    val muted: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val hairline: Color,
+    val fieldBg: Color,
+)
+
+/** Night = SOS stages 1–3 + outcome; day = SOS stages 4–6 + check-in. */
 @Composable
-private fun AmbientToggle(on: Boolean, onToggle: (Boolean) -> Unit, onDark: Boolean) {
+private fun ground(night: Boolean): Ground {
+    val s = MaterialTheme.colorScheme
+    return if (night) {
+        Ground(
+            bg = s.inverseSurface,
+            fg = s.inverseOnSurface,
+            muted = s.inverseOnSurface.copy(alpha = 0.72f),
+            accent = s.inversePrimary,
+            onAccent = s.inverseSurface,
+            hairline = s.inverseOnSurface.copy(alpha = 0.18f),
+            fieldBg = s.inverseSurface,
+        )
+    } else {
+        Ground(
+            bg = s.background,
+            fg = s.onBackground,
+            muted = s.onSurfaceVariant,
+            accent = s.secondary,
+            onAccent = s.onSecondary,
+            hairline = s.outlineVariant,
+            fieldBg = s.surface,
+        )
+    }
+}
+
+/**
+ * One stage: quiet top bar, scrolling content on the ground, primary
+ * action pinned in the bottom thumb zone. No card anywhere.
+ */
+@Composable
+private fun Stage(
+    ground: Ground,
+    top: @Composable () -> Unit,
+    bottom: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ground.bg),
+    ) {
+        Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp)) {
+            top()
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            content = content,
+        )
+        Column(
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            content = bottom,
+        )
+    }
+}
+
+@Composable
+private fun Eyebrow(
+    text: String,
+    ground: Ground,
+    accent: Boolean = false,
+    centered: Boolean = false,
+) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = if (accent) ground.accent else ground.muted,
+        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** Stage headline: serif display, the words are the design. */
+@Composable
+private fun Headline(text: String, ground: Ground, centered: Boolean = false) {
+    Text(
+        text,
+        style = MaterialTheme.typography.displayMedium,
+        color = ground.fg,
+        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun BodyLine(text: String, ground: Ground, centered: Boolean = false) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = ground.muted,
+        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun Hairline(ground: Ground) {
+    HorizontalDivider(color = ground.hairline, thickness = 1.dp)
+}
+
+/** Subordinate action: plain words, full-width 52dp target, no container. */
+@Composable
+private fun QuietAction(text: String, ground: Ground, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button) { onClick() }
+            .semantics { contentDescription = text }
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium,
+            color = ground.muted,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Outlined action in ground colours (for night stages, where the shared
+ *  SecondaryButton's onSurface ink would vanish). */
+@Composable
+private fun OutlineAction(text: String, ground: Ground, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, ground.hairline, RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button) { onClick() }
+            .semantics { contentDescription = text }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium,
+            color = ground.fg,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Top bar: back/exit on the left, step count on the right, hairline
+ *  segments below. Replaces v2's pill dots. */
+@Composable
+private fun SosTopBar(step: Int, ground: Ground, onBack: (() -> Unit)?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            if (on) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff,
-            contentDescription = null,
-            tint = if (onDark) Amber else Teal700,
-            modifier = Modifier.size(22.dp),
+        if (onBack != null) {
+            Row(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button) { onBack() }
+                    .semantics {
+                        contentDescription =
+                            if (step == 1) "Close SOS" else "Back to previous step"
+                    }
+                    .padding(end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    if (step == 1) Icons.Filled.Close
+                    else Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                    tint = ground.muted,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (step == 1) "Close" else "Back",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ground.muted,
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Text(
+            if (step in 1..6) "$step / 6" else "Done",
+            style = MaterialTheme.typography.labelMedium,
+            color = ground.muted,
+            modifier = Modifier.semantics {
+                contentDescription =
+                    if (step in 1..6) "SOS step $step of 6" else "SOS complete"
+            },
         )
-        Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                "Ambient sound",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (onDark) OnDark else Ink,
-            )
-            Text(
-                "Placeholder soft tone in this build — real ambient tracks come with the audio pack.",
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-                color = if (onDark) OnDarkMuted else Muted,
+    }
+    Spacer(Modifier.height(4.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (i in 1..6) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(2.dp)
+                    .background(
+                        when {
+                            step > 6 || i < step -> ground.muted
+                            i == step -> ground.accent
+                            else -> ground.hairline
+                        }
+                    ),
             )
         }
-        Switch(
-            checked = on,
-            onCheckedChange = onToggle,
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .semantics {
-                    contentDescription =
-                        "Ambient placeholder tone, " + if (on) "on" else "off"
-                },
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Forest,
-                checkedTrackColor = Amber,
-                uncheckedThumbColor = SurfaceWarm,
-                uncheckedTrackColor = if (onDark) Teal850 else CreamDeep,
-            ),
-        )
     }
 }
 
-// ---------------------------------------------------------------------------
-// Private building blocks
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun Eyebrow(text: String, color: Color = Teal700) {
-    Text(
-        text.uppercase(),
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.6.sp,
-        color = color,
-    )
-}
-
-@Composable
-private fun SosGhostBtn(text: String, onDark: Boolean = false, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .semantics { contentDescription = text },
-        shape = RoundedCornerShape(14.dp),
-    ) {
-        Text(
-            text,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (onDark) OnDark else Teal700,
-        )
-    }
-}
-
-@Composable
-private fun DarkCard(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Teal850)
-            .border(1.dp, OnDarkMuted.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = content,
-    )
-}
-
-@Composable
-private fun BackRow(label: String, onBack: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button) { onBack() }
-            .semantics { contentDescription = "Back. $label" }
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = null,
-            tint = Teal700,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Muted)
-    }
-}
-
+/** Selectable word chips — only where the options are concrete. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChipGroup(
+private fun ChipFlow(
     options: List<String>,
     isSelected: (String) -> Boolean,
     onToggle: (String) -> Unit,
-    onDark: Boolean = false,
+    ground: Ground,
     groupDescription: String,
+    multiSelect: Boolean = false,
 ) {
     FlowRow(
         modifier = Modifier
@@ -405,28 +495,20 @@ private fun ChipGroup(
             Box(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(
-                        when {
-                            selected -> Amber
-                            onDark -> Forest
-                            else -> Cream
-                        }
-                    )
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (selected) ground.accent else Color.Transparent)
                     .border(
-                        width = 1.dp,
-                        color = when {
-                            selected -> Amber
-                            onDark -> OnDarkMuted.copy(alpha = 0.4f)
-                            else -> BorderWarm
-                        },
-                        shape = RoundedCornerShape(50),
+                        1.dp,
+                        if (selected) ground.accent else ground.hairline,
+                        RoundedCornerShape(10.dp),
                     )
-                    .clickable(role = Role.Checkbox) { onToggle(option) }
+                    .clickable(
+                        role = if (multiSelect) Role.Checkbox else Role.RadioButton,
+                    ) { onToggle(option) }
                     .semantics {
                         this.selected = selected
                         contentDescription =
-                            option + if (selected) ", selected" else ", not selected"
+                            option + if (selected) ", selected" else ""
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
@@ -436,20 +518,15 @@ private fun ChipGroup(
                         Icon(
                             Icons.Filled.Check,
                             contentDescription = null,
-                            tint = Forest,
-                            modifier = Modifier.size(16.dp),
+                            tint = ground.onAccent,
+                            modifier = Modifier.size(20.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                     }
                     Text(
                         option,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = when {
-                            selected -> Forest
-                            onDark -> OnDark
-                            else -> Ink
-                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) ground.onAccent else ground.fg,
                     )
                 }
             }
@@ -457,56 +534,27 @@ private fun ChipGroup(
     }
 }
 
+/** The ring mark: radio/selected indicator echoing the breath ring. */
 @Composable
-private fun IntensitySlider(
-    label: String,
-    value: Int,
-    onValueChange: (Int) -> Unit,
-    onDark: Boolean,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                label,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (onDark) OnDark else Ink,
-            )
-            Text("$value/10", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Amber)
-        }
-        Text(
-            intensityWords(value),
-            fontSize = 14.sp,
-            color = if (onDark) OnDarkMuted else Muted,
-        )
-        Slider(
-            value = value.toFloat(),
-            onValueChange = { onValueChange(it.roundToInt().coerceIn(0, 10)) },
-            valueRange = 0f..10f,
-            steps = 9,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .semantics {
-                    contentDescription =
-                        "$label, $value out of 10, ${intensityWords(value)}"
-                },
-            colors = SliderDefaults.colors(
-                thumbColor = Amber,
-                activeTrackColor = Amber,
-                inactiveTrackColor = if (onDark) Teal850 else CreamDeep,
+private fun RingMark(selected: Boolean, ground: Ground) {
+    Box(
+        modifier = Modifier
+            .size(24.dp)
+            .clip(CircleShape)
+            .border(
+                width = if (selected) 2.dp else 1.5.dp,
+                color = if (selected) ground.accent else ground.hairline,
+                shape = CircleShape,
             ),
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text("Barely there", fontSize = 12.sp, color = if (onDark) OnDarkMuted else Muted)
-            Text("Overwhelming", fontSize = 12.sp, color = if (onDark) OnDarkMuted else Muted)
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .clip(CircleShape)
+                    .background(ground.accent),
+            )
         }
     }
 }
@@ -514,24 +562,179 @@ private fun IntensitySlider(
 private fun intensityWords(value: Int): String = when (value) {
     0 -> "Gone, for now"
     1, 2 -> "A whisper"
-    3, 4 -> "Present, but manageable"
-    5, 6 -> "Strong — and still survivable"
-    7, 8 -> "Very strong. Stay with me."
-    else -> "Overwhelming. One breath at a time."
+    3, 4 -> "There, manageable"
+    5, 6 -> "Strong"
+    7, 8 -> "Very strong"
+    else -> "Overwhelming"
 }
 
-private fun formatClock(totalSeconds: Int): String {
-    val safe = totalSeconds.coerceAtLeast(0)
-    return "${safe / 60}:${(safe % 60).toString().padStart(2, '0')}"
+/**
+ * Intensity as a simple scale: big serif numeral, tap/drag tick line,
+ * ring thumb, one haptic tick per integer. Full slider semantics for
+ * TalkBack (setProgress), 64dp tall target.
+ */
+@Composable
+private fun IntensityScale(
+    label: String,
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    ground: Ground,
+) {
+    val haptics = LocalHapticFeedback.current
+    val currentValue by rememberUpdatedState(value)
+    val currentOnChange by rememberUpdatedState(onValueChange)
+
+    fun updateFromX(x: Float, widthPx: Int, padPx: Float) {
+        val usable = widthPx - padPx * 2
+        if (usable <= 0f) return
+        val next = (((x - padPx) / usable) * 10f).roundToInt().coerceIn(0, 10)
+        if (next != currentValue) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            currentOnChange(next)
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Text(
+                "$value",
+                style = MaterialTheme.typography.displayMedium,
+                color = ground.fg,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ground.fg,
+                )
+                Text(
+                    intensityWords(value),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ground.muted,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                "/ 10",
+                style = MaterialTheme.typography.labelMedium,
+                color = ground.muted,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .semantics {
+                    contentDescription =
+                        "$label, $value out of 10, ${intensityWords(value)}. " +
+                            "Swipe up or down to change."
+                    progressBarRangeInfo =
+                        ProgressBarRangeInfo(value.toFloat(), 0f..10f)
+                    setProgress { target ->
+                        val next = target.roundToInt().coerceIn(0, 10)
+                        if (next != currentValue) {
+                            haptics.performHapticFeedback(
+                                HapticFeedbackType.TextHandleMove
+                            )
+                            currentOnChange(next)
+                        }
+                        true
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        updateFromX(offset.x, size.width, 16.dp.toPx())
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures { change, _ ->
+                        updateFromX(change.position.x, size.width, 16.dp.toPx())
+                        change.consume()
+                    }
+                },
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val pad = 16.dp.toPx()
+                val usable = size.width - pad * 2
+                val midY = size.height / 2f
+                fun xFor(v: Int) = pad + usable * (v / 10f)
+                // Track + ticks.
+                drawLine(
+                    color = ground.hairline,
+                    start = Offset(pad, midY),
+                    end = Offset(size.width - pad, midY),
+                    strokeWidth = 2.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+                for (v in 0..10) {
+                    val tickH = if (v % 5 == 0) 14.dp.toPx() else 8.dp.toPx()
+                    drawLine(
+                        color = if (v <= value) ground.accent else ground.hairline,
+                        start = Offset(xFor(v), midY - tickH / 2f),
+                        end = Offset(xFor(v), midY + tickH / 2f),
+                        strokeWidth = 2.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+                // Filled portion.
+                if (value > 0) {
+                    drawLine(
+                        color = ground.accent,
+                        start = Offset(pad, midY),
+                        end = Offset(xFor(value), midY),
+                        strokeWidth = 3.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+                // Ring thumb — the breath ring, small.
+                drawCircle(
+                    color = ground.bg,
+                    radius = 13.dp.toPx(),
+                    center = Offset(xFor(value), midY),
+                )
+                drawCircle(
+                    color = ground.accent,
+                    radius = 13.dp.toPx(),
+                    center = Offset(xFor(value), midY),
+                    style = Stroke(width = 3.dp.toPx()),
+                )
+                drawCircle(
+                    color = ground.accent,
+                    radius = 4.dp.toPx(),
+                    center = Offset(xFor(value), midY),
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                "Barely there",
+                style = MaterialTheme.typography.labelSmall,
+                color = ground.muted,
+            )
+            Text(
+                "Overwhelming",
+                style = MaterialTheme.typography.labelSmall,
+                color = ground.muted,
+            )
+        }
+    }
 }
 
 @Composable
-private fun SosTextField(
+private fun NoteField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String,
-    onDark: Boolean,
+    ground: Ground,
     minLines: Int = 2,
 ) {
     OutlinedTextField(
@@ -544,25 +747,74 @@ private fun SosTextField(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = label },
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.small,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = if (onDark) OnDark else Ink,
-            unfocusedTextColor = if (onDark) OnDark else Ink,
-            focusedBorderColor = if (onDark) Amber else Teal700,
-            unfocusedBorderColor = if (onDark) OnDarkMuted.copy(alpha = 0.5f) else BorderWarm,
-            focusedLabelColor = if (onDark) Amber else Teal700,
-            unfocusedLabelColor = if (onDark) OnDarkMuted else Muted,
-            focusedPlaceholderColor = if (onDark) OnDarkMuted else Muted,
-            unfocusedPlaceholderColor = if (onDark) OnDarkMuted else Muted,
-            cursorColor = if (onDark) Amber else Teal700,
-            focusedContainerColor = if (onDark) Forest else SurfaceWarm,
-            unfocusedContainerColor = if (onDark) Forest else SurfaceWarm,
+            focusedTextColor = ground.fg,
+            unfocusedTextColor = ground.fg,
+            focusedBorderColor = ground.accent,
+            unfocusedBorderColor = ground.hairline,
+            focusedLabelColor = ground.accent,
+            unfocusedLabelColor = ground.muted,
+            focusedPlaceholderColor = ground.muted,
+            unfocusedPlaceholderColor = ground.muted,
+            cursorColor = ground.accent,
+            focusedContainerColor = ground.fieldBg,
+            unfocusedContainerColor = ground.fieldBg,
         ),
     )
 }
 
+/** Ambient placeholder tone: one quiet row, honest label, 48dp target. */
+@Composable
+private fun AmbientRow(on: Boolean, onToggle: (Boolean) -> Unit, ground: Ground) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Switch) { onToggle(!on) }
+            .semantics {
+                selected = on
+                contentDescription =
+                    "Ambient placeholder tone, " + if (on) "on" else "off"
+            }
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            if (on) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff,
+            contentDescription = null,
+            tint = if (on) ground.accent else ground.muted,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "Ambient sound",
+                style = MaterialTheme.typography.titleSmall,
+                color = ground.fg,
+            )
+            Text(
+                "Placeholder soft tone in this build.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ground.muted,
+            )
+        }
+        Text(
+            if (on) "On" else "Off",
+            style = MaterialTheme.typography.labelLarge,
+            color = if (on) ground.accent else ground.muted,
+        )
+    }
+}
+
+private fun formatClock(totalSeconds: Int): String {
+    val safe = totalSeconds.coerceAtLeast(0)
+    return "${safe / 60}:${(safe % 60).toString().padStart(2, '0')}"
+}
+
 // ---------------------------------------------------------------------------
-// SOS — Ride the Urge, 6 steps + celebration with reflection and trend
+// SOS — six stages, one decision each, plus the outcome screen
 // ---------------------------------------------------------------------------
 
 private val SosTriggers = listOf(
@@ -576,11 +828,25 @@ private val SosActions = listOf(
     "Make tea or drink water, slowly",
     "Step outside and name five things you can see",
     "Message a person, not a feed",
-    "Shower and change clothes — change the scene",
+    "Shower and change clothes",
     "Put the phone in another room for 10 minutes",
 )
 
-private data class BreathPhase(val label: String, val seconds: Int, val scale: Float)
+/** One suggested action for this trigger; the rest stay subordinate. */
+private fun suggestedAction(trigger: String): String = when (trigger) {
+    "Boredom" -> SosActions[0]
+    "Stress" -> SosActions[4]
+    "Loneliness" -> SosActions[5]
+    "Tired" -> SosActions[1]
+    "Social media" -> SosActions[7]
+    "Habit" -> SosActions[6]
+    else -> SosActions[3]
+}
+
+private enum class BreathKind { In, HoldIn, Out, HoldOut }
+
+private data class BreathPhase(val label: String, val seconds: Int, val kind: BreathKind)
+
 private data class BreathPattern(val title: String, val phases: List<BreathPhase>) {
     val cycleSeconds: Int get() = phases.sumOf { it.seconds }
 }
@@ -589,44 +855,44 @@ private val BreathPatterns = listOf(
     BreathPattern(
         "Calm 4-4-6",
         listOf(
-            BreathPhase("Breathe in", 4, 1.18f),
-            BreathPhase("Hold", 4, 1.18f),
-            BreathPhase("Breathe out", 6, 0.82f),
+            BreathPhase("Breathe in", 4, BreathKind.In),
+            BreathPhase("Hold", 4, BreathKind.HoldIn),
+            BreathPhase("Breathe out", 6, BreathKind.Out),
         ),
     ),
     BreathPattern(
         "Box 4-4-4-4",
         listOf(
-            BreathPhase("Breathe in", 4, 1.18f),
-            BreathPhase("Hold", 4, 1.18f),
-            BreathPhase("Breathe out", 4, 0.82f),
-            BreathPhase("Hold", 4, 0.82f),
+            BreathPhase("Breathe in", 4, BreathKind.In),
+            BreathPhase("Hold", 4, BreathKind.HoldIn),
+            BreathPhase("Breathe out", 4, BreathKind.Out),
+            BreathPhase("Hold", 4, BreathKind.HoldOut),
         ),
     ),
     BreathPattern(
         "Slow 4-7-8",
         listOf(
-            BreathPhase("Breathe in", 4, 1.18f),
-            BreathPhase("Hold", 7, 1.18f),
-            BreathPhase("Breathe out", 8, 0.82f),
+            BreathPhase("Breathe in", 4, BreathKind.In),
+            BreathPhase("Hold", 7, BreathKind.HoldIn),
+            BreathPhase("Breathe out", 8, BreathKind.Out),
         ),
     ),
 )
 
 private val WavePrompts = listOf(
-    "Notice where the urge lives in your body. No fixing, just noticing.",
-    "It is rising. That is the wave doing its job — yours is only to stay.",
-    "Peak is not permanent. Breathe out slowly, longer than you breathe in.",
-    "Picture the wave cresting, and beginning to fall.",
-    "You have survived every urge so far. This one is no different.",
-    "Almost through. Notice one thing you can hear, see and feel.",
+    "Notice where the urge sits in your body. Nothing to fix.",
+    "It is rising. That is what urges do before they fall.",
+    "The peak is not permanent. Breathe out longer than you breathe in.",
+    "Picture the wave cresting, then starting to fall.",
+    "You have come through every urge so far, including this kind.",
+    "Nearly through. Name one thing you can hear, see and feel.",
 )
 
 @Composable
 fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
     val state by vm.state.collectAsState()
 
-    var step by rememberSaveable { mutableIntStateOf(1) } // 1..6, 7 = celebration
+    var step by rememberSaveable { mutableIntStateOf(1) } // 1..6, 7 = outcome
     var intensityBefore by rememberSaveable { mutableIntStateOf(7) }
     var intensityAfter by rememberSaveable { mutableIntStateOf(4) }
     var trigger by rememberSaveable { mutableStateOf("Boredom") }
@@ -667,95 +933,89 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
             )
             if (result == "slipped") {
                 // Supportive reset: counter restarts, tree/wins/history kept.
-                // (Freeze choice lives on Today; SOS keeps the exit simple.)
                 vm.slipReset()
             }
         }
         step = 7
     }
 
-    val onDark = step in 1..3 || step == 7
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (onDark) Forest else Cream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        if (step in 1..6) {
-            SosDots(step = step, onDark = onDark)
-        }
+    val night = step in 1..3 || step == 7
+    val g = ground(night)
+    val topBar: @Composable () -> Unit = {
+        SosTopBar(
+            step = step,
+            ground = g,
+            onBack = when (step) {
+                1 -> back
+                in 2..6 -> ({ step -= 1 })
+                else -> null
+            },
+        )
+    }
 
+    key(step) {
         when (step) {
-            // ---------------------------------------------------------- 1
-            1 -> {
-                Eyebrow("SOS · ride the urge", Amber)
-                Text(
-                    "Name it to tame it.",
-                    fontSize = 36.sp,
-                    lineHeight = 42.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = OnDark,
+            // 1 — name it: intensity, trigger, optional note, ambient.
+            1 -> Stage(
+                ground = g,
+                top = topBar,
+                bottom = {
+                    PrimaryButton(
+                        text = "Start breathing",
+                        onClick = { step = 2 },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+            ) {
+                Eyebrow("SOS", g, accent = true)
+                Headline("How strong is it", g)
+                BodyLine(
+                    "Urges peak, then pass — usually inside 20 minutes. " +
+                        "Six short stages, about three minutes.",
+                    g,
                 )
-                Text(
-                    "Urges peak and pass — usually within 20 minutes. " +
-                        "We will ride this one together, step by step.",
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    color = OnDarkMuted,
+                IntensityScale(
+                    label = "Intensity",
+                    value = intensityBefore,
+                    onValueChange = { intensityBefore = it },
+                    ground = g,
                 )
-                DarkCard {
-                    IntensitySlider(
-                        label = "Intensity",
-                        value = intensityBefore,
-                        onValueChange = { intensityBefore = it },
-                        onDark = true,
-                    )
-                    Text(
-                        "What set it off?",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = OnDark,
-                    )
-                    ChipGroup(
-                        options = SosTriggers,
-                        isSelected = { it == trigger },
-                        onToggle = { trigger = it },
-                        onDark = true,
-                        groupDescription = "Trigger picker. Choose what set this urge off",
-                    )
-                    SosTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        label = "Anything else going on? (optional)",
-                        placeholder = "Alone, tired, just got home…",
-                        onDark = true,
-                    )
-                    AmbientToggle(
-                        on = ambientOn,
-                        onToggle = { ambientOn = it },
-                        onDark = true,
-                    )
-                }
-                PrimaryButton(
-                    text = "Start breathing",
-                    onClick = { step = 2 },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Filled.Bolt,
+                Hairline(g)
+                Text(
+                    "What set it off",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = g.fg,
+                )
+                ChipFlow(
+                    options = SosTriggers,
+                    isSelected = { it == trigger },
+                    onToggle = { trigger = it },
+                    ground = g,
+                    groupDescription = "Trigger. Choose what set this urge off",
+                )
+                NoteField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = "Anything else (optional)",
+                    placeholder = "Alone, tired, just got home",
+                    ground = g,
+                )
+                AmbientRow(
+                    on = ambientOn,
+                    onToggle = { ambientOn = it },
+                    ground = g,
                 )
                 Text(
-                    "Works offline · Nothing leaves your phone",
-                    fontSize = 13.sp,
-                    color = OnDarkMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
+                    "Offline. Nothing leaves this phone.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = g.muted,
                 )
-                SosGhostBtn("Not now", onDark = true, onClick = back)
             }
 
-            // ---------------------------------------------------------- 2
-            2 -> BreathingStep(
+            // 2 — breathe with the ring.
+            2 -> BreathingStage(
+                top = topBar,
+                ground = g,
                 patternIndex = patternIndex,
                 onPatternChange = { patternIndex = it },
                 roundKey = rounds,
@@ -764,522 +1024,314 @@ fun SosScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
                 onNext = { step = 3 },
             )
 
-            // ---------------------------------------------------------- 3
-            3 -> WaveStep(
+            // 3 — ride the wave, 90 seconds.
+            3 -> WaveStage(
+                top = topBar,
+                ground = g,
                 onNext = { step = 4 },
-                onBackToBreathing = { step = 2 },
             )
 
-            // ---------------------------------------------------------- 4
-            4 -> {
-                BackRow("Step 4 of 6") { step = 3 }
-                Text(
-                    "Remember why you started.",
-                    fontSize = 32.sp,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Ink,
-                )
-                state.reasonsOrDefault().forEach { reason ->
-                    CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.Favorite,
-                                contentDescription = null,
-                                tint = Teal700,
-                                modifier = Modifier.size(22.dp),
+            // 4 — reasons and letter, editorial moment.
+            4 -> Stage(
+                ground = g,
+                top = topBar,
+                bottom = {
+                    PrimaryButton(
+                        text = "One small action",
+                        onClick = { step = 5 },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+            ) {
+                Eyebrow("Your reasons", g)
+                Headline("Why you started", g)
+                val reasons = state.ownReasons()
+                if (reasons.isEmpty()) {
+                    BodyLine(
+                        "No reasons saved yet. One line in your own words " +
+                            "is what this stage shows next time.",
+                        g,
+                    )
+                    OutlineAction("Write one in Journal", g) { nav(Route.Journal) }
+                } else {
+                    reasons.forEachIndexed { index, reason ->
+                        if (index > 0) Hairline(g)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Text(
+                                "${index + 1}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = g.muted,
+                                modifier = Modifier.width(32.dp),
                             )
-                            Spacer(Modifier.width(12.dp))
                             Text(
                                 reason,
-                                fontSize = 18.sp,
-                                lineHeight = 25.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Ink,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = g.fg,
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
                 }
+                Hairline(g)
                 val letter = state.profile.letter.trim()
-                CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                    Eyebrow(if (letter.isNotEmpty()) "Victory letter" else "A note from Day 1 you")
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        if (letter.isNotEmpty()) "“$letter”"
-                        else "“Future me — you already survived harder nights than " +
-                            "this one. Do not trade tomorrow morning for ten " +
-                            "minutes tonight.”",
-                        fontSize = 18.sp,
-                        lineHeight = 27.sp,
-                        color = Ink,
-                    )
-                    if (letter.isEmpty()) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Placeholder letter. Write your own in Journal and it " +
-                                "will resurface here instead.",
-                            fontSize = 13.sp,
-                            color = Muted,
-                        )
-                    }
-                }
-                CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        StatCell("Day ${state.streak()}", "streak")
-                        StatCell("${state.sosWins()}", "urges ridden out")
-                        StatCell(
-                            "Stage ${Logic.treeStage(state.streak(), state.sosWins()) + 1} of 6",
-                            "your tree",
-                        )
-                    }
-                }
-                PrimaryButton(
-                    text = "Choose one small action",
-                    onClick = { step = 5 },
-                    modifier = Modifier.fillMaxWidth(),
+                Eyebrow(if (letter.isNotEmpty()) "Your letter" else "No letter yet", g)
+                Text(
+                    if (letter.isNotEmpty()) letter
+                    else "Future me — you have come through harder nights " +
+                        "than this one. Do not trade tomorrow morning for " +
+                        "ten minutes tonight.",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Normal,
+                    ),
+                    color = g.fg,
+                )
+                Text(
+                    if (letter.isNotEmpty()) "— you, when you wrote it"
+                    else "Placeholder. Your own letter from Journal replaces " +
+                        "this, word for word.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = g.muted,
+                )
+                Hairline(g)
+                Text(
+                    "Day ${state.streak()} · ${state.sosWins()} urges ridden " +
+                        "out · tree stage " +
+                        "${Logic.treeStage(state.streak(), state.sosWins()) + 1} of 6",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = g.muted,
                 )
             }
 
-            // ---------------------------------------------------------- 5
-            5 -> {
-                BackRow("Step 5 of 6") { step = 4 }
-                Text(
-                    "One small action.",
-                    fontSize = 32.sp,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Ink,
+            // 5 — one small action, suggested for this trigger.
+            5 -> Stage(
+                ground = g,
+                top = topBar,
+                bottom = {
+                    PrimaryButton(
+                        text = "How is it now",
+                        onClick = { step = 6 },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    QuietAction("Fitness resets instead", g) { nav(Route.Fitness) }
+                },
+            ) {
+                Eyebrow("Change the scene", g)
+                Headline("Do one thing", g)
+                BodyLine(
+                    "For ${trigger.lowercase()}, start with the first. " +
+                        "Two minutes is enough.",
+                    g,
                 )
-                Text(
-                    "Change the scene, change the state. Pick one — two minutes is enough.",
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    color = Muted,
-                )
-                SosActions.forEach { action ->
+                val suggested = suggestedAction(trigger)
+                val ordered = listOf(suggested) + SosActions.filter { it != suggested }
+                ordered.forEachIndexed { index, action ->
+                    if (index > 0) Hairline(g)
                     val selected = chosenAction == action
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 60.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (selected) CreamDeep else SurfaceWarm)
-                            .border(
-                                width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) Amber else BorderWarm,
-                                shape = RoundedCornerShape(16.dp),
-                            )
-                            .clickable(role = Role.RadioButton) { chosenAction = action }
+                            .heightIn(min = 56.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(role = Role.RadioButton) {
+                                chosenAction = action
+                            }
                             .semantics {
                                 this.selected = selected
-                                contentDescription =
-                                    action + if (selected) ". Selected" else ""
+                                contentDescription = action +
+                                    (if (index == 0) ". Suggested for $trigger" else "") +
+                                    (if (selected) ". Selected" else "")
                             }
-                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                            .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            action,
-                            fontSize = 16.sp,
-                            lineHeight = 22.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = Ink,
-                            modifier = Modifier.weight(1f),
-                        )
-                        if (selected) {
-                            Spacer(Modifier.width(12.dp))
-                            Icon(
-                                Icons.Filled.CheckCircle,
-                                contentDescription = null,
-                                tint = Teal700,
-                                modifier = Modifier.size(24.dp),
+                        RingMark(selected = selected, ground = g)
+                        Spacer(Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            if (index == 0) {
+                                Eyebrow("Start here", g, accent = true)
+                                Spacer(Modifier.height(4.dp))
+                            }
+                            Text(
+                                action,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (selected) FontWeight.SemiBold
+                                else FontWeight.Normal,
+                                color = g.fg,
                             )
                         }
                     }
                 }
-                ActionTimerCard(actionChosen = chosenAction.isNotEmpty())
-                PrimaryButton(
-                    text = "How is the urge now?",
-                    onClick = { step = 6 },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SosGhostBtn("Open fitness resets instead") { nav(Route.Fitness) }
+                Hairline(g)
+                ActionTimerRow(ground = g, actionChosen = chosenAction.isNotEmpty())
             }
 
-            // ---------------------------------------------------------- 6
-            6 -> {
-                BackRow("Step 6 of 6") { step = 5 }
-                Text(
-                    "How is the urge now?",
-                    fontSize = 32.sp,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Ink,
-                )
-                CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                    IntensitySlider(
-                        label = "Intensity now",
-                        value = intensityAfter,
-                        onValueChange = { intensityAfter = it },
-                        onDark = false,
+            // 6 — how is it now, one decision.
+            6 -> Stage(
+                ground = g,
+                top = topBar,
+                bottom = {
+                    PrimaryButton(
+                        text = "I rode it out",
+                        onClick = { finish("rode_out") },
+                        modifier = Modifier.fillMaxWidth(),
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "Started at $intensityBefore/10. Whatever the number, you " +
-                            "showed up — that counts.",
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = Muted,
-                    )
-                }
-                PrimaryButton(
-                    text = "I rode it out",
-                    onClick = { finish("rode_out") },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Filled.Check,
-                )
-                SecondaryButton(
-                    text = "Still struggling — another breathing round",
-                    onClick = {
+                    QuietAction("Still struggling — another breathing round", g) {
                         rounds += 1
                         step = 2
-                    },
-                    modifier = Modifier.fillMaxWidth(),
+                    }
+                    QuietAction("Still struggling — log it and finish", g) {
+                        finish("struggling")
+                    }
+                    QuietAction("I slipped", g) { finish("slipped") }
+                },
+            ) {
+                Eyebrow("Check the wave", g)
+                Headline("How is it now", g)
+                IntensityScale(
+                    label = "Intensity now",
+                    value = intensityAfter,
+                    onValueChange = { intensityAfter = it },
+                    ground = g,
                 )
-                SosGhostBtn("Still struggling — log it and finish") { finish("struggling") }
-                TextButton(
-                    onClick = { finish("slipped") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .semantics {
-                            contentDescription =
-                                "I slipped. Log it kindly and restart the streak counter"
-                        },
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    Text(
-                        "I slipped",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Muted,
-                    )
-                }
+                BodyLine(
+                    "You started at $intensityBefore of 10. " +
+                        "Whatever the number is now, log it as it is.",
+                    g,
+                )
+                Hairline(g)
                 Text(
-                    "Slipping resets the streak counter, never your tree, wins or " +
-                        "history. We log it, learn the pattern, and start again.",
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    color = Muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
+                    "A slip resets the day counter only. Your tree, wins " +
+                        "and history stay.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = g.muted,
                 )
             }
 
-            // -------------------------------------------------- celebration
-            else -> {
-                val (headline, body) = when (outcome) {
-                    "rode_out", "rode" -> "You rode it out." to
-                        "Intensity $intensityBefore to $intensityAfter. That is not " +
-                        "luck — that is evidence you can do this. Your tree just grew."
-                    "slipped" -> "Logged with kindness." to
-                        "A slip is information, not a verdict. Your tree, wins and " +
-                        "history are still yours. We start again today — Day 1, " +
-                        "with more knowledge than last time."
-                    else -> "Logged. Still here." to
-                        "Still struggling and still showing up — that counts more " +
-                        "than you think. Rest, eat, sleep if you can, and use SOS " +
-                        "again whenever the next wave comes."
-                }
+            // 7 — outcome: tree moment, reflection, trend.
+            else -> Stage(
+                ground = g,
+                top = topBar,
+                bottom = {
+                    PrimaryButton(
+                        text = "Back to Today",
+                        onClick = back,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    QuietAction("Open Journal", g) { nav(Route.Journal) }
+                },
+            ) {
                 LifeTree(
                     stage = Logic.treeStage(state.streak(), state.sosWins()),
                     growth = Logic.treeGrowth(state.streak(), state.sosWins()),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(220.dp)
+                        .height(208.dp)
                         .semantics {
-                            contentDescription = "Your Life Tree, still growing after this urge"
+                            contentDescription =
+                                "Your Life Tree, still growing after this urge"
                         },
                 )
-                Text(
-                    headline,
-                    fontSize = 34.sp,
-                    lineHeight = 40.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = OnDark,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    body,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    color = OnDarkMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                DarkCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        StatCell("$intensityBefore to $intensityAfter", "intensity", onDark = true)
-                        StatCell(trigger, "trigger", onDark = true)
-                        StatCell(
-                            "$rounds",
-                            if (rounds == 1) "round" else "rounds",
-                            onDark = true,
-                        )
-                    }
+                val (headline, body) = when (outcome) {
+                    "rode_out", "rode" -> "You rode it out" to
+                        "Intensity $intensityBefore to $intensityAfter, " +
+                            "trigger $trigger. That is evidence, not luck."
+                    "slipped" -> "Logged, without a verdict" to
+                        "A slip is information about the setup, not about " +
+                            "you. Tree, wins and history are still yours. " +
+                            "Day 1 again, with more knowledge than last time."
+                    else -> "Logged. Still here" to
+                        "Still struggling and still logging it. Eat, rest, " +
+                            "and use SOS again when the next wave comes."
                 }
-
-                // Post-SOS reflection -> journal.
-                DarkCard {
+                Headline(headline, g, centered = true)
+                BodyLine(body, g, centered = true)
+                Hairline(g)
+                Text(
+                    "$intensityBefore → $intensityAfter intensity · $trigger · " +
+                        "$rounds ${if (rounds == 1) "round" else "rounds"}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = g.muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Hairline(g)
+                Eyebrow("One line for next time", g)
+                if (reflectionSaved) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.EditNote,
+                            Icons.Filled.Check,
                             contentDescription = null,
-                            tint = Amber,
-                            modifier = Modifier.size(22.dp),
+                            tint = g.accent,
+                            modifier = Modifier.size(20.dp),
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            "One line for next time",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OnDark,
+                            "Saved to Journal",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = g.fg,
                         )
                     }
-                    Text(
-                        "What helped, or what will you do first next time? Saved " +
-                            "to your journal with this session's details.",
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = OnDarkMuted,
-                    )
-                    SosTextField(
+                } else {
+                    NoteField(
                         value = reflection,
                         onValueChange = { reflection = it },
-                        label = "Reflection (optional)",
-                        placeholder = "Cold water worked. Next time: phone out of the room first.",
-                        onDark = true,
+                        label = "What helped (optional)",
+                        placeholder = "Cold water worked. Next time, phone out first",
+                        ground = g,
                         minLines = 3,
                     )
-                    if (reflectionSaved) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.CheckCircle,
-                                contentDescription = null,
-                                tint = Amber,
-                                modifier = Modifier.size(20.dp),
+                    OutlineAction("Save reflection to Journal", g) {
+                        vm.upsertJournal(
+                            JournalEntry(
+                                id = UUID.randomUUID().toString(),
+                                timestampMillis = System.currentTimeMillis(),
+                                title = "SOS reflection — $trigger",
+                                body = buildString {
+                                    append("Outcome: $outcome. ")
+                                    append("Intensity $intensityBefore to $intensityAfter. ")
+                                    append("Rounds: $rounds. ")
+                                    if (chosenAction.isNotBlank()) {
+                                        append("Action: $chosenAction. ")
+                                    }
+                                    if (note.isNotBlank()) {
+                                        append("Going on: ${note.trim()}. ")
+                                    }
+                                    if (reflection.isNotBlank()) {
+                                        append("\n\n${reflection.trim()}")
+                                    }
+                                },
+                                kind = "journal",
                             )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "Saved to Journal.",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = OnDark,
-                            )
-                        }
-                    } else {
-                        PrimaryButton(
-                            text = "Save reflection to journal",
-                            onClick = {
-                                vm.upsertJournal(
-                                    JournalEntry(
-                                        id = UUID.randomUUID().toString(),
-                                        timestampMillis = System.currentTimeMillis(),
-                                        title = "SOS reflection — $trigger",
-                                        body = buildString {
-                                            append("Outcome: $outcome. ")
-                                            append("Intensity $intensityBefore to $intensityAfter. ")
-                                            append("Rounds: $rounds. ")
-                                            if (chosenAction.isNotBlank()) {
-                                                append("Action: $chosenAction. ")
-                                            }
-                                            if (note.isNotBlank()) {
-                                                append("Going on: ${note.trim()}. ")
-                                            }
-                                            if (reflection.isNotBlank()) {
-                                                append("\n\n${reflection.trim()}")
-                                            }
-                                        },
-                                        kind = "journal",
-                                    )
-                                )
-                                reflectionSaved = true
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            icon = Icons.Filled.EditNote,
                         )
+                        reflectionSaved = true
                     }
                 }
-
-                IntensityTrendCard(sessions = state.sosSessions)
-
-                PrimaryButton(
-                    text = "Back to Today",
-                    onClick = back,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SosGhostBtn("Open journal", onDark = true) { nav(Route.Journal) }
+                Hairline(g)
+                TrendBlock(sessions = state.sosSessions, ground = g)
             }
         }
-        Spacer(Modifier.height(8.dp))
     }
 }
 
-@Composable
-private fun SosDots(step: Int, onDark: Boolean) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = "SOS step $step of 6" },
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        for (i in 1..6) {
-            val isCurrent = i == step
-            val isDone = i < step
-            Box(
-                modifier = Modifier
-                    .height(10.dp)
-                    .width(if (isCurrent) 30.dp else 10.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(
-                        when {
-                            isCurrent -> Amber
-                            isDone -> Teal700
-                            onDark -> Teal850
-                            else -> CreamDeep
-                        }
-                    ),
-            )
-            if (i < 6) Spacer(Modifier.width(8.dp))
-        }
-        Spacer(Modifier.width(14.dp))
-        Text(
-            "Step $step of 6",
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (onDark) OnDarkMuted else Muted,
-        )
-    }
-}
+// --- Stage 2: the breath ring ----------------------------------------------
 
+/**
+ * The signature. One ring expands on the inhale and contracts on the
+ * exhale, radius computed continuously from elapsed time (sine ease, no
+ * restart jumps). Tap the ring to pause. Haptics mark the choreography:
+ * long pulse on inhale, tick on hold and exhale, long pulse at the end.
+ * Finite 60-second exercise — motion with a job, not a loop.
+ */
 @Composable
-private fun StatCell(value: String, label: String, onDark: Boolean = false) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            value,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = if (onDark) OnDark else Ink,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            label,
-            fontSize = 12.sp,
-            color = if (onDark) OnDarkMuted else Muted,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-/** Before/after intensity bars for the last 8 SOS sessions. */
-@Composable
-private fun IntensityTrendCard(sessions: List<SosSession>) {
-    val recent = remember(sessions) {
-        sessions.sortedBy { it.timestampMillis }.takeLast(8)
-    }
-    DarkCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.Filled.TrendingDown,
-                contentDescription = null,
-                tint = Amber,
-                modifier = Modifier.size(22.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                "Your intensity trend",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                color = OnDark,
-            )
-        }
-        if (recent.size < 2) {
-            Text(
-                "This was session ${recent.size} of your trend. After a few SOS " +
-                    "sessions, this chart shows whether urges are starting " +
-                    "lower and ending lower.",
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-                color = OnDarkMuted,
-            )
-        } else {
-            val (avgBefore, avgAfter) = Logic.avgIntensityDrop(sessions)
-            val winRate = Logic.sosWinRate(sessions)
-            val topTrigger = Logic.topTrigger(sessions)
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-                    .semantics {
-                        contentDescription =
-                            "Intensity trend for the last ${recent.size} SOS sessions. " +
-                                "Average start ${"%.1f".format(avgBefore)} of 10, " +
-                                "average end ${"%.1f".format(avgAfter)} of 10. " +
-                                "Win rate $winRate percent"
-                    },
-            ) {
-                val groupWidth = size.width / recent.size
-                val barWidth = groupWidth * 0.28f
-                recent.forEachIndexed { index, session ->
-                    val x = index * groupWidth + groupWidth * 0.18f
-                    val beforeH = size.height * (session.intensityBefore.coerceIn(0, 10) / 10f)
-                    val afterH = size.height * (session.intensityAfter.coerceIn(0, 10) / 10f)
-                    drawRoundRect(
-                        color = Amber,
-                        topLeft = Offset(x, size.height - beforeH),
-                        size = Size(barWidth, beforeH.coerceAtLeast(4f)),
-                        cornerRadius = CornerRadius(4f, 4f),
-                    )
-                    drawRoundRect(
-                        color = OnDark,
-                        topLeft = Offset(x + barWidth + 4f, size.height - afterH),
-                        size = Size(barWidth, afterH.coerceAtLeast(4f)),
-                        cornerRadius = CornerRadius(4f, 4f),
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("Amber: start", fontSize = 12.sp, color = OnDarkMuted)
-                Text("Cream: end", fontSize = 12.sp, color = OnDarkMuted)
-                Text("Oldest to newest", fontSize = 12.sp, color = OnDarkMuted)
-            }
-            Text(
-                "Average urge: ${"%.1f".format(avgBefore)} to ${"%.1f".format(avgAfter)} " +
-                    "across ${sessions.size} sessions · $winRate% ridden out" +
-                    (topTrigger?.let { " · top trigger: $it" } ?: "") + ".",
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-                color = OnDarkMuted,
-            )
-        }
-    }
-}
-
-// --- SOS step 2: breathing pacer -------------------------------------------
-
-@Composable
-private fun BreathingStep(
+private fun BreathingStage(
+    top: @Composable () -> Unit,
+    ground: Ground,
     patternIndex: Int,
     onPatternChange: (Int) -> Unit,
     roundKey: Int,
@@ -1296,14 +1348,14 @@ private fun BreathingStep(
 
     LaunchedEffect(patternIndex, roundKey, paused) {
         while (!paused && elapsedMs < totalMs) {
-            delay(200L)
-            elapsedMs = (elapsedMs + 200L).coerceAtMost(totalMs)
+            delay(50L)
+            elapsedMs = (elapsedMs + 50L).coerceAtMost(totalMs)
         }
     }
 
-    val elapsedSec = (elapsedMs / 1000L).toInt()
-    val inCycle = if (pattern.cycleSeconds == 0) 0 else elapsedSec % pattern.cycleSeconds
-    var phaseStart = 0
+    val elapsedSec = elapsedMs / 1000f
+    val inCycle = elapsedSec % pattern.cycleSeconds
+    var phaseStart = 0f
     var phase = pattern.phases.first()
     var phaseIndex = 0
     for ((index, candidate) in pattern.phases.withIndex()) {
@@ -1316,170 +1368,167 @@ private fun BreathingStep(
         phase = candidate
         phaseIndex = index
     }
-    val phaseElapsed = inCycle - phaseStart
-    val phaseRemaining = (phase.seconds - phaseElapsed).coerceAtLeast(1)
-    val cycleNumber =
-        if (pattern.cycleSeconds == 0) 0 else elapsedSec / pattern.cycleSeconds
+    val phaseFraction =
+        ((inCycle - phaseStart) / phase.seconds).coerceIn(0f, 1f)
+    val phaseRemaining =
+        (phase.seconds - (inCycle - phaseStart)).toInt().coerceAtLeast(1)
+    val cycleNumber = (elapsedSec / pattern.cycleSeconds).toInt()
+    val secondsLeft = ((totalMs - elapsedMs) / 1000L).toInt()
+
+    // Radius fraction: 0.60 at rest, 1.0 at full inhale, sine-eased.
+    val ease = ((1.0 - cos(PI * phaseFraction)) / 2.0).toFloat()
+    val radiusFraction = when {
+        finished -> 0.80f
+        phase.kind == BreathKind.In -> 0.60f + 0.40f * ease
+        phase.kind == BreathKind.HoldIn -> 1.0f
+        phase.kind == BreathKind.Out -> 1.0f - 0.40f * ease
+        else -> 0.60f
+    }
 
     LaunchedEffect(phaseIndex, cycleNumber, patternIndex, roundKey) {
         if (!paused && !finished && elapsedMs > 0L) {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            haptics.performHapticFeedback(
+                if (phase.kind == BreathKind.In) HapticFeedbackType.LongPress
+                else HapticFeedbackType.TextHandleMove
+            )
         }
     }
+    LaunchedEffect(finished) {
+        if (finished) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
 
-    val circleScale by animateFloatAsState(
-        targetValue = if (finished) 1f else phase.scale,
-        animationSpec = tween(
-            durationMillis = if (paused || finished) 400 else phase.seconds * 1000,
-        ),
-        label = "breathCircle",
-    )
-    val secondsLeft = ((totalMs - elapsedMs) / 1000L).toInt()
-
-    Text(
-        "Breathe with the circle.",
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        fontWeight = FontWeight.ExtraBold,
-        color = OnDark,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    ChipGroup(
-        options = BreathPatterns.map { it.title },
-        isSelected = { it == pattern.title },
-        onToggle = { title ->
-            val index = BreathPatterns.indexOfFirst { it.title == title }
-            if (index >= 0) onPatternChange(index)
-        },
-        onDark = true,
-        groupDescription = "Breathing pattern picker",
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(320.dp)
-            .semantics {
-                contentDescription = if (finished) {
-                    "Breathing complete. Notice the difference."
-                } else {
-                    "Breathing pacer. ${phase.label}, $phaseRemaining seconds. " +
-                        "$secondsLeft seconds left of 60."
+    Stage(
+        ground = ground,
+        top = top,
+        bottom = {
+            PrimaryButton(
+                text = if (finished) "Ride the wave" else "Skip to the wave",
+                onClick = onNext,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (!finished) {
+                QuietAction(if (paused) "Resume" else "Pause", ground) {
+                    paused = !paused
                 }
-            },
-        contentAlignment = Alignment.Center,
+            }
+        },
     ) {
+        Eyebrow("Breathe", ground, accent = true, centered = true)
+        Headline("Follow the ring", ground, centered = true)
         Box(
             modifier = Modifier
-                .size(300.dp)
-                .clip(CircleShape)
-                .border(1.dp, OnDarkMuted.copy(alpha = 0.35f), CircleShape),
-        )
-        Box(
-            modifier = Modifier
-                .size(248.dp)
-                .clip(CircleShape)
-                .border(1.dp, OnDarkMuted.copy(alpha = 0.5f), CircleShape),
-        )
-        Box(
-            modifier = Modifier
-                .size(190.dp)
-                .scale(circleScale)
-                .clip(CircleShape)
-                .background(Teal850)
-                .border(2.dp, Amber, CircleShape),
+                .fillMaxWidth()
+                .height(320.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(role = Role.Button) { if (!finished) paused = !paused }
+                .semantics {
+                    contentDescription = when {
+                        finished -> "Breathing complete"
+                        paused -> "Breathing paused, ${formatClock(secondsLeft)} " +
+                            "left. Tap to resume"
+                        else -> "Breathing pacer. ${phase.label}, " +
+                            "$phaseRemaining seconds. " +
+                            "${formatClock(secondsLeft)} left. Tap to pause"
+                    }
+                },
             contentAlignment = Alignment.Center,
         ) {
+            Canvas(modifier = Modifier.size(304.dp)) {
+                val maxR = size.minDimension / 2f - 8.dp.toPx()
+                val center = Offset(size.width / 2f, size.height / 2f)
+                // The shore: one faint hairline at full inhale.
+                drawCircle(
+                    color = ground.hairline,
+                    radius = maxR,
+                    center = center,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+                // The ring itself; stroke thickens as it fills.
+                drawCircle(
+                    color = ground.accent,
+                    radius = maxR * radiusFraction,
+                    center = center,
+                    style = Stroke(
+                        width = (2f + 3f * radiusFraction).dp.toPx(),
+                        cap = StrokeCap.Round,
+                    ),
+                )
+            }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    if (finished) "Complete" else phase.label,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = OnDark,
-                    textAlign = TextAlign.Center,
+                    when {
+                        finished -> "Complete"
+                        paused -> "Paused"
+                        else -> phase.label
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ground.fg,
                 )
                 if (!finished) {
                     Text(
                         "$phaseRemaining",
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Amber,
+                        style = MaterialTheme.typography.displayMedium,
+                        color = ground.fg,
                     )
                 }
             }
         }
-    }
-
-    Text(
-        when {
-            finished -> "Complete — notice the difference. Continue when ready."
-            paused -> "Paused at ${formatClock(secondsLeft)} left. Take your time."
-            else -> "${formatClock(secondsLeft)} left · shoulders down, jaw loose."
-        },
-        fontSize = 15.sp,
-        color = OnDarkMuted,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    LinearProgressIndicator(
-        progress = { (elapsedMs.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(8.dp)
-            .clip(RoundedCornerShape(50))
-            .semantics {
-                contentDescription = "Breathing progress, $secondsLeft seconds left"
+        Text(
+            when {
+                finished -> "60 seconds done. Notice the difference, then continue"
+                paused -> "${formatClock(secondsLeft)} left. Take your time"
+                else -> "${formatClock(secondsLeft)} left · tap the ring to pause"
             },
-        color = Amber,
-        trackColor = Teal850,
-    )
-    AmbientToggle(on = ambientOn, onToggle = onAmbientToggle, onDark = true)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (!finished) {
-            Button(
-                onClick = { paused = !paused },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 56.dp)
-                    .semantics {
-                        contentDescription =
-                            if (paused) "Resume breathing" else "Pause breathing"
-                    },
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Teal850,
-                    contentColor = OnDark,
-                ),
-            ) {
-                Icon(
-                    if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    if (paused) "Resume" else "Pause",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+            style = MaterialTheme.typography.bodyMedium,
+            color = ground.muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Pattern choice, demoted to quiet words under the ring.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "Breathing pattern" },
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            BreathPatterns.forEachIndexed { index, option ->
+                val selected = index == patternIndex
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.RadioButton) { onPatternChange(index) }
+                        .semantics {
+                            this.selected = selected
+                            contentDescription =
+                                option.title + if (selected) ", selected" else ""
+                        }
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        option.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.SemiBold
+                        else FontWeight.Normal,
+                        color = if (selected) ground.accent else ground.muted,
+                    )
+                }
             }
         }
-        PrimaryButton(
-            text = if (finished) "Next: ride the wave" else "Skip to the wave",
-            onClick = onNext,
-            modifier = Modifier.weight(1.4f),
-        )
+        Hairline(ground)
+        AmbientRow(on = ambientOn, onToggle = onAmbientToggle, ground = ground)
     }
 }
 
-// --- SOS step 3: urge-surfing wave ------------------------------------------
+// --- Stage 3: ride the wave -------------------------------------------------
 
 @Composable
-private fun WaveStep(onNext: () -> Unit, onBackToBreathing: () -> Unit) {
+private fun WaveStage(
+    top: @Composable () -> Unit,
+    ground: Ground,
+    onNext: () -> Unit,
+) {
     var elapsedSec by rememberSaveable { mutableIntStateOf(0) }
     var paused by rememberSaveable { mutableStateOf(false) }
     val totalSec = 90
@@ -1494,242 +1543,280 @@ private fun WaveStep(onNext: () -> Unit, onBackToBreathing: () -> Unit) {
 
     val progress = elapsedSec.toFloat() / totalSec.toFloat()
     val prompt = WavePrompts[(elapsedSec / 15).coerceIn(0, WavePrompts.lastIndex)]
-    val wavePhase by animateFloatAsState(
-        targetValue = elapsedSec.toFloat(),
-        animationSpec = tween(durationMillis = 1000),
-        label = "wavePhase",
-    )
 
-    Text(
-        "Ride the wave.",
-        fontSize = 36.sp,
-        lineHeight = 42.sp,
-        fontWeight = FontWeight.ExtraBold,
-        color = OnDark,
-    )
-    Text(
-        "90 seconds. The urge rises, peaks and falls. You only have to stay on the board.",
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        color = OnDarkMuted,
-    )
-
-    DarkCard {
+    Stage(
+        ground = ground,
+        top = top,
+        bottom = {
+            PrimaryButton(
+                text = if (finished) "Remember why" else "Skip — remember why",
+                onClick = onNext,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (!finished) {
+                QuietAction(if (paused) "Resume" else "Pause", ground) {
+                    paused = !paused
+                }
+            }
+        },
+    ) {
+        Eyebrow("Urge surfing", ground, accent = true)
+        Headline("Ride the wave", ground)
+        BodyLine(
+            "90 seconds. It rises, peaks, falls. Your only job is to stay.",
+            ground,
+        )
+        Spacer(Modifier.height(16.dp))
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(176.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(role = Role.Button) { if (!finished) paused = !paused }
                 .semantics {
                     contentDescription =
-                        "Urge wave visualisation. ${formatClock(totalSec - elapsedSec)} " +
-                            "left. $prompt"
+                        "Urge wave. ${formatClock(totalSec - elapsedSec)} left. " +
+                            "$prompt Tap to ${if (paused) "resume" else "pause"}"
                 },
         ) {
             val width = size.width
             val height = size.height
             val midY = height * 0.55f
             val envelope = sin(PI * progress.coerceIn(0f, 1f)).toFloat()
-            val amplitude = height * (0.10f + 0.30f * envelope)
+            val amplitude = height * (0.08f + 0.32f * envelope)
+            fun waveY(t: Float): Float = midY - amplitude *
+                sin((t * 2.2f * PI + elapsedSec * 0.9f)).toFloat() *
+                sin(PI * t).toFloat().coerceAtLeast(0.15f)
+            drawLine(
+                color = ground.hairline,
+                start = Offset(0f, midY),
+                end = Offset(width, midY),
+                strokeWidth = 1.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
             val path = Path()
             val steps = 72
             for (i in 0..steps) {
-                val x = width * i / steps
                 val t = i.toFloat() / steps
-                val y = midY - amplitude *
-                    sin((t * 2.2f * PI + wavePhase * 0.9f)).toFloat() *
-                    sin(PI * t).toFloat().coerceAtLeast(0.15f)
+                val x = width * t
+                val y = waveY(t)
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             drawPath(
                 path = path,
-                color = Amber,
-                style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round),
+                color = ground.accent,
+                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
             )
-            drawLine(
-                color = OnDarkMuted,
-                start = Offset(0f, midY),
-                end = Offset(width, midY),
-                strokeWidth = 2.dp.toPx(),
-                cap = StrokeCap.Round,
+            val markerT = progress.coerceIn(0f, 1f)
+            drawCircle(
+                color = ground.bg,
+                radius = 8.dp.toPx(),
+                center = Offset(width * markerT, waveY(markerT)),
             )
-            val markerX = width * progress.coerceIn(0f, 1f)
-            val markerY = midY - amplitude *
-                sin((progress * 2.2f * PI + wavePhase * 0.9f)).toFloat() *
-                sin(PI * progress).toFloat().coerceAtLeast(0.15f)
-            drawCircle(color = OnDark, radius = 9.dp.toPx(), center = Offset(markerX, markerY))
-            drawCircle(color = Teal700, radius = 5.dp.toPx(), center = Offset(markerX, markerY))
+            drawCircle(
+                color = ground.fg,
+                radius = 8.dp.toPx(),
+                center = Offset(width * markerT, waveY(markerT)),
+                style = Stroke(width = 2.dp.toPx()),
+            )
         }
-        LinearProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(50))
-                .semantics {
-                    contentDescription =
-                        "Wave progress, ${formatClock(totalSec - elapsedSec)} left"
-                },
-            color = Amber,
-            trackColor = Forest,
-        )
         Text(
             if (finished) "Wave ridden" else formatClock(totalSec - elapsedSec),
-            fontSize = 30.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = OnDark,
+            style = MaterialTheme.typography.displayMedium,
+            color = ground.fg,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
             prompt,
-            fontSize = 17.sp,
-            lineHeight = 25.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = OnDark,
+            style = MaterialTheme.typography.bodyLarge,
+            color = ground.muted,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
     }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (!finished) {
-            Button(
-                onClick = { paused = !paused },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 56.dp)
-                    .semantics {
-                        contentDescription =
-                            if (paused) "Resume wave timer" else "Pause wave timer"
-                    },
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Teal850,
-                    contentColor = OnDark,
-                ),
-            ) {
-                Icon(
-                    if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    if (paused) "Resume" else "Pause",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-        }
-        PrimaryButton(
-            text = if (finished) "Next: remember why" else "Skip — remember why",
-            onClick = onNext,
-            modifier = Modifier.weight(1.4f),
-        )
-    }
-    SosGhostBtn("Back to breathing", onDark = true, onClick = onBackToBreathing)
 }
 
-// --- SOS step 5: optional 2-minute action timer ------------------------------
+// --- Stage 5: optional two-minute timer, one quiet row ----------------------
 
 @Composable
-private fun ActionTimerCard(actionChosen: Boolean) {
+private fun ActionTimerRow(ground: Ground, actionChosen: Boolean) {
     var secondsLeft by rememberSaveable { mutableIntStateOf(120) }
     var running by rememberSaveable { mutableStateOf(false) }
     val done = secondsLeft <= 0
+    val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(running) {
         while (running && secondsLeft > 0) {
             delay(1000L)
             secondsLeft = (secondsLeft - 1).coerceAtLeast(0)
-            if (secondsLeft == 0) running = false
+            if (secondsLeft == 0) {
+                running = false
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
         }
     }
 
-    CanopyCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "2-minute timer",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Ink,
-                )
-                Text(
-                    when {
-                        done -> "Done. Notice how the urge feels now."
-                        actionChosen -> "Optional — do the action, let the timer hold time."
-                        else -> "Optional — pick an action above, then start."
-                    },
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                    color = Muted,
-                )
-            }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                formatClock(secondsLeft),
-                fontSize = 32.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Teal700,
-                modifier = Modifier.semantics {
-                    contentDescription = "Action timer, ${formatClock(secondsLeft)} left"
+                "Two-minute timer",
+                style = MaterialTheme.typography.titleSmall,
+                color = ground.fg,
+            )
+            Text(
+                when {
+                    done -> "Done. Notice how the urge feels now"
+                    actionChosen -> "Optional. Do the action, let this hold time"
+                    else -> "Optional. Pick an action above first"
                 },
+                style = MaterialTheme.typography.bodySmall,
+                color = ground.muted,
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SecondaryButton(
-                text = when {
-                    done -> "Restart 2:00"
-                    running -> "Pause timer"
-                    secondsLeft < 120 -> "Resume timer"
-                    else -> "Start 2-minute timer"
-                },
-                onClick = {
+        Text(
+            formatClock(secondsLeft),
+            style = MaterialTheme.typography.headlineMedium,
+            color = ground.fg,
+            modifier = Modifier.semantics {
+                contentDescription = "Action timer, ${formatClock(secondsLeft)} left"
+            },
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(role = Role.Button) {
                     if (done) {
                         secondsLeft = 120
                         running = true
                     } else {
                         running = !running
                     }
+                }
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                when {
+                    done -> "Restart"
+                    running -> "Pause timer"
+                    secondsLeft < 120 -> "Resume timer"
+                    else -> "Start timer"
                 },
-                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge,
+                color = ground.accent,
             )
-            if (secondsLeft < 120 && !done) {
-                TextButton(
-                    onClick = {
+        }
+        if (secondsLeft < 120 && !done) {
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button) {
                         running = false
                         secondsLeft = 120
-                    },
-                    modifier = Modifier
-                        .heightIn(min = 56.dp)
-                        .semantics { contentDescription = "Reset the 2 minute timer" },
-                ) {
-                    Text("Reset", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Teal700)
-                }
+                    }
+                    .semantics { contentDescription = "Reset the two minute timer" }
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "Reset",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ground.muted,
+                )
             }
         }
     }
 }
 
+// --- Outcome: intensity trend, one accent series + one neutral --------------
+
+@Composable
+private fun TrendBlock(sessions: List<SosSession>, ground: Ground) {
+    val recent = remember(sessions) {
+        sessions.sortedBy { it.timestampMillis }.takeLast(8)
+    }
+    Eyebrow("Intensity trend", ground)
+    if (recent.size < 2) {
+        BodyLine(
+            "First session logged. After the second, this shows whether " +
+                "urges start lower and end lower over time.",
+            ground,
+        )
+        return
+    }
+    val (avgBefore, avgAfter) = Logic.avgIntensityDrop(sessions)
+    val winRate = Logic.sosWinRate(sessions)
+    val topTrigger = Logic.topTrigger(sessions)
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(112.dp)
+            .semantics {
+                contentDescription =
+                    "Intensity trend, last ${recent.size} sessions. Average " +
+                        "start ${"%.1f".format(avgBefore)} of 10, average end " +
+                        "${"%.1f".format(avgAfter)} of 10. $winRate percent " +
+                        "ridden out"
+            },
+    ) {
+        val groupWidth = size.width / recent.size
+        val barWidth = groupWidth * 0.24f
+        recent.forEachIndexed { index, session ->
+            val x = index * groupWidth + groupWidth * 0.22f
+            val beforeH = size.height * (session.intensityBefore.coerceIn(0, 10) / 10f)
+            val afterH = size.height * (session.intensityAfter.coerceIn(0, 10) / 10f)
+            // Start = accent (the number that matters), end = neutral.
+            drawRoundRect(
+                color = ground.accent,
+                topLeft = Offset(x, size.height - beforeH),
+                size = Size(barWidth, beforeH.coerceAtLeast(4f)),
+                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+            )
+            drawRoundRect(
+                color = ground.muted,
+                topLeft = Offset(x + barWidth + 4.dp.toPx(), size.height - afterH),
+                size = Size(barWidth, afterH.coerceAtLeast(4f)),
+                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+            )
+        }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            "Start",
+            style = MaterialTheme.typography.labelSmall,
+            color = ground.accent,
+        )
+        Text(
+            "End · oldest to newest",
+            style = MaterialTheme.typography.labelSmall,
+            color = ground.muted,
+        )
+    }
+    BodyLine(
+        "Average ${"%.1f".format(avgBefore)} → ${"%.1f".format(avgAfter)} " +
+            "across ${sessions.size} sessions · $winRate% ridden out" +
+            (topTrigger?.let { " · most common trigger: ${it.lowercase()}" } ?: ""),
+        ground,
+    )
+}
+
 // ---------------------------------------------------------------------------
-// Evening check-in: mood, emotions, tempted when/why/where + urge strength
+// Check-in — a 10-second ritual: mood, emotions, tempted; detail only if
+// tempted; saved state ends on a concrete tomorrow hook.
 // ---------------------------------------------------------------------------
 
-private val MoodOptions: List<Pair<ImageVector, String>> = listOf(
-    Icons.Filled.SentimentVeryDissatisfied to "Rough",
-    Icons.Filled.SentimentDissatisfied to "Low",
-    Icons.Filled.SentimentNeutral to "Okay",
-    Icons.Filled.SentimentSatisfied to "Good",
-    Icons.Filled.SentimentVerySatisfied to "Great",
-)
+private val MoodWords = listOf("Rough", "Low", "Okay", "Good", "Great")
 
 private val EmotionOptions = listOf(
     "Calm", "Proud", "Tired", "Anxious", "Bored", "Grateful", "Lonely", "Focused",
@@ -1738,7 +1825,8 @@ private val EmotionOptions = listOf(
 /** Same labels as the onboarding danger windows, so plans line up. */
 private val WhenOptions = listOf("Morning", "Afternoon", "Evening", "Late night")
 private val WhyOptions = listOf(
-    "Boredom", "Stress", "Loneliness", "Tired", "Habit", "Social media", "Celebration", "Other",
+    "Boredom", "Stress", "Loneliness", "Tired", "Habit", "Social media",
+    "Celebration", "Other",
 )
 private val WhereOptions = listOf(
     "Alone at home", "In bed", "At work or study", "Outside", "Scrolling feeds",
@@ -1794,375 +1882,358 @@ fun CheckInScreen(vm: AppViewModel, nav: (Route) -> Unit, back: () -> Unit) {
     var note by rememberSaveable { mutableStateOf(parsedExisting.text) }
     var saved by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Cream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        BackRow("Evening check-in · Day ${state.streak()} · saved on this phone only", back)
-        Text(
-            "How is today landing?",
-            fontSize = 32.sp,
-            lineHeight = 38.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = Ink,
-        )
-        Text(
-            "Two honest minutes. Mood and emotions always; if tempted, the " +
-                "when, why and where are what teach tomorrow's plan where to help.",
-            fontSize = 15.sp,
-            lineHeight = 22.sp,
-            color = Muted,
-        )
-        if (yesterday != null || danger != null) {
-            CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (yesterday != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.Schedule,
-                                contentDescription = null,
-                                tint = Teal700,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                "Yesterday: mood ${yesterday.mood}/5" +
-                                    if (yesterday.tempted) {
-                                        ", tempted ${yesterday.whenLabel.ifBlank { "during the day" }}" +
-                                            (if (yesterday.whyLabel.isNotBlank()) {
-                                                " (${yesterday.whyLabel.lowercase()})"
-                                            } else {
-                                                ""
-                                            })
-                                    } else {
-                                        ", not tempted"
-                                    } + ". Same setup today?",
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                color = Ink,
-                            )
-                        }
-                    }
-                    if (danger != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.Bolt,
-                                contentDescription = null,
-                                tint = Teal700,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                "Your danger window is ${danger.label.lowercase()} " +
-                                    "(${danger.range})" +
-                                    (plan.feeling?.let { ", usually ${it.lowercase()}" } ?: "") +
-                                    ". Did today match that?",
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                color = Ink,
-                            )
-                        }
-                    }
-                }
-            }
-        }
+    val g = ground(night = false)
 
-        CanopyCard(modifier = Modifier.fillMaxWidth()) {
-            Text("Mood", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = "Mood picker, 1 to 5" },
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                MoodOptions.forEachIndexed { index, (icon, label) ->
-                    val value = index + 1
-                    val selected = mood == value
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 76.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(if (selected) CreamDeep else Cream)
-                            .border(
-                                width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) Amber else BorderWarm,
-                                shape = RoundedCornerShape(14.dp),
-                            )
-                            .clickable(role = Role.RadioButton) { mood = value }
-                            .semantics {
-                                this.selected = selected
-                                contentDescription =
-                                    "Mood $value of 5, $label" +
-                                        if (selected) ". Selected" else ""
-                            }
-                            .padding(vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(
-                            icon,
-                            contentDescription = null,
-                            tint = if (selected) Teal700 else Muted,
-                            modifier = Modifier.size(28.dp),
-                        )
-                        Text(
-                            label,
-                            fontSize = 13.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = Ink,
-                        )
-                    }
-                    if (index < MoodOptions.lastIndex) Spacer(Modifier.width(8.dp))
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            Text("Emotions", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Text(
-                "Pick any that fit — mixed days are normal days.",
-                fontSize = 13.sp,
-                color = Muted,
-            )
-            Spacer(Modifier.height(10.dp))
-            ChipGroup(
-                options = EmotionOptions,
-                isSelected = { it in emotions },
-                onToggle = { emotion ->
-                    val updated = emotions.toMutableList()
-                    if (emotion in updated) updated.remove(emotion) else updated.add(emotion)
-                    emotionsCsv = updated.joinToString(",")
-                },
-                groupDescription = "Emotions, choose any that fit today",
-            )
-
-            Spacer(Modifier.height(16.dp))
+    Stage(
+        ground = g,
+        top = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "Tempted today?",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Ink,
-                    )
-                    Text(
-                        "Noting it is a win. It is the data your plan adapts from.",
-                        fontSize = 13.sp,
-                        color = Muted,
-                    )
-                }
-                Switch(
-                    checked = tempted,
-                    onCheckedChange = { tempted = it },
+                Row(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .semantics {
-                            contentDescription =
-                                "Tempted today, " + if (tempted) "yes" else "no"
-                        },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Forest,
-                        checkedTrackColor = Amber,
-                        uncheckedThumbColor = SurfaceWarm,
-                        uncheckedTrackColor = CreamDeep,
-                    ),
-                )
-            }
-
-            if (tempted) {
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    "When — which window?",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Ink,
-                )
-                Spacer(Modifier.height(8.dp))
-                ChipGroup(
-                    options = WhenOptions,
-                    isSelected = { it == whenLabel },
-                    onToggle = { whenLabel = if (whenLabel == it) "" else it },
-                    groupDescription = "When were you tempted today",
-                )
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    "Why — what was underneath?",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Ink,
-                )
-                Spacer(Modifier.height(8.dp))
-                ChipGroup(
-                    options = WhyOptions,
-                    isSelected = { it == why },
-                    onToggle = { why = if (why == it) "" else it },
-                    groupDescription = "Why were you tempted today",
-                )
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    "Where — what was the setup?",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Ink,
-                )
-                Spacer(Modifier.height(8.dp))
-                ChipGroup(
-                    options = WhereOptions,
-                    isSelected = { it == where },
-                    onToggle = { where = if (where == it) "" else it },
-                    groupDescription = "Where were you when tempted today",
-                )
-                Spacer(Modifier.height(14.dp))
-                IntensitySlider(
-                    label = "Strongest urge today",
-                    value = urgeStrength,
-                    onValueChange = { urgeStrength = it },
-                    onDark = false,
-                )
-                if (whenLabel.isEmpty() || why.isEmpty()) {
-                    Text(
-                        "When and why are the two answers tomorrow's plan needs " +
-                            "most — add them if you can.",
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        color = Muted,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            SosTextField(
-                value = note,
-                onValueChange = { note = it },
-                label = "What helped today?",
-                placeholder = "Walk after dinner, phone in another room…",
-                onDark = false,
-                minLines = 3,
-            )
-        }
-
-        if (saved) {
-            CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button) { back() }
+                        .semantics { contentDescription = "Back" }
+                        .padding(end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Icon(
-                        Icons.Filled.CheckCircle,
+                        Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null,
-                        tint = Teal700,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        "Check-in saved",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Ink,
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Mood $mood/5 · ${MoodOptions[(mood - 1).coerceIn(0, 4)].second}" +
-                        if (tempted) {
-                            " · tempted" +
-                                (if (whenLabel.isNotEmpty()) " $whenLabel" else "") +
-                                (if (why.isNotEmpty()) ", ${why.lowercase()}" else "") +
-                                (if (where.isNotEmpty()) ", ${where.lowercase()}" else "") +
-                                " · strongest urge $urgeStrength/10"
-                        } else {
-                            " · not tempted today"
-                        } +
-                        ". Tomorrow's plan will use this.",
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.NotificationsActive,
-                        contentDescription = null,
-                        tint = Teal700,
+                        tint = g.muted,
                         modifier = Modifier.size(20.dp),
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        "Want a nudge before " +
-                            (danger?.let { "your ${it.range} danger window" }
-                                ?: "your danger window") +
-                            "? Reminder times live in Profile.",
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = Ink,
-                        modifier = Modifier.weight(1f),
+                        "Check-in",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = g.muted,
                     )
                 }
-                Spacer(Modifier.height(10.dp))
-                SecondaryButton(
-                    text = "Open Profile reminders",
-                    onClick = { nav(Route.Profile) },
-                    modifier = Modifier.fillMaxWidth(),
+                Spacer(Modifier.weight(1f))
+                Text(
+                    "Day ${state.streak()}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = g.muted,
                 )
             }
-            PrimaryButton(
-                text = "Done",
-                onClick = back,
-                modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Filled.Check,
-            )
-        } else {
-            PrimaryButton(
-                text = if (existing != null) "Save updated check-in" else "Save check-in",
-                onClick = {
-                    val encodedNote = if (tempted) {
-                        "[Urge $urgeStrength/10" +
-                            (if (where.isNotEmpty()) " · $where" else "") +
-                            "] " + note.trim()
-                    } else {
-                        note.trim()
-                    }
-                    vm.saveCheckIn(
-                        buildCheckIn(
-                            mood = mood,
-                            emotions = emotions,
-                            tempted = tempted,
-                            whenLabel = if (tempted) whenLabel else "",
-                            why = if (tempted) why else "",
-                            note = encodedNote.trim(),
+        },
+        bottom = {
+            if (saved) {
+                PrimaryButton(
+                    text = "Done",
+                    onClick = back,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                PrimaryButton(
+                    text = if (existing != null) "Save updated check-in"
+                    else "Save check-in",
+                    onClick = {
+                        val encodedNote = if (tempted) {
+                            "[Urge $urgeStrength/10" +
+                                (if (where.isNotEmpty()) " · $where" else "") +
+                                "] " + note.trim()
+                        } else {
+                            note.trim()
+                        }
+                        vm.saveCheckIn(
+                            buildCheckIn(
+                                mood = mood,
+                                emotions = emotions,
+                                tempted = tempted,
+                                whenLabel = if (tempted) whenLabel else "",
+                                why = if (tempted) why else "",
+                                note = encodedNote.trim(),
+                            )
                         )
-                    )
-                    saved = true
-                },
-                modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Filled.EditNote,
-            )
+                        saved = true
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                QuietAction("Urge right now — open SOS", g) { nav(Route.Sos) }
+            }
+        },
+    ) {
+        Headline("Today, in ten seconds", g)
+        val context = buildString {
+            if (yesterday != null) {
+                append("Yesterday: mood ${yesterday.mood} of 5")
+                append(
+                    if (yesterday.tempted) {
+                        ", tempted " +
+                            yesterday.whenLabel.ifBlank { "during the day" }
+                                .lowercase() +
+                            if (yesterday.whyLabel.isNotBlank()) {
+                                " (${yesterday.whyLabel.lowercase()})"
+                            } else {
+                                ""
+                            }
+                    } else {
+                        ", not tempted"
+                    }
+                )
+                append(". ")
+            }
+            if (danger != null) {
+                append(
+                    "Your danger window is ${danger.label.lowercase()} " +
+                        "(${danger.range})" +
+                        (plan.feeling?.let { ", usually ${it.lowercase()}" } ?: "") +
+                        "."
+                )
+            }
         }
-        SosGhostBtn("Urge right now? Open SOS instead") { nav(Route.Sos) }
+        if (context.isNotBlank()) BodyLine(context, g)
+
+        // Mood: a word scale, ring mark over the chosen word.
+        Text(
+            "Mood",
+            style = MaterialTheme.typography.titleSmall,
+            color = g.fg,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "Mood, 1 to 5" },
+        ) {
+            MoodWords.forEachIndexed { index, word ->
+                val value = index + 1
+                val selected = mood == value
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 64.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.RadioButton) { mood = value }
+                        .semantics {
+                            this.selected = selected
+                            contentDescription =
+                                "Mood $value of 5, $word" +
+                                    if (selected) ". Selected" else ""
+                        }
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    RingMark(selected = selected, ground = g)
+                    Text(
+                        word,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.SemiBold
+                        else FontWeight.Normal,
+                        color = if (selected) g.fg else g.muted,
+                    )
+                }
+            }
+        }
+
+        Hairline(g)
+        Text(
+            "Emotions",
+            style = MaterialTheme.typography.titleSmall,
+            color = g.fg,
+        )
+        ChipFlow(
+            options = EmotionOptions,
+            isSelected = { it in emotions },
+            onToggle = { emotion ->
+                val updated = emotions.toMutableList()
+                if (emotion in updated) updated.remove(emotion) else updated.add(emotion)
+                emotionsCsv = updated.joinToString(",")
+            },
+            ground = g,
+            groupDescription = "Emotions. Choose any that fit today",
+            multiSelect = true,
+        )
+
+        Hairline(g)
+        Text(
+            "Tempted today",
+            style = MaterialTheme.typography.titleSmall,
+            color = g.fg,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                Icons.Filled.Lock,
-                contentDescription = null,
-                tint = Muted,
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(Modifier.width(6.dp))
+            listOf(false to "Not tempted", true to "Tempted").forEach { (value, label) ->
+                val selected = tempted == value
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(
+                            if (selected) g.accent else Color.Transparent
+                        )
+                        .border(
+                            1.dp,
+                            if (selected) g.accent else g.hairline,
+                            RoundedCornerShape(10.dp),
+                        )
+                        .clickable(role = Role.RadioButton) { tempted = value }
+                        .semantics {
+                            this.selected = selected
+                            contentDescription =
+                                label + if (selected) ", selected" else ""
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) g.onAccent else g.fg,
+                    )
+                }
+            }
+        }
+
+        if (tempted) {
             Text(
-                "Saved on this phone only. Nothing leaves your device.",
-                fontSize = 13.sp,
-                color = Muted,
+                "When",
+                style = MaterialTheme.typography.titleSmall,
+                color = g.fg,
+            )
+            ChipFlow(
+                options = WhenOptions,
+                isSelected = { it == whenLabel },
+                onToggle = { whenLabel = if (whenLabel == it) "" else it },
+                ground = g,
+                groupDescription = "When were you tempted today",
+            )
+            Text(
+                "Why",
+                style = MaterialTheme.typography.titleSmall,
+                color = g.fg,
+            )
+            ChipFlow(
+                options = WhyOptions,
+                isSelected = { it == why },
+                onToggle = { why = if (why == it) "" else it },
+                ground = g,
+                groupDescription = "Why were you tempted today",
+            )
+            Text(
+                "Where",
+                style = MaterialTheme.typography.titleSmall,
+                color = g.fg,
+            )
+            ChipFlow(
+                options = WhereOptions,
+                isSelected = { it == where },
+                onToggle = { where = if (where == it) "" else it },
+                ground = g,
+                groupDescription = "Where were you when tempted today",
+            )
+            IntensityScale(
+                label = "Strongest urge today",
+                value = urgeStrength,
+                onValueChange = { urgeStrength = it },
+                ground = g,
+            )
+            if (whenLabel.isEmpty() || why.isEmpty()) {
+                Text(
+                    "When and why are the two answers tomorrow's plan " +
+                        "uses most. Add them if you can.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = g.muted,
+                )
+            }
+        }
+
+        Hairline(g)
+        NoteField(
+            value = note,
+            onValueChange = { note = it },
+            label = "What helped today (optional)",
+            placeholder = "Walk after dinner, phone in another room",
+            ground = g,
+            minLines = 2,
+        )
+
+        if (saved) {
+            Hairline(g)
+            Eyebrow("Tomorrow", g, accent = true)
+            Text(
+                tomorrowHook(
+                    tempted = tempted,
+                    whenLabel = whenLabel,
+                    why = why,
+                    dangerRange = danger?.range,
+                    mood = mood,
+                ),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Normal,
+                ),
+                color = g.fg,
+            )
+            BodyLine(
+                "Saved. Mood $mood of 5, ${MoodWords[(mood - 1).coerceIn(0, 4)]}" +
+                    if (tempted) {
+                        ", tempted" +
+                            (if (whenLabel.isNotEmpty()) " ${whenLabel.lowercase()}" else "") +
+                            (if (why.isNotEmpty()) ", ${why.lowercase()}" else "") +
+                            ", strongest urge $urgeStrength of 10."
+                    } else {
+                        ", not tempted today."
+                    },
+                g,
+            )
+            OutlineAction(
+                "Reminder before " +
+                    (danger?.let { "your ${it.range} window" } ?: "your danger window"),
+                g,
+            ) { nav(Route.Profile) }
+            Text(
+                "Reminder times live in Profile. This check-in stays on " +
+                    "this phone.",
+                style = MaterialTheme.typography.bodySmall,
+                color = g.muted,
+            )
+        } else {
+            Text(
+                "Saved on this phone only. Nothing leaves the device.",
+                style = MaterialTheme.typography.bodySmall,
+                color = g.muted,
             )
         }
-        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** Concrete tomorrow hook from today's answers — never generic motivation. */
+private fun tomorrowHook(
+    tempted: Boolean,
+    whenLabel: String,
+    why: String,
+    dangerRange: String?,
+    mood: Int,
+): String {
+    val base = when {
+        tempted && whenLabel.isNotEmpty() ->
+            "The urge came ${whenLabel.lowercase()}" +
+                (if (why.isNotEmpty()) ", out of ${why.lowercase()}" else "") +
+                ". Tomorrow, set up before that window: phone out of " +
+                "reach, SOS one tap away."
+        tempted ->
+            "Tempted today, and you logged it. Tomorrow, keep the phone " +
+                "out of the room you were in."
+        dangerRange != null ->
+            "Not tempted today. Tomorrow's risk window is still " +
+                "$dangerRange — keep the setup that worked."
+        else ->
+            "Not tempted today. Same setup tomorrow, check in again " +
+                "tomorrow night."
+    }
+    return if (mood <= 2) {
+        "$base Mood was low today, so sleep is the plan tonight."
+    } else {
+        base
     }
 }

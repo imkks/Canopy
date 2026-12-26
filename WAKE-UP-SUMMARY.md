@@ -1,3 +1,59 @@
+# Wake-up summary — Canopy v3 unslop (morning pick)
+
+Krish, v2 was still slop. v3 is a UX rebuild under the real unslop
+skill by Damir Sokolovsky (@heydamir), CC BY 4.0:
+https://github.com/heydamir/unslop — audit against signs.md, direction
+five lines, nine passes in order, checklist. Full audit:
+UNSLOP-AUDIT.md + lane audits. No GitHub push — you approve the feel
+first.
+
+## Creative rationale — the moat
+Competitors count days and sell courses. Urges happen at hours.
+Canopy draws your risky hours and speaks your own contract back at
+the right one. Signature: the day arc / day line — sun position,
+danger window and growth rings on one hairline dial over the Life
+Tree, straightened into the quiz stem and contract timetable. SOS is
+a single-breath ring flow with haptic choreography. Check-in is a
+10-second ritual ending on tomorrow's hook. You feel it in 3 seconds
+because Today answers one question: how long until my hard hour, and
+what did I promise myself for it. Killed: green hero card, amber
+everywhere, card-everything, chip hubs, tracked-uppercase eyebrows,
+ExtraBold, filler copy, fake default reasons, dimension-bar charts,
+three competing heroes, tile grids.
+
+## Pick by feel (2 minutes, no install needed)
+previews/board-editorial.png, board-midnight.png, board-dawn.png —
+Today / SOS / Onboarding in each theme.
+previews/board-hero-directions.png — Hero A living tree + danger arc
+(picked, implemented) vs Hero B editorial ledger + rings (parked for
+Progress, where rings carry rewired dimensions).
+Then install and switch live: Profile -> Appearance.
+- Editorial (default): warm paper, amber, serif figures. Daylight
+  reading, safest first impression.
+- Midnight: ink-dark, brass, mono meta, dark-first. The 23:00 urge.
+- Dawn: paper at first light, terracotta, serif headlines.
+All three: neutral surfaces, one accent rarely, Life Tree is the one
+bright element. Choice persists.
+
+## Build
+- APK app-debug.apk 17,023,611 bytes, SHA-256
+  66cedfcd6f4e4c9e4c83b8af38b5c9fcc5636caef9fa015ba3f1eb93ae38764e,
+  versionCode 3 / 3.0-unslop, assembleDebug successful.
+- Tests 43/43 (JUnitCore on exact test classpath; Gradle test
+  executor socket broken in sandbox, infra not failures).
+- No INTERNET permission (aapt2 verified). Paywall still unreachable,
+  everything open. All v2 features kept.
+
+## Honest gaps
+- Preview boards are PIL renders of the design, not device
+  screenshots. Device feel is your morning call.
+- Blocker DNS forwarding still unverified on S23.
+- Content still seed/dummy by direction; export integration last.
+- Some screens may still hardcode legacy tokens (now warm-neutral,
+  not teal); theme switching is strongest via scheme roles.
+
+---
+
 # Wake-up summary — Canopy v2 features build
 
 Krish: features first, design de-slopped, **paywall completely OFF**,

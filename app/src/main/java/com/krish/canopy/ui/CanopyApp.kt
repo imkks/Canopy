@@ -141,7 +141,7 @@ fun CanopyApp(
     val showChrome = state.onboarded && !pinLocked && current.isTabRoute
 
     Scaffold(
-        containerColor = Cream,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showChrome) {
                 CanopyBottomBar(
@@ -156,7 +156,7 @@ fun CanopyApp(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(Cream),
+                .background(MaterialTheme.colorScheme.background),
         ) {
             when {
                 // SOS bypasses onboarding and PIN gates — safety first.

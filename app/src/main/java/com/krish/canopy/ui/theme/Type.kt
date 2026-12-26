@@ -6,133 +6,113 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Typography-led hierarchy (v2 de-slop): the numbers are the design.
-// Display sizes use the platform serif (offline, no downloadable fonts)
-// so the streak reads like a printed figure, not app chrome. Everything
-// else is the system sans, tight and concrete. No gradient text, ever.
+// Pass 5, type. Design standard: unslop by Damir Sokolovsky
+// (@heydamir), CC BY 4.0 — scale adapted from tokens.md to sp.
 //
-// Font scaling: every size is sp and every lineHeight keeps at least a
-// 1.15 ratio, so 1.3x–2x system font scale grows text instead of
-// clipping it. Components pair this with min-height (never fixed
-// height) containers. Tabular figures ("tnum") keep counters and
-// timers from jittering as digits change.
-val CanopyTypography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 56.sp,
-        lineHeight = 60.sp,
-        letterSpacing = (-0.5).sp,
+// Rules that shape this file:
+//  - A few sizes, two weights (400 and 500, 600 at most for rare
+//    emphasis). No 700 to 900 headings. Hierarchy comes from size and
+//    color, not weight.
+//  - Sentence case everywhere. No uppercase tracked labels.
+//  - Letter spacing 0 under 16sp. Tight tracking only on display.
+//  - Tabular figures everywhere numbers appear, one format.
+//  - No italic for emphasis. No gradient text.
+//  - One interface family (system sans, offline) plus at most one
+//    partner: a serif for large figures/headlines, or mono for meta.
+//    A display serif belongs to large headlines only, never labels.
+//
+// Sizes: display 40 (mobile hero range), page title 28, card figure 28,
+// body 15, secondary 13, labels and meta 12. Every size is sp with a
+// line height that survives 1.3x to 2x font scaling.
+
+private fun canopyTypography(
+    displayFamily: FontFamily,
+    headlineFamily: FontFamily,
+    metaFamily: FontFamily,
+): Typography {
+    fun style(
+        family: FontFamily,
+        weight: FontWeight,
+        size: Float,
+        lineHeight: Float,
+        letterSpacing: Float = 0f,
+    ) = TextStyle(
+        fontFamily = family,
+        fontWeight = weight,
+        fontSize = size.sp,
+        lineHeight = lineHeight.sp,
+        letterSpacing = letterSpacing.sp,
         fontFeatureSettings = "tnum",
-    ),
-    displayMedium = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 40.sp,
-        lineHeight = 46.sp,
-        letterSpacing = (-0.4).sp,
-        fontFeatureSettings = "tnum",
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.5).sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
-        letterSpacing = (-0.4).sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 17.sp,
-        lineHeight = 23.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 17.sp,
-        lineHeight = 25.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.5.sp,
-        lineHeight = 19.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 13.sp,
-        lineHeight = 17.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 11.5.sp,
-        lineHeight = 15.sp,
-        letterSpacing = 0.8.sp,
-    ),
-)
+    )
+    return Typography(
+        displayLarge = style(displayFamily, FontWeight.Medium, 40f, 44f, -0.8f),
+        displayMedium = style(displayFamily, FontWeight.Medium, 32f, 36f, -0.6f),
+        displaySmall = style(displayFamily, FontWeight.Medium, 28f, 32f, -0.4f),
+        headlineLarge = style(headlineFamily, FontWeight.Medium, 28f, 34f),
+        headlineMedium = style(headlineFamily, FontWeight.Medium, 24f, 30f),
+        headlineSmall = style(headlineFamily, FontWeight.Medium, 20f, 26f),
+        titleLarge = style(FontFamily.SansSerif, FontWeight.Medium, 17f, 24f),
+        titleMedium = style(FontFamily.SansSerif, FontWeight.Medium, 15f, 20f),
+        titleSmall = style(FontFamily.SansSerif, FontWeight.Medium, 14f, 20f),
+        bodyLarge = style(FontFamily.SansSerif, FontWeight.Normal, 16f, 24f),
+        bodyMedium = style(FontFamily.SansSerif, FontWeight.Normal, 15f, 22f),
+        bodySmall = style(FontFamily.SansSerif, FontWeight.Normal, 13f, 20f),
+        labelLarge = style(FontFamily.SansSerif, FontWeight.Medium, 14f, 20f),
+        labelMedium = style(metaFamily, FontWeight.Medium, 12f, 16f),
+        labelSmall = style(metaFamily, FontWeight.Normal, 12f, 16f),
+    )
+}
+
+internal fun canopyTypography(choice: CanopyThemeChoice): Typography = when (choice) {
+    // Serif figures over a sans interface. The streak reads like a
+    // printed number in the journal beside the tree.
+    CanopyThemeChoice.EDITORIAL -> canopyTypography(
+        displayFamily = FontFamily.Serif,
+        headlineFamily = FontFamily.SansSerif,
+        metaFamily = FontFamily.SansSerif,
+    )
+    // Instrument voice: sans display, mono for figures and meta, the
+    // way a night-shift log is kept.
+    CanopyThemeChoice.MIDNIGHT -> canopyTypography(
+        displayFamily = FontFamily.SansSerif,
+        headlineFamily = FontFamily.SansSerif,
+        metaFamily = FontFamily.Monospace,
+    )
+    // Serif carries headlines as well as figures. First light, softer.
+    CanopyThemeChoice.DAWN -> canopyTypography(
+        displayFamily = FontFamily.Serif,
+        headlineFamily = FontFamily.Serif,
+        metaFamily = FontFamily.SansSerif,
+    )
+}
+
+/** Editorial type, for call sites that read the token directly. */
+val CanopyTypography: Typography = canopyTypography(CanopyThemeChoice.EDITORIAL)
 
 /**
- * The streak / day-count numeral. Serif, tabular, sized to be read in
- * under a second. Use for one number per screen; pair with [CanopyEyebrow]
- * or a plain unit label ("days clean"), never motivational filler.
+ * The streak figure. One number per screen, tabular, read in under a
+ * second. Prefer MaterialTheme.typography.displayLarge in new code so
+ * the figure follows the theme choice; this token is Editorial serif.
  */
 val CanopyDisplayNumeral = TextStyle(
     fontFamily = FontFamily.Serif,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 64.sp,
-    lineHeight = 68.sp,
-    letterSpacing = (-0.5).sp,
+    fontWeight = FontWeight.Medium,
+    fontSize = 40.sp,
+    lineHeight = 44.sp,
+    letterSpacing = (-0.8).sp,
     fontFeatureSettings = "tnum",
 )
 
 /**
- * Small caps section eyebrow, e.g. "TODAY", "NEXT ACTION", "DANGER TIME".
- * Render the text uppercase at the call site (or use the Eyebrow
- * component, which does it for you).
+ * Section label style. Sentence case at normal tracking — "Danger
+ * time", not "DANGER TIME". The Eyebrow component applies this and
+ * deliberately does not uppercase.
  */
 val CanopyEyebrow = TextStyle(
     fontFamily = FontFamily.SansSerif,
-    fontWeight = FontWeight.Bold,
-    fontSize = 11.5.sp,
-    lineHeight = 15.sp,
-    letterSpacing = 1.4.sp,
+    fontWeight = FontWeight.Medium,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    letterSpacing = 0.sp,
+    fontFeatureSettings = "tnum",
 )

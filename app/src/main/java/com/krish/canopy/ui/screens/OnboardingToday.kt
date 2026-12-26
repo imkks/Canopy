@@ -1,32 +1,39 @@
 package com.krish.canopy.ui.screens
 
 /*
- * Lane Onboarding/Today/SOS — Canopy v2.
+ * Lane B — Onboarding + Today, Canopy v3.
  *
- * Onboarding: 18-question quiz -> plan that visibly reflects the answers
- * (trigger profile, danger window, reasons, victory letter, tree planted).
- * Today: adaptive plan from quiz pattern + yesterday's check-in + danger
- * window, tomorrow hook, earned streak freeze, supportive relapse reset.
+ * Unslop method by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ * Direction: plainspoken, exact, a little warm. World: a paper daybook
+ * kept by a garden gate. One bright moment per screen (the Life Tree),
+ * quiet neutral chrome, one accent used rarely, sentence case, weights
+ * 400-600, ruled rows instead of cards. Signature: the day line — an arc
+ * of waking hours with the danger window marked, answered by one clause
+ * in the user's own words. Audit: kotlin-app/UNSLOP-AUDIT-lane-b.md.
+ *
+ * Kept from v2: 18-question quiz and scoring, adaptive Today, streak
+ * freeze, tomorrow hook, relapse reset, demo/skip paths, paywall off.
+ * SOS is pinned above the tab bar by the shell (CanopyApp), so Today
+ * does not duplicate it inside the scroll.
  *
  * Persistence notes (no schema change available to this lane):
- *  - Logic.quizScore/quizPattern only read 8 answers, so the 18 answers are
- *    aggregated into 4 dimension levels (Cue/Impulse/Mood/Routine) and
- *    passed as [cue, impulse, mood, routine, cue, impulse, mood, routine],
- *    matching Logic's dimension pairing. The displayed score/pattern are
- *    therefore exactly what completeOnboarding persists.
+ *  - Logic.quizScore/quizPattern only read 8 answers, so the 18 answers
+ *    are aggregated into 4 dimension levels (Cue/Impulse/Mood/Routine)
+ *    and passed as [cue, impulse, mood, routine, cue, impulse, mood,
+ *    routine]. The displayed score/pattern are exactly what
+ *    completeOnboarding persists.
  *  - Danger window / trigger setting / preferred rescue have no Profile
  *    fields yet, so they are encoded in one extra reasons entry prefixed
- *    "Plan: " (parsed back by Today and Check-in) and the danger window is
- *    also mapped onto the morning/evening Reminders slots via setReminders.
- *    Coordinator: proper Profile fields would replace both encodings.
- *  - Streak freeze: earned statelessly from SOS wins + mind points;
- *    consumption is recorded as a journal entry ("Streak freeze used")
- *    via upsertJournal, so the balance survives without a schema change.
- *  - Everything is open in this build: no gates of any kind in this file.
+ *    "Plan: " (parsed back by Today and Check-in) and the danger window
+ *    is also mapped onto the morning/evening Reminders slots.
+ *  - Streak freeze is earned statelessly from SOS wins + mind points;
+ *    consumption is a journal entry titled "Streak freeze used".
  */
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,53 +56,41 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.Eco
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Spa
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -105,93 +100,254 @@ import com.krish.canopy.data.Reminders
 import com.krish.canopy.domain.Logic
 import com.krish.canopy.ui.AppViewModel
 import com.krish.canopy.ui.Route
-import com.krish.canopy.ui.components.CanopyCard
-import com.krish.canopy.ui.components.EmptyState
 import com.krish.canopy.ui.components.LifeTree
 import com.krish.canopy.ui.components.PrimaryButton
-import com.krish.canopy.ui.components.ProgressRing
 import com.krish.canopy.ui.components.SecondaryButton
-import com.krish.canopy.ui.components.SectionTitle
 import com.krish.canopy.ui.components.lifeTreeStageName
-import com.krish.canopy.ui.theme.Amber
-import com.krish.canopy.ui.theme.BorderWarm
-import com.krish.canopy.ui.theme.Cream
-import com.krish.canopy.ui.theme.CreamDeep
-import com.krish.canopy.ui.theme.Forest
-import com.krish.canopy.ui.theme.Ink
-import com.krish.canopy.ui.theme.Muted
-import com.krish.canopy.ui.theme.OnDark
-import com.krish.canopy.ui.theme.OnDarkMuted
-import com.krish.canopy.ui.theme.SurfaceWarm
-import com.krish.canopy.ui.theme.Teal700
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.UUID
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 // ---------------------------------------------------------------------------
-// Small private building blocks (48dp+ targets, explicit labels)
+// Type and motion tokens (unslop tokens.md, values in dp/sp)
+// ---------------------------------------------------------------------------
+
+private val MetaStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium,
+    fontSize = 12.sp, lineHeight = 16.sp,
+)
+private val MonoMetaStyle = TextStyle(
+    fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Normal,
+    fontSize = 12.sp, lineHeight = 16.sp, fontFeatureSettings = "tnum",
+)
+private val SecondaryStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal,
+    fontSize = 13.sp, lineHeight = 20.sp,
+)
+private val BodyStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal,
+    fontSize = 15.sp, lineHeight = 22.sp,
+)
+private val BodyMediumStyle = BodyStyle.copy(fontWeight = FontWeight.Medium)
+private val SectionStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold,
+    fontSize = 16.sp, lineHeight = 22.sp,
+)
+private val SubheadStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal,
+    fontSize = 18.sp, lineHeight = 28.sp,
+)
+private val QuoteStyle = TextStyle(
+    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Normal,
+    fontSize = 20.sp, lineHeight = 28.sp,
+)
+private val TitleSerifStyle = TextStyle(
+    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium,
+    fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.3).sp,
+)
+private val HeadlineSerifStyle = TextStyle(
+    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium,
+    fontSize = 36.sp, lineHeight = 40.sp, letterSpacing = (-0.5).sp,
+)
+private val NumeralStyle = TextStyle(
+    fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium,
+    fontSize = 64.sp, lineHeight = 64.sp, letterSpacing = (-0.5).sp,
+    fontFeatureSettings = "tnum",
+)
+
+/** One easing curve for everything that moves on these screens. */
+private val EaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+// ---------------------------------------------------------------------------
+// Small building blocks: hairlines, meta, text actions, ruled rows
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun Eyebrow(text: String, color: Color = Teal700) {
-    Text(
-        text.uppercase(),
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.6.sp,
-        color = color,
+private fun Hairline(modifier: Modifier = Modifier, insetStart: Int = 0) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = insetStart.dp)
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant),
     )
 }
 
 @Composable
-private fun GhostBtn(text: String, onDark: Boolean = false, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
+private fun Meta(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(text, style = MetaStyle, color = color)
+}
+
+@Composable
+private fun MonoMeta(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(text, style = MonoMetaStyle, color = color)
+}
+
+@Composable
+private fun TextAction(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    showArrow: Boolean = false,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
             .heightIn(min = 48.dp)
-            .semantics { contentDescription = text },
-        shape = RoundedCornerShape(14.dp),
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(role = Role.Button) { onClick() }
+            .semantics { contentDescription = label }
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (onDark) OnDark else Teal700,
+            label,
+            style = BodyMediumStyle,
+            color = if (accent) scheme.primary else scheme.onBackground,
         )
+        if (showArrow) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = if (accent) scheme.primary else scheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 
 @Composable
 private fun BackRow(label: String, onBack: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .clickable(role = Role.Button) { onBack() }
-            .semantics { contentDescription = "Back. $label" }
-            .padding(horizontal = 4.dp),
+            .semantics { contentDescription = "Back, $label" }
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = null,
-            tint = Teal700,
-            modifier = Modifier.size(22.dp),
+            tint = scheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
         )
-        Spacer(Modifier.width(10.dp))
-        Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Muted)
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = BodyMediumStyle, color = scheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun IconLine(icon: ImageVector, text: String, color: Color = Ink, tint: Color = Teal700) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(text, fontSize = 15.sp, lineHeight = 21.sp, color = color)
+private fun SectionHead(title: String, meta: String? = null, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = SectionStyle, color = MaterialTheme.colorScheme.onBackground)
+        if (meta != null) MonoMeta(meta)
+    }
+}
+
+/** Numbered ruled row: mono number in one column, title, quiet detail. */
+@Composable
+private fun NumberedRow(
+    number: String,
+    title: String,
+    detail: String,
+    meta: String? = null,
+    actionLabel: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (onClick != null) {
+                        Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(role = Role.Button) { onClick() }
+                            .semantics {
+                                contentDescription =
+                                    "$title. $detail" +
+                                        if (actionLabel != null) ". Tap to $actionLabel" else ""
+                            }
+                    } else {
+                        Modifier
+                    },
+                )
+                .heightIn(min = 56.dp)
+                .padding(vertical = 12.dp),
+        ) {
+            Box(modifier = Modifier.width(32.dp)) { MonoMeta(number) }
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        title,
+                        style = BodyMediumStyle,
+                        color = scheme.onBackground,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (meta != null) {
+                        Spacer(Modifier.width(12.dp))
+                        MonoMeta(meta)
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(detail, style = SecondaryStyle, color = scheme.onSurfaceVariant)
+                if (actionLabel != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(actionLabel, style = BodyMediumStyle, color = scheme.onBackground)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = scheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+        Hairline(insetStart = 32)
+    }
+}
+
+@Composable
+private fun LedgerRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 32.dp)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = SecondaryStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(16.dp))
+        Text(
+            value,
+            style = MonoMetaStyle.copy(fontSize = 15.sp, lineHeight = 22.sp),
+            color = MaterialTheme.colorScheme.onBackground,
+        )
     }
 }
 
@@ -201,59 +357,56 @@ private fun CanopyTextField(
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String,
+    helper: String,
     singleLine: Boolean = true,
     minLines: Int = 1,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        placeholder = { Text(placeholder) },
-        singleLine = singleLine,
-        minLines = minLines,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = label },
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Ink,
-            unfocusedTextColor = Ink,
-            focusedBorderColor = Teal700,
-            unfocusedBorderColor = BorderWarm,
-            focusedLabelColor = Teal700,
-            unfocusedLabelColor = Muted,
-            focusedPlaceholderColor = Muted,
-            unfocusedPlaceholderColor = Muted,
-            cursorColor = Teal700,
-            focusedContainerColor = SurfaceWarm,
-            unfocusedContainerColor = SurfaceWarm,
-        ),
-    )
-}
-
-@Composable
-private fun DimensionBar(label: String, level: Int, note: String) {
-    // level 0..3 -> bar + plain words, never a diagnosis.
-    val words = listOf("Low", "Some", "Strong", "Very strong")[level.coerceIn(0, 3)]
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Text(words, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Teal700)
-        }
-        LinearProgressIndicator(
-            progress = { (level.coerceIn(0, 3) + 1) / 4f },
+    val scheme = MaterialTheme.colorScheme
+    Column {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label, style = SecondaryStyle) },
+            placeholder = { Text(placeholder, style = BodyStyle) },
+            textStyle = BodyStyle,
+            singleLine = singleLine,
+            minLines = minLines,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(50))
-                .semantics { contentDescription = "$label pull: $words. $note" },
-            color = Amber,
-            trackColor = CreamDeep,
+                .semantics { contentDescription = label },
+            shape = RoundedCornerShape(10.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = scheme.onSurface,
+                unfocusedTextColor = scheme.onSurface,
+                focusedBorderColor = scheme.primary,
+                unfocusedBorderColor = scheme.outlineVariant,
+                focusedLabelColor = scheme.onSurfaceVariant,
+                unfocusedLabelColor = scheme.onSurfaceVariant,
+                focusedPlaceholderColor = scheme.onSurfaceVariant,
+                unfocusedPlaceholderColor = scheme.onSurfaceVariant,
+                cursorColor = scheme.primary,
+                focusedContainerColor = scheme.surface,
+                unfocusedContainerColor = scheme.surface,
+            ),
         )
-        Text(note, fontSize = 13.sp, lineHeight = 18.sp, color = Muted)
+        Spacer(Modifier.height(4.dp))
+        Text(helper, style = SecondaryStyle, color = scheme.onSurfaceVariant)
+    }
+}
+
+/** Sticky bottom bar for onboarding: hairline, one primary, quiet exits. */
+@Composable
+private fun BottomBar(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        Hairline()
+        Column(
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) { content() }
     }
 }
 
@@ -426,10 +579,10 @@ private val QuizQuestions: List<QuizQuestion> = listOf(
 )
 
 private val DangerWindows = listOf(
-    DangerWindow("Morning", "07:00-09:00", startHour = 7, reminderHour = 6, reminderMinute = 45, slot = "morning"),
-    DangerWindow("Afternoon", "14:00-16:00", startHour = 14, reminderHour = 13, reminderMinute = 45, slot = "none"),
-    DangerWindow("Evening", "19:00-22:00", startHour = 19, reminderHour = 18, reminderMinute = 45, slot = "evening"),
-    DangerWindow("Late night", "22:00-00:00", startHour = 22, reminderHour = 21, reminderMinute = 30, slot = "evening"),
+    DangerWindow("Morning", "07:00–09:00", startHour = 7, reminderHour = 6, reminderMinute = 45, slot = "morning"),
+    DangerWindow("Afternoon", "14:00–16:00", startHour = 14, reminderHour = 13, reminderMinute = 45, slot = "none"),
+    DangerWindow("Evening", "19:00–22:00", startHour = 19, reminderHour = 18, reminderMinute = 45, slot = "evening"),
+    DangerWindow("Late night", "22:00–00:00", startHour = 22, reminderHour = 21, reminderMinute = 30, slot = "evening"),
 )
 
 internal data class DangerWindow(
@@ -441,6 +594,10 @@ internal data class DangerWindow(
     /** Which Reminders slot can carry this window today: morning/evening/none. */
     val slot: String,
 )
+
+/** End hour on the 06:00-24:00 day line; late night ends at 24:00. */
+private fun DangerWindow.endHour(): Int =
+    if (label == "Late night") 24 else startHour + 2
 
 private val TriggerSettings = listOf(
     "Alone at home", "In bed with my phone", "Scrolling feeds", "After a stressful day",
@@ -511,21 +668,74 @@ private fun remindersForDanger(window: DangerWindow?): Reminders = when (window?
         eveningEnabled = true, eveningHour = window.reminderHour, eveningMinute = window.reminderMinute,
     )
     // Afternoon has no slot in the current Reminders model; keep the two
-    // standard check-ins and say so honestly in the plan copy.
+    // standard check-ins and say so plainly in the contract copy.
     else -> Reminders()
 }
 
-private fun clock(hour: Int, minute: Int): String =
-    "%02d:%02d".format(hour, minute)
+private fun clock(hour: Int, minute: Int): String = "%02d:%02d".format(hour, minute)
+
+private fun levelWord(level: Int): String =
+    listOf("low", "some", "strong", "very strong")[level.coerceIn(0, 3)]
+
+/** Quiz progress as a stem: 18 tick nodes on a hairline, filled to here. */
+@Composable
+private fun GrowthStem(current: Int, total: Int) {
+    val scheme = MaterialTheme.colorScheme
+    val progress by animateFloatAsState(
+        targetValue = (current + 1).toFloat() / total,
+        animationSpec = tween(durationMillis = 400, easing = EaseOut),
+        label = "quizStem",
+    )
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(16.dp)
+            .clearAndSetSemantics {
+                contentDescription = "Question ${current + 1} of $total"
+            },
+    ) {
+        val y = size.height / 2f
+        val step = size.width / (total - 1).coerceAtLeast(1)
+        drawLine(
+            color = scheme.outlineVariant,
+            start = Offset(0f, y),
+            end = Offset(size.width, y),
+            strokeWidth = 1.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = scheme.onBackground,
+            start = Offset(0f, y),
+            end = Offset(size.width * progress.coerceIn(0f, 1f), y),
+            strokeWidth = 1.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        for (i in 0 until total) {
+            val x = step * i
+            val done = i < current
+            val here = i == current
+            drawCircle(
+                color = when {
+                    here -> scheme.primary
+                    done -> scheme.onBackground
+                    else -> scheme.outlineVariant
+                },
+                radius = if (here) 4.dp.toPx() else 2.dp.toPx(),
+                center = Offset(x, y),
+            )
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
-// Onboarding: welcome -> 18Q quiz -> reasons + letter -> plan result
+// Onboarding: cover -> 18 questions -> your words -> the contract
 // ---------------------------------------------------------------------------
 
 private enum class OnboardingPhase { Welcome, Quiz, Reasons, Plan }
 
 @Composable
 fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     var phaseName by rememberSaveable { mutableStateOf(OnboardingPhase.Welcome.name) }
     val phase = OnboardingPhase.valueOf(phaseName)
     var questionIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -560,425 +770,418 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
         nav(Route.Today)
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .background(scheme.background),
     ) {
-        when (phase) {
-            OnboardingPhase.Welcome -> {
-                // The one hero surface: flat forest, tree, concrete facts.
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Forest)
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Eyebrow("Canopy · offline, no account", Amber)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(top = 24.dp, bottom = 160.dp),
+        ) {
+            when (phase) {
+                OnboardingPhase.Welcome -> {
+                    Spacer(Modifier.height(24.dp))
+                    Meta("Canopy, offline, no account")
+                    Spacer(Modifier.height(16.dp))
                     Text(
-                        "Answer 18 questions. Get a plan built around your hardest hour.",
-                        fontSize = 30.sp,
-                        lineHeight = 37.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = OnDark,
+                        "Know your hardest hour, plan around it",
+                        style = HeadlineSerifStyle,
+                        color = scheme.onBackground,
                     )
-                    LifeTree(
-                        stage = 1,
-                        growth = 0.25f,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(210.dp)
-                            .semantics {
-                                contentDescription =
-                                    "Your Life Tree, a young sapling. It grows with clean days and ridden-out urges"
-                            },
-                    )
-                    IconLine(
-                        Icons.Filled.Schedule,
-                        "About 3 minutes. Your danger window and triggers shape the plan.",
-                        color = OnDarkMuted, tint = Amber,
-                    )
-                    IconLine(
-                        Icons.Filled.Bolt,
-                        "SOS rescue, blocker, courses and journal are all open in this build.",
-                        color = OnDarkMuted, tint = Amber,
-                    )
-                    IconLine(
-                        Icons.Filled.Lock,
-                        "Everything stays on this phone. Works in airplane mode.",
-                        color = OnDarkMuted, tint = Amber,
-                    )
-                }
-                PrimaryButton(
-                    text = "Plant my tree — 18 questions",
-                    onClick = { phaseName = OnboardingPhase.Quiz.name },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Filled.Eco,
-                )
-                SecondaryButton(
-                    text = "Explore with demo data",
-                    onClick = {
-                        vm.skipOnboardingDemo()
-                        nav(Route.Today)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                GhostBtn("Skip questions — start now") { finish() }
-                Text(
-                    "Canopy is a self-help companion, not medical treatment. If you are " +
-                        "in crisis, contact local emergency services or a trusted person right away.",
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                    color = Muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            OnboardingPhase.Quiz -> {
-                val index = questionIndex.coerceIn(0, QuizQuestions.lastIndex)
-                val question = QuizQuestions[index]
-                BackRow("Question ${index + 1} of ${QuizQuestions.size} · ${question.section}") {
-                    if (index == 0) phaseName = OnboardingPhase.Welcome.name
-                    else questionIndex = index - 1
-                }
-                val progress by animateFloatAsState(
-                    targetValue = (index + 1).toFloat() / QuizQuestions.size,
-                    animationSpec = tween(durationMillis = 350),
-                    label = "quizProgress",
-                )
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(50))
-                        .semantics {
-                            contentDescription =
-                                "Quiz progress, question ${index + 1} of ${QuizQuestions.size}"
-                        },
-                    color = Amber,
-                    trackColor = CreamDeep,
-                )
-                Eyebrow(question.section)
-                Text(
-                    question.prompt,
-                    fontSize = 26.sp,
-                    lineHeight = 33.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Ink,
-                )
-                Text(
-                    when (question.dim) {
-                        Dim.Profile -> "This answer goes straight into your plan — no score, no label."
-                        else -> "Honest beats hopeful here. This shapes how much support your plan front-loads."
-                    },
-                    fontSize = 15.sp,
-                    lineHeight = 21.sp,
-                    color = Muted,
-                )
-                question.options.forEachIndexed { optionIndex, option ->
-                    val isSelected = answers.getOrNull(index) == optionIndex
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 64.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (isSelected) CreamDeep else SurfaceWarm)
-                            .border(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) Amber else BorderWarm,
-                                shape = RoundedCornerShape(16.dp),
-                            )
-                            .clickable(role = Role.RadioButton) {
-                                val updated = answers.toMutableList()
-                                while (updated.size <= index) updated.add(0)
-                                updated[index] = optionIndex
-                                answersCsv = updated.joinToString(",")
-                                if (index < QuizQuestions.lastIndex) {
-                                    questionIndex = index + 1
-                                } else {
-                                    phaseName = OnboardingPhase.Reasons.name
-                                }
-                            }
-                            .semantics {
-                                selected = isSelected
-                                contentDescription =
-                                    "Answer ${optionIndex + 1}: ${option.label}" +
-                                        if (isSelected) ". Selected" else ""
-                            }
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            option.label,
-                            fontSize = 16.sp,
-                            lineHeight = 22.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = Ink,
-                            modifier = Modifier.weight(1f),
-                        )
-                        if (isSelected) {
-                            Spacer(Modifier.width(12.dp))
-                            Icon(
-                                Icons.Filled.CheckCircle,
-                                contentDescription = null,
-                                tint = Teal700,
-                                modifier = Modifier.size(26.dp),
-                            )
-                        }
-                    }
-                }
-                Text(
-                    "Tap an answer to continue. Back lets you change any answer.",
-                    fontSize = 13.sp,
-                    color = Muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                GhostBtn("Skip the rest — start with what I have answered") { finish() }
-            }
-
-            OnboardingPhase.Reasons -> {
-                BackRow("Make it personal") {
-                    questionIndex = QuizQuestions.lastIndex
-                    phaseName = OnboardingPhase.Quiz.name
-                }
-                Eyebrow("Your reasons")
-                Text(
-                    "Why are you doing this?",
-                    fontSize = 30.sp,
-                    lineHeight = 36.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Ink,
-                )
-                Text(
-                    "These resurface inside SOS, in the exact moment you need them. " +
-                        "Write them for your hardest evening, not for today.",
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    color = Muted,
-                )
-                CanopyTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = "Your name (optional)",
-                    placeholder = "What should Today call you?",
-                )
-                CanopyTextField(
-                    value = reason1,
-                    onValueChange = { reason1 = it },
-                    label = "Reason 1",
-                    placeholder = "Be present for my family",
-                )
-                CanopyTextField(
-                    value = reason2,
-                    onValueChange = { reason2 = it },
-                    label = "Reason 2",
-                    placeholder = "Reclaim my mornings and focus",
-                )
-                CanopyTextField(
-                    value = reason3,
-                    onValueChange = { reason3 = it },
-                    label = "Reason 3",
-                    placeholder = "Prove to myself I can finish hard things",
-                )
-                CanopyTextField(
-                    value = letter,
-                    onValueChange = { letter = it },
-                    label = "Victory letter to future you",
-                    placeholder = "Future me — you already survived harder nights than this one…",
-                    singleLine = false,
-                    minLines = 4,
-                )
-                PrimaryButton(
-                    text = "See my plan",
-                    onClick = { phaseName = OnboardingPhase.Plan.name },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                GhostBtn("Skip for now — add these later") {
-                    phaseName = OnboardingPhase.Plan.name
-                }
-            }
-
-            OnboardingPhase.Plan -> {
-                val aggregated = remember(answersCsv) { aggregatedAnswers(answers) }
-                val score = Logic.quizScore(aggregated)
-                val pattern = Logic.quizPattern(aggregated)
-                val levels = dimensionLevels(answers)
-                val danger = dangerWindowFor(
-                    profileChoice(answers, 8, DangerWindows.map { it.label })
-                )
-                val setting = profileChoice(answers, 9, TriggerSettings)
-                val feeling = profileChoice(answers, 10, TriggerFeelings)
-                val rescue = profileChoice(answers, 17, RescuePrefs)
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Forest)
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Eyebrow("Your plan · Day 1", Amber)
+                    Spacer(Modifier.height(16.dp))
                     Text(
-                        if (name.isBlank()) "Your tree is planted."
-                        else "${name.trim()}, your tree is planted.",
-                        fontSize = 30.sp,
-                        lineHeight = 36.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = OnDark,
-                        textAlign = TextAlign.Center,
+                        "Eighteen questions about your pattern, your day and " +
+                            "your support. The plan is built around the hour " +
+                            "urges hit hardest",
+                        style = SubheadStyle,
+                        color = scheme.onSurfaceVariant,
                     )
-                    LifeTree(
-                        stage = 0,
-                        growth = 0.08f,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(190.dp)
-                            .semantics {
-                                contentDescription =
-                                    "Your Life Tree seedling, freshly planted. Stage 1 of 6"
-                            },
-                    )
-                    Text(
-                        "Pattern: $pattern · support score $score/100",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = OnDark,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        "The score only sets how much support your plan front-loads. " +
-                            "It is not a label and not a diagnosis.",
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        color = OnDarkMuted,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-
-                CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitle(
-                        "What your answers say",
-                        subtitle = "From your ${answers.size} answers — change them any time by retaking the quiz",
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        DimensionBar(
-                            "Cues and access", levels[Dim.Cue] ?: 0,
-                            when (levels[Dim.Cue]) {
-                                0, 1 -> "Friction is already working. Plan keeps the blocker list short."
-                                2 -> "Plan adds friction first: blocker on before your danger window."
-                                else -> "Plan starts with friction: blocker, logged-out apps, phone out of bed."
-                            },
-                        )
-                        DimensionBar(
-                            "Pause power", levels[Dim.Impulse] ?: 0,
-                            when (levels[Dim.Impulse]) {
-                                0, 1 -> "You can usually pause. Plan rehearses SOS so it stays that way."
-                                2 -> "Plan puts SOS one tap from Today and rehearses the first breath."
-                                else -> "Plan front-loads SOS, freeze protection and a same-day reset path."
-                            },
-                        )
-                        DimensionBar(
-                            "Mood and sleep", levels[Dim.Mood] ?: 0,
-                            when (levels[Dim.Mood]) {
-                                0, 1 -> "Mood is not the main driver. Plan keeps evenings light."
-                                2 -> "Plan adds a wind-down that is not the habit, plus mood check-ins."
-                                else -> "Plan treats sleep and mood as the battleground: wind-down first."
-                            },
-                        )
-                        DimensionBar(
-                            "Routine pull", levels[Dim.Routine] ?: 0,
-                            when (levels[Dim.Routine]) {
-                                0, 1 -> "No strong routine to break. Plan varies your daily exercises."
-                                2 -> "Plan replaces the fixed slot with a walk or reset at the same time."
-                                else -> "Plan breaks the chain at bedtime: phone charges elsewhere."
-                            },
+                    // The one bright moment, offset so the headline keeps
+                    // the calm side of the screen.
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.weight(1f))
+                        LifeTree(
+                            stage = 1,
+                            growth = 0.25f,
+                            modifier = Modifier
+                                .width(192.dp)
+                                .height(160.dp)
+                                .semantics {
+                                    contentDescription =
+                                        "Your Life Tree, a young sprout. It grows with " +
+                                            "clean days and urges ridden out"
+                                },
                         )
                     }
+                    Hairline()
+                    LedgerRow("questions, about 3 minutes", "18")
+                    Hairline()
+                    LedgerRow("danger window, named by you", "1")
+                    Hairline()
+                    LedgerRow("accounts, and nothing leaves this phone", "0")
+                    Hairline()
+                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        "Canopy is a self-help companion, not medical " +
+                            "treatment. If you are in crisis, contact local " +
+                            "emergency services or a trusted person right away.",
+                        style = SecondaryStyle,
+                        color = scheme.onSurfaceVariant,
+                    )
                 }
 
-                CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitle("Your trigger profile")
-                    Spacer(Modifier.height(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (danger != null) {
-                            IconLine(
-                                Icons.Filled.Schedule,
-                                "Danger window: ${danger.label.lowercase()} (${danger.range}). " +
-                                    "Today will warn you before it starts.",
-                            )
-                        }
-                        if (setting != null || feeling != null) {
-                            IconLine(
-                                Icons.Filled.Psychology,
-                                "Usual setup: ${listOfNotNull(setting, feeling?.lowercase()).joinToString(", ")}. " +
-                                    "Check-ins will track exactly this.",
-                            )
-                        }
-                        if (rescue != null) {
-                            IconLine(
-                                Icons.Filled.Bolt,
-                                "First rescue: ${rescue.lowercase()}. SOS opens with this in mind.",
-                            )
-                        }
-                        if (danger == null && setting == null && feeling == null && rescue == null) {
-                            Text(
-                                "You skipped the profile questions, so the plan uses the " +
-                                    "standard evening danger window. Retake the quiz from " +
-                                    "Profile whenever you want it personal.",
-                                fontSize = 15.sp,
-                                lineHeight = 22.sp,
-                                color = Muted,
-                            )
-                        }
+                OnboardingPhase.Quiz -> {
+                    val index = questionIndex.coerceIn(0, QuizQuestions.lastIndex)
+                    val question = QuizQuestions[index]
+                    BackRow(question.section) {
+                        if (index == 0) phaseName = OnboardingPhase.Welcome.name
+                        else questionIndex = index - 1
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(8.dp))
+                    GrowthStem(current = index, total = QuizQuestions.size)
+                    Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        MonoMeta("${index + 1} / ${QuizQuestions.size}")
+                        Meta(
+                            when (question.dim) {
+                                Dim.Profile -> "goes into your contract"
+                                Dim.Cue -> "sets day 1 friction"
+                                Dim.Impulse -> "sets SOS distance"
+                                Dim.Mood -> "sets the wind-down"
+                                Dim.Routine -> "sets the routine swap"
+                            },
+                        )
+                    }
+                    Spacer(Modifier.height(32.dp))
+                    Text(
+                        question.prompt,
+                        style = TitleSerifStyle,
+                        color = scheme.onBackground,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "Answer for a typical week, not your best week",
+                        style = SecondaryStyle,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    Hairline()
+                    question.options.forEachIndexed { optionIndex, option ->
+                        val isSelected = answers.getOrNull(index) == optionIndex
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (isSelected) scheme.surfaceVariant else Color.Transparent,
+                                )
+                                .clickable(role = Role.RadioButton) {
+                                    val updated = answers.toMutableList()
+                                    while (updated.size <= index) updated.add(0)
+                                    updated[index] = optionIndex
+                                    answersCsv = updated.joinToString(",")
+                                    if (index < QuizQuestions.lastIndex) {
+                                        questionIndex = index + 1
+                                    } else {
+                                        phaseName = OnboardingPhase.Reasons.name
+                                    }
+                                }
+                                .semantics {
+                                    selected = isSelected
+                                    contentDescription =
+                                        "Answer ${optionIndex + 1}: ${option.label}" +
+                                            if (isSelected) ". Selected" else ""
+                                }
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isSelected) scheme.primary else Color.Transparent,
+                                    )
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (isSelected) {
+                                            scheme.primary
+                                        } else {
+                                            scheme.outlineVariant
+                                        },
+                                        shape = CircleShape,
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    listOf("A", "B", "C", "D")[optionIndex],
+                                    style = MonoMetaStyle,
+                                    color = if (isSelected) {
+                                        scheme.onPrimary
+                                    } else {
+                                        scheme.onSurfaceVariant
+                                    },
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                option.label,
+                                style = if (isSelected) BodyMediumStyle else BodyStyle,
+                                color = scheme.onBackground,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (isSelected) {
+                                Spacer(Modifier.width(12.dp))
+                                Icon(
+                                    Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = scheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                        Hairline(insetStart = 56)
+                    }
+                }
+
+                OnboardingPhase.Reasons -> {
+                    BackRow("Your support") {
+                        questionIndex = QuizQuestions.lastIndex
+                        phaseName = OnboardingPhase.Quiz.name
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        "In your words",
+                        style = TitleSerifStyle,
+                        color = scheme.onBackground,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "SOS shows these back to you word for word, in the " +
+                            "moment you need them. Write them for your " +
+                            "hardest evening, not for today.",
+                        style = BodyStyle,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    CanopyTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = "Your name, optional",
+                        placeholder = "What Today should call you",
+                        helper = "Used on Today and on your contract",
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    CanopyTextField(
+                        value = reason1,
+                        onValueChange = { reason1 = it },
+                        label = "Reason 1",
+                        placeholder = "Be present for my family",
+                        helper = "Shown back in SOS",
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    CanopyTextField(
+                        value = reason2,
+                        onValueChange = { reason2 = it },
+                        label = "Reason 2",
+                        placeholder = "Reclaim my mornings and focus",
+                        helper = "Shown back in SOS",
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    CanopyTextField(
+                        value = reason3,
+                        onValueChange = { reason3 = it },
+                        label = "Reason 3",
+                        placeholder = "Prove I can finish hard things",
+                        helper = "Shown back in SOS",
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    CanopyTextField(
+                        value = letter,
+                        onValueChange = { letter = it },
+                        label = "Letter to future you",
+                        placeholder = "Future me, you have survived harder nights than this one",
+                        helper = "Shown back in SOS, under your reasons",
+                        singleLine = false,
+                        minLines = 4,
+                    )
+                }
+
+                OnboardingPhase.Plan -> {
+                    val aggregated = remember(answersCsv) { aggregatedAnswers(answers) }
+                    val score = Logic.quizScore(aggregated)
+                    val pattern = Logic.quizPattern(aggregated)
+                    val levels = dimensionLevels(answers)
+                    val danger = dangerWindowFor(
+                        profileChoice(answers, 8, DangerWindows.map { it.label }),
+                    )
+                    val setting = profileChoice(answers, 9, TriggerSettings)
+                    val feeling = profileChoice(answers, 10, TriggerFeelings)
+                    val rescue = profileChoice(answers, 17, RescuePrefs)
+                    val todayLabel = remember {
+                        LocalDate.now().format(
+                            DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH),
+                        )
+                    }
+                    val statement = buildString {
+                        if (danger != null) {
+                            append(
+                                "I am most at risk between " +
+                                    "${clock(danger.startHour, 0)} and " +
+                                    "${clock(danger.endHour() % 24, 0)}",
+                            )
+                        } else {
+                            append("I have not named a danger window yet, so the plan watches the evening")
+                        }
+                        if (setting != null) {
+                            append(
+                                ", usually " + when (setting) {
+                                    "Scrolling feeds" -> "scrolling feeds"
+                                    else -> setting.replaceFirstChar { it.lowercase() }
+                                },
+                            )
+                        }
+                        if (feeling != null) {
+                            append(", when ${feeling.lowercase()} hits")
+                        }
+                        append(". ")
+                        if (rescue != null) {
+                            append(
+                                "My first move is " +
+                                    rescue.replaceFirstChar { it.lowercase() } + ".",
+                            )
+                        } else {
+                            append("My first move is SOS, one tap away.")
+                        }
+                    }
+
+                    BackRow("Your reasons") {
+                        phaseName = OnboardingPhase.Reasons.name
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            Icons.Filled.NotificationsActive,
-                            contentDescription = null,
-                            tint = Teal700,
-                            modifier = Modifier.size(22.dp),
+                        Meta("Your contract")
+                        MonoMeta("$todayLabel · day 1")
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        statement,
+                        style = TitleSerifStyle,
+                        color = scheme.onBackground,
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LifeTree(
+                            stage = 0,
+                            growth = 0.08f,
+                            modifier = Modifier
+                                .width(112.dp)
+                                .height(112.dp)
+                                .semantics {
+                                    contentDescription =
+                                        "Your Life Tree seedling, planted today. Stage 1 of 6"
+                                },
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(16.dp))
+                        Column {
+                            Text(
+                                name.trim().ifBlank { "Day 1 you" },
+                                style = QuoteStyle,
+                                color = scheme.onBackground,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Meta("Signed $todayLabel, seedling planted")
+                            Spacer(Modifier.height(4.dp))
+                            Meta("Pattern from your answers: $pattern")
+                        }
+                    }
+                    Spacer(Modifier.height(24.dp))
+                    Hairline()
+                    NumberedRow(
+                        number = "1",
+                        title = "Friction first",
+                        meta = "cues ${levelWord(levels[Dim.Cue] ?: 0)}",
+                        detail = when (levels[Dim.Cue]) {
+                            0, 1 -> "Friction already works for you, so the blocker list stays short"
+                            2 -> "Blocker on before ${danger?.range ?: "the evening"}, every day"
+                            else -> "Blocker on, apps logged out, phone charges outside the bedroom"
+                        },
+                    )
+                    NumberedRow(
+                        number = "2",
+                        title = "Pause, then choose",
+                        meta = "impulse ${levelWord(levels[Dim.Impulse] ?: 0)}",
+                        detail = when (levels[Dim.Impulse]) {
+                            0, 1 -> "You can usually pause, so SOS is rehearsed while calm to keep it that way"
+                            2 -> "SOS sits one tap from Today, and the first breath is rehearsed"
+                            else -> "SOS, freeze protection and a same-day reset path are front-loaded"
+                        },
+                    )
+                    NumberedRow(
+                        number = "3",
+                        title = "Sleep and mood",
+                        meta = "mood ${levelWord(levels[Dim.Mood] ?: 0)}",
+                        detail = when (levels[Dim.Mood]) {
+                            0, 1 -> "Mood is not the main driver, so evenings stay light"
+                            2 -> "A wind-down that is not the habit, plus a mood check-in each night"
+                            else -> "Sleep is the battleground, so the wind-down comes before everything else"
+                        },
+                    )
+                    NumberedRow(
+                        number = "4",
+                        title = "Break the routine",
+                        meta = "routine ${levelWord(levels[Dim.Routine] ?: 0)}",
+                        detail = when (levels[Dim.Routine]) {
+                            0, 1 -> "No fixed routine to break, so daily exercises rotate"
+                            2 -> "A walk or reset at the exact time the habit usually starts"
+                            else -> "The chain breaks at bedtime: the phone charges in another room"
+                        },
+                    )
+                    // Clause 5: the reminder, as a contract row with a switch.
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(modifier = Modifier.width(32.dp)) { MonoMeta("5") }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Remind me before my danger window",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Ink,
+                                "Remind me before the window",
+                                style = BodyMediumStyle,
+                                color = scheme.onBackground,
                             )
+                            Spacer(Modifier.height(4.dp))
                             Text(
                                 when {
                                     danger == null ->
-                                        "Morning plan at 08:00, evening check-in at 21:00."
+                                        "Morning plan at 08:00, evening check-in at 21:00"
                                     danger.slot == "none" ->
                                         "Afternoon has no reminder slot yet, so you get " +
-                                            "08:00 and 21:00 check-ins. Today still flags " +
-                                            "your ${danger.range} window in the app."
+                                            "08:00 and 21:00 check-ins. Today still marks " +
+                                            "your ${danger.range} window"
                                     else ->
-                                        "Nudge at ${clock(danger.reminderHour, danger.reminderMinute)}, " +
-                                            "before ${danger.range}. Android may ask about " +
-                                            "notifications after your first check-in."
+                                        "A nudge at ${clock(danger.reminderHour, danger.reminderMinute)}, " +
+                                            "before ${danger.range}"
                                 },
-                                fontSize = 13.sp,
-                                lineHeight = 18.sp,
-                                color = Muted,
+                                style = SecondaryStyle,
+                                color = scheme.onSurfaceVariant,
                             )
                         }
+                        Spacer(Modifier.width(12.dp))
                         Switch(
                             checked = dangerReminderOn,
                             onCheckedChange = { dangerReminderOn = it },
@@ -990,72 +1193,141 @@ fun OnboardingScreen(vm: AppViewModel, nav: (Route) -> Unit) {
                                             if (dangerReminderOn) "on" else "off"
                                 },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Forest,
-                                checkedTrackColor = Amber,
-                                uncheckedThumbColor = SurfaceWarm,
-                                uncheckedTrackColor = CreamDeep,
+                                checkedThumbColor = scheme.onPrimary,
+                                checkedTrackColor = scheme.primary,
+                                uncheckedThumbColor = scheme.onSurfaceVariant,
+                                uncheckedTrackColor = scheme.surfaceVariant,
+                                uncheckedBorderColor = scheme.outlineVariant,
                             ),
                         )
                     }
-                }
+                    Hairline(insetStart = 32)
 
-                if (userReasons().isNotEmpty() || letter.isNotBlank()) {
-                    CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                        Eyebrow("Kept safe for hard moments")
-                        Spacer(Modifier.height(8.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            userReasons().forEach { reason ->
-                                IconLine(Icons.Filled.Favorite, reason)
-                            }
-                            if (letter.isNotBlank()) {
-                                Text(
-                                    "“${letter.trim()}”",
-                                    fontSize = 15.sp,
-                                    lineHeight = 22.sp,
-                                    color = Muted,
-                                )
+                    if (userReasons().isNotEmpty() || letter.isNotBlank()) {
+                        Spacer(Modifier.height(32.dp))
+                        SectionHead("Your words, kept")
+                        Spacer(Modifier.height(12.dp))
+                        Row {
+                            Box(
+                                modifier = Modifier
+                                    .width(2.dp)
+                                    .heightIn(min = 48.dp)
+                                    .background(scheme.onSurfaceVariant),
+                            )
+                            Spacer(Modifier.width(16.dp))
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                userReasons().forEach { reason ->
+                                    Text(
+                                        reason,
+                                        style = QuoteStyle,
+                                        color = scheme.onBackground,
+                                    )
+                                }
+                                if (letter.isNotBlank()) {
+                                    Text(
+                                        letter.trim(),
+                                        style = BodyStyle,
+                                        color = scheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
-                }
 
-                CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                    SectionTitle("Your daily loop", subtitle = "Everything open, nothing held back")
-                    Spacer(Modifier.height(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        IconLine(Icons.Filled.Spa, "Morning: affirmation and today's exercises")
-                        IconLine(
-                            Icons.Filled.Schedule,
-                            "Before ${danger?.range ?: "your danger window"}: friction on, phone placed, rescue ready",
-                        )
-                        IconLine(Icons.Filled.Bolt, "Urge: SOS in one tap — breathe, surf, remember, act")
-                        IconLine(Icons.Filled.EditNote, "Evening: check-in — mood, tempted, when and why")
-                    }
+                    Spacer(Modifier.height(32.dp))
+                    SectionHead("A normal day")
+                    Spacer(Modifier.height(8.dp))
+                    Hairline()
+                    LedgerRow("Morning plan and exercises", "08:00")
+                    Hairline()
+                    LedgerRow(
+                        "Friction on, phone placed, rescue ready",
+                        danger?.let { clock(it.reminderHour, it.reminderMinute) } ?: "18:45",
+                    )
+                    Hairline()
+                    LedgerRow("Urge: SOS, breathe, surf, act", "any time")
+                    Hairline()
+                    LedgerRow("Check-in: mood, tempted, when, why", "21:00")
+                    Hairline()
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        "Support score $score of 100, from your " +
+                            "${answers.size} answers. It only sets how much " +
+                            "support day 1 front-loads. It is not a label " +
+                            "and not a diagnosis.",
+                        style = SecondaryStyle,
+                        color = scheme.onSurfaceVariant,
+                    )
                 }
-
-                PrimaryButton(
-                    text = "Start Day 1",
-                    onClick = { finish() },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Filled.Eco,
-                )
-                SecondaryButton(
-                    text = "Explore with demo data instead",
-                    onClick = {
-                        vm.skipOnboardingDemo()
-                        nav(Route.Today)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                GhostBtn("Back to my reasons") { phaseName = OnboardingPhase.Reasons.name }
             }
         }
-        Spacer(Modifier.height(8.dp))
+
+        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+            BottomBar {
+                when (phase) {
+                    OnboardingPhase.Welcome -> {
+                        PrimaryButton(
+                            text = "Answer 18 questions",
+                            onClick = { phaseName = OnboardingPhase.Quiz.name },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            TextAction("Explore demo data", onClick = {
+                                vm.skipOnboardingDemo()
+                                nav(Route.Today)
+                            })
+                            TextAction("Skip questions", onClick = { finish() })
+                        }
+                    }
+                    OnboardingPhase.Quiz -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TextAction("Skip the rest", onClick = { finish() })
+                            Meta("Tap an answer to continue")
+                        }
+                    }
+                    OnboardingPhase.Reasons -> {
+                        PrimaryButton(
+                            text = "See your contract",
+                            onClick = { phaseName = OnboardingPhase.Plan.name },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            TextAction("Skip for now", onClick = {
+                                phaseName = OnboardingPhase.Plan.name
+                            })
+                        }
+                    }
+                    OnboardingPhase.Plan -> {
+                        PrimaryButton(
+                            text = "Start day 1",
+                            onClick = { finish() },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            TextAction("Use demo data", onClick = {
+                                vm.skipOnboardingDemo()
+                                nav(Route.Today)
+                            })
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
 // ---------------------------------------------------------------------------
-// Today: 3-second hierarchy (streak / next action / SOS), then adaptive plan
+// Today: the day line, one clause, one next action, then the ledger
 // ---------------------------------------------------------------------------
 
 private fun AppState.sosWins(): Int =
@@ -1085,11 +1357,10 @@ private fun AppState.freezeProgressNote(): String {
     val pointsToNext = 250 - (profile.mindPoints % 250)
     return "Earn the next freeze with $winsToNext more SOS " +
         (if (winsToNext == 1) "win" else "wins") +
-        " or $pointsToNext more mind points. You hold at most 3."
+        ", or $pointsToNext more mind points. You hold at most 3."
 }
 
 private data class AdaptiveTask(
-    val icon: ImageVector,
     val title: String,
     val detail: String,
     val actionLabel: String,
@@ -1100,19 +1371,141 @@ private enum class DangerStatus { InWindow, Soon, LaterToday, Passed }
 
 private fun dangerStatus(window: DangerWindow, now: LocalTime): DangerStatus {
     val hour = now.hour
-    val endHour = if (window.label == "Late night") 24 else window.startHour + 2
     return when {
-        hour in window.startHour until endHour -> DangerStatus.InWindow
+        hour in window.startHour until window.endHour() -> DangerStatus.InWindow
         hour == window.startHour - 1 || hour == window.startHour - 2 -> DangerStatus.Soon
         hour < window.startHour -> DangerStatus.LaterToday
         else -> DangerStatus.Passed
     }
 }
 
-private val MoodWords = listOf("Rough", "Low", "Okay", "Good", "Great")
+private fun minutesUntil(window: DangerWindow, now: LocalTime): Int =
+    (window.startHour * 60) - (now.hour * 60 + now.minute)
+
+private fun durationLabel(minutes: Int): String = when {
+    minutes <= 0 -> "now"
+    minutes < 60 -> "in $minutes min"
+    minutes % 60 == 0 -> "in ${minutes / 60} h"
+    else -> "in ${minutes / 60} h ${minutes % 60} min"
+}
+
+private val MoodWords = listOf("rough", "low", "okay", "good", "great")
+
+/**
+ * The day line: 06:00 to 24:00 as an arc over the tree. Hairline track,
+ * elapsed day in text color, danger window in the one accent, now as a
+ * filled dot. Every mark is real: the clock and the user's own window.
+ */
+@Composable
+private fun DangerArc(
+    danger: DangerWindow?,
+    status: DangerStatus?,
+    now: LocalTime,
+    description: String,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val nowFraction = ((now.hour + now.minute / 60f) - 6f) / 18f
+    val animatedNow by animateFloatAsState(
+        targetValue = nowFraction.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 400, easing = EaseOut),
+        label = "dayLine",
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(176.dp)
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val radius = minOf(size.width / 2f - 16.dp.toPx(), size.height - 24.dp.toPx())
+            val center = Offset(size.width / 2f, size.height - 8.dp.toPx())
+            val arcSize = Size(radius * 2f, radius * 2f)
+            val topLeft = Offset(center.x - radius, center.y - radius)
+            fun fraction(hour: Float): Float = ((hour - 6f) / 18f).coerceIn(0f, 1f)
+            // Track: the whole waking day, quiet.
+            drawArc(
+                color = scheme.outlineVariant,
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round),
+            )
+            // Elapsed: the part of the day already lived.
+            if (animatedNow > 0f) {
+                drawArc(
+                    color = scheme.onBackground,
+                    startAngle = 180f,
+                    sweepAngle = 180f * animatedNow,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round),
+                )
+            }
+            // Danger window: the one accent, thicker, meaning act here.
+            if (danger != null) {
+                val start = fraction(danger.startHour.toFloat())
+                val end = fraction(danger.endHour().toFloat())
+                drawArc(
+                    color = scheme.primary,
+                    startAngle = 180f + 180f * start,
+                    sweepAngle = 180f * (end - start),
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+                )
+            }
+            // Now: a filled dot on the line, accent only inside the window.
+            val angle = Math.toRadians((180f + 180f * animatedNow).toDouble())
+            val dot = Offset(
+                center.x + radius * cos(angle).toFloat(),
+                center.y + radius * sin(angle).toFloat(),
+            )
+            drawCircle(
+                color = scheme.background,
+                radius = 7.dp.toPx(),
+                center = dot,
+            )
+            drawCircle(
+                color = if (status == DangerStatus.InWindow) {
+                    scheme.primary
+                } else {
+                    scheme.onBackground
+                },
+                radius = 4.dp.toPx(),
+                center = dot,
+            )
+        }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MonoMeta("06:00")
+        MonoMeta(
+            when {
+                danger == null -> "no danger window on file"
+                status == DangerStatus.InWindow -> "${danger.range} · you are in it"
+                status == DangerStatus.Passed -> "${danger.range} · behind you"
+                else -> "${danger.range} · ${durationLabel(minutesUntil(danger, now))}"
+            },
+            color = if (status == DangerStatus.InWindow || status == DangerStatus.Soon) {
+                scheme.primary
+            } else {
+                scheme.onSurfaceVariant
+            },
+        )
+        MonoMeta("24:00")
+    }
+}
 
 @Composable
 fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     val state by vm.state.collectAsState()
     val today = Logic.todayEpochDay()
     val streak = Logic.streakDays(state.profile.startDateEpochDay, today)
@@ -1123,11 +1516,18 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
     val name = state.profile.name.trim()
     val plan = remember(state.profile.reasons) { parsePlanProfile(state.profile.reasons) }
     val danger = dangerWindowFor(plan.dangerLabel)
-    val status = danger?.let { dangerStatus(it, LocalTime.now()) }
+    val now = LocalTime.now()
+    val status = danger?.let { dangerStatus(it, now) }
     val todayCheckIn = state.checkIns.firstOrNull { it.dateEpochDay == today }
     val yesterday = state.checkIns.firstOrNull { it.dateEpochDay == today - 1 }
     val doneIds = state.doneTodayIds()
     val freeze = state.freezeAvailable()
+    val firstReason = state.profile.reasons
+        .firstOrNull { it.isNotBlank() && !it.startsWith("Plan:") }
+        ?.trim()
+    val dateLabel = remember(today) {
+        LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH))
+    }
 
     // Exercises: deterministic daily picks + one pattern-matched extra.
     // Every exercise is open and toggleable in this build.
@@ -1151,116 +1551,132 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
             ?: "You do not have to win forever. Just this evening."
     }
 
-    // Next action: the single most useful tap right now.
-    val (nextActionLabel, nextActionRoute) = when {
+    // The clause: one sentence for this hour, from the contract.
+    val rescueLabel = plan.rescue?.replaceFirstChar { it.lowercase() }
+    val clause = when {
+        danger == null ->
+            "No danger window on file, so today runs on the standard " +
+                "evening check-ins. SOS is pinned below, one tap away"
         status == DangerStatus.InWindow ->
-            "You are in your danger window — open SOS" to Route.Sos
+            "You are inside ${danger.range}, the window your contract " +
+                "was written for. First move: ${rescueLabel ?: "SOS, below"}"
         status == DangerStatus.Soon ->
-            "Danger window soon — set friction now" to Route.Blocker
-        todayCheckIn == null && LocalTime.now().hour >= 17 ->
-            "Evening check-in is due" to Route.CheckIn
-        firstOpenExercise != null ->
-            "Next: ${firstOpenExercise.title} (${firstOpenExercise.minutes} min)" to Route.Today
-        todayCheckIn == null ->
-            "Two-minute check-in" to Route.CheckIn
-        else -> "Plan complete — read today's affirmation" to Route.Affirmations
+            "Your window opens at ${clock(danger.startHour, 0)}, " +
+                "${durationLabel(minutesUntil(danger, now))}. " +
+                "Set the friction now, while it is cheap"
+        status == DangerStatus.LaterToday ->
+            "Quiet until ${clock(danger.startHour, 0)}. " +
+                "One exercise and the day is set up before ${danger.range}"
+        else ->
+            "${danger.range} is behind you. Log tonight, and tomorrow " +
+                "starts one day stronger"
     }
 
-    // Adaptive tasks from quiz pattern + yesterday + danger window.
+    // Next action: the single most useful tap right now. When it is SOS,
+    // the shell's pinned SOS button is the decision and no row is shown.
+    val (nextActionLabel, nextActionRoute) = when {
+        status == DangerStatus.InWindow ->
+            "SOS" to Route.Sos
+        status == DangerStatus.Soon ->
+            "Set friction before ${clock(danger!!.startHour, 0)}" to Route.Blocker
+        todayCheckIn == null && now.hour >= 17 ->
+            "Check in for today" to Route.CheckIn
+        firstOpenExercise != null ->
+            "Next exercise: ${firstOpenExercise.title}, ${firstOpenExercise.minutes} min" to Route.Today
+        todayCheckIn == null ->
+            "Check in, 2 minutes" to Route.CheckIn
+        else -> "Read today's affirmation" to Route.Affirmations
+    }
+
+    // Adaptive plan from quiz pattern + yesterday + danger window.
     val adaptiveTasks = remember(state.profile.pattern, yesterday, plan, status) {
         val tasks = mutableListOf<AdaptiveTask>()
         when (state.profile.pattern) {
             "Cue-driven" -> tasks += AdaptiveTask(
-                Icons.Filled.Shield,
                 "Friction before ${danger?.range ?: "the evening"}",
-                "Your quiz says cues and easy access drive urges" +
-                    (plan.setting?.let { " — usually $it" } ?: "") +
+                "Your answers say cues and easy access drive urges" +
+                    (plan.setting?.let { ", usually ${it.lowercase()}" } ?: "") +
                     ". Check the blocker list is on before the window opens.",
                 "Open blocker", Route.Blocker,
             )
             "Mood-led" -> tasks += AdaptiveTask(
-                Icons.Filled.Spa,
-                "Wind-down that is not the habit",
-                "Your quiz says mood and sleep drive urges. Ten slow breaths " +
-                    "now beats willpower at ${danger?.range ?: "night"}.",
+                "A wind-down that is not the habit",
+                "Your answers say mood and sleep drive urges. Ten slow " +
+                    "breaths now beat willpower at ${danger?.range ?: "night"}.",
                 "Open breathing", Route.Breathing,
             )
             "Impulse-led" -> tasks += AdaptiveTask(
-                Icons.Filled.Bolt,
                 "Rehearse the first 60 seconds",
-                "Your quiz says urges move fast. Walk through SOS once while " +
-                    "calm, so the first breath is automatic when it counts.",
+                "Your answers say urges move fast. Walk through SOS once " +
+                    "while calm, so the first breath is automatic when it counts.",
                 "Open SOS", Route.Sos,
             )
             "Routine-led" -> tasks += AdaptiveTask(
-                Icons.Filled.DirectionsWalk,
                 "Replace the fixed slot",
-                "Your quiz says routine drives urges. Put a walk at the exact " +
-                    "time the habit usually starts (${danger?.range ?: "evening"}).",
+                "Your answers say routine drives urges. Put a walk at the " +
+                    "exact time the habit usually starts, ${danger?.range ?: "evening"}.",
                 "Open fitness resets", Route.Fitness,
             )
             else -> tasks += AdaptiveTask(
-                Icons.Filled.MenuBook,
                 "One short lesson",
-                "Steady ground. A 5-minute lesson keeps the pattern visible " +
-                    "before it becomes a problem.",
+                "Steady ground. A 5-minute lesson keeps the pattern " +
+                    "visible before it becomes a problem.",
                 "Open Learn", Route.Learn,
             )
         }
         when {
             yesterday == null -> tasks += AdaptiveTask(
-                Icons.Filled.EditNote,
                 "No check-in yesterday",
-                "Today's plan is running on your quiz alone. Tonight's " +
-                    "check-in (mood, tempted, when, why) makes tomorrow's plan personal.",
+                "Today's plan runs on your answers alone. Tonight's " +
+                    "check-in, mood and tempted and when and why, makes " +
+                    "tomorrow's plan personal.",
                 "Check in tonight", Route.CheckIn,
             )
             yesterday.tempted -> tasks += AdaptiveTask(
-                Icons.Filled.Psychology,
                 "Yesterday: tempted ${yesterday.whenLabel.ifBlank { "during the day" }}" +
-                    (if (yesterday.whyLabel.isNotBlank()) ", ${yesterday.whyLabel.lowercase()}" else ""),
-                "Same setup today? Decide the counter-move now, while it is " +
-                    "cheap: friction on, rescue picked, phone placed.",
+                    if (yesterday.whyLabel.isNotBlank()) {
+                        ", ${yesterday.whyLabel.lowercase()}"
+                    } else {
+                        ""
+                    },
+                "Same setup today? Decide the counter-move now, while it " +
+                    "is cheap: friction on, rescue picked, phone placed.",
                 "Open blocker", Route.Blocker,
             )
             yesterday.mood <= 2 -> tasks += AdaptiveTask(
-                Icons.Filled.Bedtime,
-                "Yesterday was a ${MoodWords[(yesterday.mood - 1).coerceIn(0, 4)].lowercase()} day",
-                "Low mood raises tonight's risk. Keep today gentle: walk, " +
-                    "food, earlier wind-down. No heroics required.",
+                "Yesterday was a ${MoodWords[(yesterday.mood - 1).coerceIn(0, 4)]} day",
+                "Low mood raises tonight's risk. Keep today gentle: " +
+                    "walk, food, earlier wind-down. No heroics required.",
                 "Open breathing", Route.Breathing,
             )
             yesterday.mood >= 4 -> tasks += AdaptiveTask(
-                Icons.Filled.TrendingUp,
-                "Yesterday was a ${MoodWords[(yesterday.mood - 1).coerceIn(0, 4)].lowercase()} day",
-                "Bank it: write one line about what worked, so a hard day " +
-                    "can borrow it later.",
+                "Yesterday was a ${MoodWords[(yesterday.mood - 1).coerceIn(0, 4)]} day",
+                "Bank it: write one line about what worked, so a hard " +
+                    "day can borrow it later.",
                 "Open journal", Route.Journal,
             )
             else -> tasks += AdaptiveTask(
-                Icons.Filled.EditNote,
-                "Yesterday logged, mood ${yesterday.mood}/5",
+                "Yesterday logged, mood ${yesterday.mood} of 5",
                 "Steady. Tonight's check-in keeps the pattern honest.",
                 "Update check-in", Route.CheckIn,
             )
         }
         if (danger != null && status != DangerStatus.Passed) {
             tasks += AdaptiveTask(
-                Icons.Filled.Schedule,
                 when (status) {
-                    DangerStatus.InWindow -> "In your danger window now (${danger.range})"
-                    DangerStatus.Soon -> "Danger window starts ${danger.range}"
-                    else -> "Danger window today: ${danger.range}"
+                    DangerStatus.InWindow -> "In your danger window now, ${danger.range}"
+                    DangerStatus.Soon -> "Danger window starts ${clock(danger.startHour, 0)}"
+                    else -> "Danger window today, ${danger.range}"
                 },
                 when (status) {
                     DangerStatus.InWindow ->
-                        "This is the hour your plan was built for. SOS first, " +
-                            "phone in another room second."
+                        "This is the hour the contract was written for. " +
+                            "SOS first, phone in another room second."
                     DangerStatus.Soon ->
-                        "Set up now: blocker on, phone charging spot chosen, " +
-                            (plan.rescue?.lowercase() ?: "rescue") + " ready."
+                        "Set up now: blocker on, phone charging spot " +
+                            "chosen, ${rescueLabel ?: "rescue"} ready."
                     else ->
-                        "Nothing to do yet. Today will flag it again as it gets close."
+                        "Nothing to do yet. Today marks it again as it gets close."
                 },
                 if (status == DangerStatus.InWindow) "Open SOS" else "Open blocker",
                 if (status == DangerStatus.InWindow) Route.Sos else Route.Blocker,
@@ -1271,515 +1687,496 @@ fun TodayScreen(vm: AppViewModel, nav: (Route) -> Unit) {
 
     var showReset by rememberSaveable { mutableStateOf(false) }
     var resetMessage by rememberSaveable { mutableStateOf("") }
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    var exercisesY by remember { mutableStateOf(0f) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .background(scheme.background)
+            .verticalScroll(scrollState)
+            .padding(horizontal = 24.dp)
+            .padding(top = 32.dp, bottom = 32.dp),
     ) {
-        // --- Hero: streak, next action, SOS. Answers in 3 seconds. ---
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(Forest)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        // --- Hero: date, day line over the tree, clause, ledger ---
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Eyebrow(if (name.isEmpty()) "Today" else "Today · $name", Amber)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Eco,
-                        contentDescription = null,
-                        tint = Amber,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        lifeTreeStageName(stage),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = OnDark,
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "$streak",
-                        fontSize = 76.sp,
-                        lineHeight = 78.sp,
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Bold,
-                        color = OnDark,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Day $streak of your streak"
-                        },
-                    )
-                    Text(
-                        if (streak == 1) "day clean · Day 1" else "days clean",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = OnDarkMuted,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "$wins urges ridden out · ${state.profile.mindPoints} mind points" +
-                            if (freeze > 0) " · $freeze freeze${if (freeze == 1) "" else "s"} held" else "",
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = OnDarkMuted,
-                    )
-                }
-                ProgressRing(
-                    progress = rewired / 100f,
-                    label = "$rewired%",
-                    sublabel = "rewired",
-                    onDark = true,
-                    modifier = Modifier.semantics {
-                        contentDescription =
-                            "Rewired $rewired percent. A metaphor for habit change, not a brain scan"
-                    },
-                )
-            }
+            Meta(if (name.isEmpty()) dateLabel else "$dateLabel · $name")
+            Meta("${lifeTreeStageName(stage).lowercase()}, stage ${stage + 1} of 6")
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(modifier = Modifier.fillMaxWidth()) {
+            DangerArc(
+                danger = danger,
+                status = status,
+                now = now,
+                description = clause,
+            )
             LifeTree(
                 stage = stage,
                 growth = growth,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
+                    .align(Alignment.BottomCenter)
+                    .width(168.dp)
+                    .height(152.dp)
+                    .padding(bottom = 16.dp)
                     .semantics {
                         contentDescription =
-                            "Your Life Tree, ${lifeTreeStageName(stage)}, stage ${stage + 1} of 6. " +
-                                "It grows with clean days and ridden-out urges, and never shrinks"
+                            "Your Life Tree, ${lifeTreeStageName(stage)}, stage " +
+                                "${stage + 1} of 6. It grows with clean days and " +
+                                "urges ridden out, and never shrinks"
                     },
             )
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(clause, style = QuoteStyle, color = scheme.onBackground)
+        if (firstReason != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "“$firstReason”",
+                style = BodyStyle,
+                color = scheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            Meta("Your words, from day 1")
+        }
+        Spacer(Modifier.height(24.dp))
+        Hairline()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column {
+                Text(
+                    "$streak",
+                    style = NumeralStyle,
+                    color = scheme.onBackground,
+                    modifier = Modifier.semantics {
+                        contentDescription = "Day $streak of your streak"
+                    },
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    if (streak == 1) "day clean, day 1" else "days clean",
+                    style = SecondaryStyle,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Column(modifier = Modifier.width(176.dp)) {
+                LedgerRow(
+                    if (wins == 0) "urges ridden out, none yet" else "urges ridden out",
+                    "$wins",
+                )
+                LedgerRow("freeze held", "$freeze")
+                LedgerRow("mind points", "${state.profile.mindPoints}")
+            }
+        }
+        if (nextActionRoute != Route.Sos) {
+            Hairline()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable(role = Role.Button) { nav(nextActionRoute) }
-                    .semantics {
-                        contentDescription = "Next action: $nextActionLabel. Tap to open"
+                    .heightIn(min = 56.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button) {
+                        if (nextActionRoute == Route.Today) {
+                            scope.launch {
+                                scrollState.animateScrollTo(
+                                    exercisesY.toInt(),
+                                    tween(durationMillis = 400, easing = EaseOut),
+                                )
+                            }
+                        } else {
+                            nav(nextActionRoute)
+                        }
                     }
-                    .padding(vertical = 8.dp),
+                    .semantics {
+                        contentDescription = "Next action: $nextActionLabel"
+                    }
+                    .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Meta("Next")
+                Spacer(Modifier.width(16.dp))
                 Text(
-                    "Next: $nextActionLabel",
-                    fontSize = 16.sp,
-                    lineHeight = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = OnDark,
+                    nextActionLabel,
+                    style = BodyMediumStyle,
+                    color = scheme.onBackground,
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
-                    tint = Amber,
-                    modifier = Modifier.size(22.dp),
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
-            PrimaryButton(
-                text = "SOS — ride the urge",
-                onClick = { nav(Route.Sos) },
-                modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Filled.Bolt,
-            )
-            Text(
-                "3-minute rescue: breathe, surf, remember why, one small action. " +
-                    "One tap from here, always.",
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-                color = OnDarkMuted,
-            )
+            Hairline()
         }
 
         if (Logic.milestones(streak).any { it.first == streak && streak > 1 }) {
-            CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                IconLine(
-                    Icons.Filled.TrendingUp,
-                    "Milestone: $streak days. Your victory letter is in Journal if you want to reread it.",
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "$streak days. Your letter is in the journal, if you want it back",
+                    style = BodyStyle,
+                    color = scheme.onBackground,
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.height(8.dp))
-                SecondaryButton(
-                    text = "Open journal",
-                    onClick = { nav(Route.Journal) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Spacer(Modifier.width(16.dp))
+                TextAction("Open journal", onClick = { nav(Route.Journal) })
             }
         }
 
-        // --- Adaptive plan ---
-        SectionTitle(
-            "Today's adaptive plan",
-            subtitle = buildString {
-                append("From your ${state.profile.pattern.ifBlank { "quiz" }} pattern")
-                if (yesterday != null) append(" + yesterday's check-in")
-                if (danger != null) append(" + ${danger.label.lowercase()} danger window")
+        // --- Adaptive plan: numbered ruled rows, whole row tappable ---
+        Spacer(Modifier.height(32.dp))
+        SectionHead(
+            "Today's plan",
+meta = state.profile.pattern.ifBlank { "from your answers" },
+        )
+        Spacer(Modifier.height(8.dp))
+        Hairline()
+        adaptiveTasks.forEachIndexed { i, task ->
+            NumberedRow(
+                number = "${i + 1}",
+                title = task.title,
+                detail = task.detail,
+                actionLabel = task.actionLabel,
+                onClick = { nav(task.route) },
+            )
+        }
+
+        // --- Exercises ---
+        Spacer(Modifier.height(32.dp))
+        SectionHead(
+            "Exercises",
+            meta = "${doneIds.intersect(exercises.map { it.id }.toSet()).size} / ${exercises.size} done",
+            modifier = Modifier.onGloballyPositioned {
+                exercisesY = it.positionInParent().y
             },
         )
-        adaptiveTasks.forEach { task ->
-            CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(
-                        task.icon,
-                        contentDescription = null,
-                        tint = Teal700,
-                        modifier = Modifier.size(24.dp),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(task.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
-                        Spacer(Modifier.height(4.dp))
-                        Text(task.detail, fontSize = 14.sp, lineHeight = 20.sp, color = Muted)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                SecondaryButton(
-                    text = task.actionLabel,
-                    onClick = { nav(task.route) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-
-        // --- Exercises (all open) ---
-        SectionTitle(
-            "Exercises",
-            subtitle = "${doneIds.intersect(exercises.map { it.id }.toSet()).size} of ${exercises.size} done · +10 mind points each",
-        )
+        Spacer(Modifier.height(8.dp))
+        Hairline()
         if (exercises.isEmpty()) {
-            CanopyCard(modifier = Modifier.fillMaxWidth()) {
-                EmptyState(
-                    title = "No exercises queued today",
-                    message = "The exercise pack is empty in this build. A short lesson " +
-                        "still moves the day forward.",
-                    icon = Icons.Filled.MenuBook,
-                    actionLabel = "Open Learn",
-                    onAction = { nav(Route.Learn) },
+            Column(modifier = Modifier.padding(vertical = 16.dp)) {
+                Text(
+                    "Nothing queued today",
+                    style = QuoteStyle,
+                    color = scheme.onBackground,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "The exercise pack is empty in this build. A short " +
+                        "lesson still moves the day forward.",
+                    style = BodyStyle,
+                    color = scheme.onSurfaceVariant,
+                )
+                TextAction(
+                    "Open Learn",
+                    onClick = { nav(Route.Learn) },
+                    
+                    showArrow = true,
                 )
             }
+            Hairline()
         } else {
             exercises.forEach { exercise ->
                 val done = exercise.id in doneIds
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(SurfaceWarm)
-                        .border(1.dp, BorderWarm, RoundedCornerShape(16.dp))
-                        .padding(16.dp),
+                        .heightIn(min = 56.dp)
+                        .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(if (done) Teal700 else Cream)
-                            .border(
-                                width = 2.dp,
-                                color = if (done) Teal700 else BorderWarm,
-                                shape = CircleShape,
-                            )
-                            .clickable(role = Role.Checkbox) { vm.toggleExercise(exercise.id) }
+                            .clickable(role = Role.Checkbox) {
+                                vm.toggleExercise(exercise.id)
+                            }
                             .semantics {
                                 selected = done
                                 contentDescription =
-                                    (if (done) "Mark not done: " else "Mark done: ") + exercise.title
+                                    (if (done) "Mark not done: " else "Mark done: ") +
+                                        exercise.title
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (done) {
-                            Icon(
-                                Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = OnDark,
-                                modifier = Modifier.size(24.dp),
-                            )
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (done) scheme.primary else Color.Transparent,
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = if (done) {
+                                        scheme.primary
+                                    } else {
+                                        scheme.outlineVariant
+                                    },
+                                    shape = CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (done) {
+                                Icon(
+                                    Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = scheme.onPrimary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                     }
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             exercise.title,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Ink,
+                            style = BodyMediumStyle,
+                            color = scheme.onBackground,
                             textDecoration = if (done) TextDecoration.LineThrough else null,
                         )
-                        Text(
-                            "${exercise.category} · ${exercise.minutes} min",
-                            fontSize = 13.sp,
-                            color = Muted,
-                        )
+                        Spacer(Modifier.height(4.dp))
+                        MonoMeta("${exercise.category} · ${exercise.minutes} min · +10 points")
                         if (exercise.body.isNotBlank()) {
+                            Spacer(Modifier.height(4.dp))
                             Text(
                                 exercise.body,
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                color = Muted,
+                                style = SecondaryStyle,
+                                color = scheme.onSurfaceVariant,
                             )
                         }
                     }
                 }
+                Hairline(insetStart = 60)
             }
         }
 
         // --- Check-in ---
-        CanopyCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Daily check-in", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text(
-                    if (todayCheckIn != null) "Done" else "2 min",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Teal700,
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                when {
-                    todayCheckIn == null ->
-                        "Mood, emotions, and if tempted: when and why. That is what " +
-                            "makes tomorrow's plan adapt."
-                    todayCheckIn.tempted ->
-                        "Mood ${todayCheckIn.mood}/5 (${MoodWords[(todayCheckIn.mood - 1).coerceIn(0, 4)]}) · " +
-                            "tempted ${todayCheckIn.whenLabel.ifBlank { "today" }}" +
-                            (if (todayCheckIn.whyLabel.isNotBlank()) ", ${todayCheckIn.whyLabel.lowercase()}" else "") +
-                            ". Noted, no judgement."
-                    else ->
-                        "Mood ${todayCheckIn.mood}/5 (${MoodWords[(todayCheckIn.mood - 1).coerceIn(0, 4)]}) · " +
-                            "not tempted today."
-                },
-                fontSize = 15.sp,
-                lineHeight = 22.sp,
-                color = Muted,
-            )
-            Spacer(Modifier.height(12.dp))
-            SecondaryButton(
-                text = if (todayCheckIn != null) "Update check-in" else "Check in now",
-                onClick = { nav(Route.CheckIn) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        Spacer(Modifier.height(32.dp))
+        SectionHead(
+            "Check-in",
+            meta = if (todayCheckIn != null) "done" else "2 min",
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            when {
+                todayCheckIn == null ->
+                    "Mood, and if tempted: when and why. That is what " +
+                        "makes tomorrow's plan adapt."
+                todayCheckIn.tempted ->
+                    "Mood ${todayCheckIn.mood} of 5, " +
+                        "${MoodWords[(todayCheckIn.mood - 1).coerceIn(0, 4)]}. " +
+                        "Tempted ${todayCheckIn.whenLabel.ifBlank { "today" }}" +
+                        if (todayCheckIn.whyLabel.isNotBlank()) {
+                            ", ${todayCheckIn.whyLabel.lowercase()}"
+                        } else {
+                            ""
+                        } + ". Noted, no judgement."
+                else ->
+                    "Mood ${todayCheckIn.mood} of 5, " +
+                        "${MoodWords[(todayCheckIn.mood - 1).coerceIn(0, 4)]}. " +
+                        "Not tempted today."
+            },
+            style = BodyStyle,
+            color = scheme.onSurfaceVariant,
+        )
+        TextAction(
+            if (todayCheckIn != null) "Update check-in" else "Check in",
+            onClick = { nav(Route.CheckIn) },
+            accent = true,
+            showArrow = true,
+        )
 
-        // --- Affirmation ---
-        CanopyCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Eyebrow("Affirmation of the day")
-                TextButton(
-                    onClick = { nav(Route.Affirmations) },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .semantics { contentDescription = "Open all affirmation cards" },
-                ) {
-                    Text("All cards", fontWeight = FontWeight.Bold, color = Teal700)
-                }
-            }
-            Text(
-                "“$affirmation”",
-                fontSize = 20.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Ink,
-            )
+        // --- Affirmation: a pull-quote, not a card ---
+        Spacer(Modifier.height(32.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Affirmation", style = SectionStyle, color = scheme.onBackground)
+            TextAction("All cards", onClick = { nav(Route.Affirmations) })
         }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "“$affirmation”",
+            style = QuoteStyle,
+            color = scheme.onBackground,
+        )
 
-        // --- Tomorrow hook ---
+        // --- Tomorrow, rewired: ledger lines ---
         val tomorrowFirst = remember(state.content, today) {
             Logic.exercisesForToday(state.content, today + 1).firstOrNull()
         }
         val nextMilestone = Logic.milestones(streak).firstOrNull { !it.second }?.first
-        CanopyCard(modifier = Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.Top) {
-                Icon(
-                    Icons.Filled.CalendarMonth,
-                    contentDescription = null,
-                    tint = Teal700,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "Tomorrow is Day ${streak + 1}",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Ink,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        buildString {
-                            if (tomorrowFirst != null) {
-                                append("First exercise: ${tomorrowFirst.title} (${tomorrowFirst.minutes} min). ")
-                            }
-                            if (danger != null) {
-                                append("Danger window ${danger.range} — same plan, one day stronger. ")
-                            }
-                            if (nextMilestone != null) {
-                                val left = nextMilestone - streak
-                                append(
-                                    "$left ${if (left == 1) "day" else "days"} to your " +
-                                        "$nextMilestone-day milestone."
-                                )
-                            } else {
-                                append("Every milestone on the ladder is yours. Keep going.")
-                            }
-                        },
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = Muted,
+        Spacer(Modifier.height(32.dp))
+        SectionHead("Tomorrow", meta = "day ${streak + 1}")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            buildString {
+                if (tomorrowFirst != null) {
+                    append(
+                        "First exercise: ${tomorrowFirst.title}, " +
+                            "${tomorrowFirst.minutes} min. ",
                     )
                 }
-            }
+                if (danger != null) {
+                    append("Danger window ${danger.range}, same contract. ")
+                }
+                if (nextMilestone != null) {
+                    val left = nextMilestone - streak
+                    append(
+                        "$left ${if (left == 1) "day" else "days"} to the " +
+                            "$nextMilestone-day milestone.",
+                    )
+                } else {
+                    append("Every milestone on the ladder is yours.")
+                }
+            },
+            style = BodyStyle,
+            color = scheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(16.dp))
+        Hairline()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .clickable(role = Role.Button) { nav(Route.Progress) }
+                .semantics {
+                    contentDescription =
+                        "Rewired $rewired percent, a metaphor for habit " +
+                            "change, not a brain scan. Tap for Progress"
+                }
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Rewired, a metaphor and not a brain scan",
+                style = SecondaryStyle,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(16.dp))
+            Text(
+                "$rewired%",
+                style = MonoMetaStyle.copy(fontSize = 13.sp, lineHeight = 20.sp),
+                color = scheme.onBackground,
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = scheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
         }
+        Hairline()
 
-        // --- Freeze + relapse reset ---
-        CanopyCard(modifier = Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.Top) {
-                Icon(
-                    Icons.Filled.AcUnit,
-                    contentDescription = null,
-                    tint = Teal700,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "Streak freeze: $freeze held",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Ink,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (freeze > 0) {
-                            "If you slip, a freeze keeps the counter running. The slip " +
-                                "is still logged honestly in your journal."
-                        } else {
-                            state.freezeProgressNote()
-                        },
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = Muted,
-                    )
-                }
-            }
-            if (resetMessage.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    resetMessage,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Teal700,
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            if (!showReset) {
-                SecondaryButton(
-                    text = "I slipped — reset options",
-                    onClick = { showReset = true },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        // --- Freeze and slips: quiet until needed ---
+        Spacer(Modifier.height(32.dp))
+        SectionHead("Freeze and slips", meta = "$freeze held")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            if (freeze > 0) {
+                "If you slip, a freeze keeps the counter running. The " +
+                    "slip is still logged honestly in your journal."
             } else {
-                Text(
-                    "A slip is information, not a verdict. Your tree, wins, " +
-                        "check-ins and journal stay exactly as they are — only the " +
-                        "counter is in question.",
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    color = Ink,
-                )
-                Spacer(Modifier.height(12.dp))
-                if (freeze > 0) {
-                    PrimaryButton(
-                        text = "Use a freeze — keep Day $streak",
-                        onClick = {
-                            vm.upsertJournal(
-                                JournalEntry(
-                                    id = UUID.randomUUID().toString(),
-                                    timestampMillis = System.currentTimeMillis(),
-                                    title = "Streak freeze used — Day $streak kept",
-                                    body = "Slipped and used a streak freeze. Counter kept " +
-                                        "at Day $streak; the slip is logged here honestly. " +
-                                        "Danger window: ${danger?.label ?: "not set"}. " +
-                                        "Next counter-move: friction on before " +
-                                        "${danger?.range ?: "the evening"}.",
-                                    kind = "journal",
-                                )
-                            )
-                            resetMessage =
-                                "Freeze used. Day $streak stands, slip logged in Journal. " +
-                                    "Set friction before ${danger?.range ?: "tonight"} and keep going."
-                            showReset = false
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        icon = Icons.Filled.AcUnit,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                }
-                SecondaryButton(
-                    text = "Reset counter to Day 1 — keep all history",
+                state.freezeProgressNote()
+            },
+            style = BodyStyle,
+            color = scheme.onSurfaceVariant,
+        )
+        if (resetMessage.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text(resetMessage, style = BodyMediumStyle, color = scheme.onBackground)
+        }
+        if (!showReset) {
+            TextAction(
+                "I slipped",
+                onClick = { showReset = true },
+                showArrow = true,
+            )
+        } else {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "A slip is information, not a verdict. Your tree, wins, " +
+                    "check-ins and journal stay exactly as they are. " +
+                    "Only the counter is in question.",
+                style = BodyStyle,
+                color = scheme.onBackground,
+            )
+            Spacer(Modifier.height(16.dp))
+            if (freeze > 0) {
+                PrimaryButton(
+                    text = "Use a freeze, keep day $streak",
                     onClick = {
                         vm.upsertJournal(
                             JournalEntry(
                                 id = UUID.randomUUID().toString(),
                                 timestampMillis = System.currentTimeMillis(),
-                                title = "Reset day — previous streak $streak days",
-                                body = "Slipped and reset the counter. Previous streak: " +
-                                    "$streak days, $wins urges ridden out. Tree, wins, " +
-                                    "check-ins and journal kept. Starting again with " +
-                                    "more knowledge than last time.",
+                                title = "Streak freeze used — Day $streak kept",
+                                body = "Slipped and used a streak freeze. Counter kept " +
+                                    "at Day $streak; the slip is logged here honestly. " +
+                                    "Danger window: ${danger?.label ?: "not set"}. " +
+                                    "Next counter-move: friction on before " +
+                                    "${danger?.range ?: "the evening"}.",
                                 kind = "journal",
-                            )
+                            ),
                         )
-                        vm.slipReset()
                         resetMessage =
-                            "Counter reset to Day 1. Your $streak-day streak is saved " +
-                                "in Journal, and your tree has not lost a leaf."
+                            "Freeze used. Day $streak stands, and the slip " +
+                                "is logged in the journal. Set friction " +
+                                "before ${danger?.range ?: "tonight"}."
                         showReset = false
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(4.dp))
-                GhostBtn("Not now — I am still on track") { showReset = false }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.RestartAlt,
-                        contentDescription = null,
-                        tint = Muted,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Either way, SOS stays one tap away for the next wave.",
-                        fontSize = 13.sp,
-                        color = Muted,
-                    )
-                }
+                Spacer(Modifier.height(12.dp))
             }
+            SecondaryButton(
+                text = "Reset to day 1, keep all history",
+                onClick = {
+                    vm.upsertJournal(
+                        JournalEntry(
+                            id = UUID.randomUUID().toString(),
+                            timestampMillis = System.currentTimeMillis(),
+                            title = "Reset day — previous streak $streak days",
+                            body = "Slipped and reset the counter. Previous streak: " +
+                                "$streak days, $wins urges ridden out. Tree, wins, " +
+                                "check-ins and journal kept. Starting again with " +
+                                "more knowledge than last time.",
+                            kind = "journal",
+                        ),
+                    )
+                    vm.slipReset()
+                    resetMessage =
+                        "Counter reset to day 1. The $streak-day streak " +
+                            "is saved in the journal, and the tree has " +
+                            "not lost a leaf."
+                    showReset = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextAction("Not now, still on track", onClick = { showReset = false })
+            Text(
+                "Either way, SOS stays pinned below for the next wave",
+                style = SecondaryStyle,
+                color = scheme.onSurfaceVariant,
+            )
         }
-        Spacer(Modifier.height(8.dp))
     }
 }

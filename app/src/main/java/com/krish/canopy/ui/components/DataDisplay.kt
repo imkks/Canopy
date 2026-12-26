@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,37 +31,56 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.krish.canopy.ui.theme.CanopyDisplayNumeral
-import com.krish.canopy.ui.theme.CanopyEyebrow
-import com.krish.canopy.ui.theme.OnDark
-import com.krish.canopy.ui.theme.OnDarkMuted
+import com.krish.canopy.ui.theme.CanopyIcon
+import com.krish.canopy.ui.theme.CanopySpace
+import com.krish.canopy.ui.theme.canopy
 
-// Data-display components for v2 screens (insights, checkup, profile).
-// Same rules as Components.kt: flat, scheme colours, real data only,
-// amber reserved for action — charts highlight with weight, not amber.
+// Data display. Design standard: unslop by Damir Sokolovsky
+// (@heydamir), CC BY 4.0.
+//
+// Real data or a real action in every element. Numbers are the user's
+// own, in one format, tabular. A stat is a label, a figure and a change
+// with what it compares to. Nothing is added to fill space.
 
 /**
- * Small-caps section label, e.g. Eyebrow("Danger time"). Text is
- * uppercased for you. [onDark] for the forest hero.
+ * Section label in sentence case at normal tracking, like "Danger
+ * time". Deliberately not uppercase: tracked uppercase labels are a
+ * slop sign. [withRule] adds a short hairline before the label, the
+ * journal-margin mark used above the tree moment. [onDark] for hero.
  */
 @Composable
 fun Eyebrow(
     text: String,
     modifier: Modifier = Modifier,
     onDark: Boolean = false,
+    withRule: Boolean = false,
 ) {
-    Text(
-        text.uppercase(),
-        modifier = modifier,
-        style = CanopyEyebrow,
-        color = if (onDark) OnDarkMuted else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    val scheme = MaterialTheme.colorScheme
+    val palette = MaterialTheme.canopy
+    val color = if (onDark) palette.onHeroMuted else scheme.onSurfaceVariant
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (withRule) {
+            Box(
+                modifier = Modifier
+                    .width(CanopySpace.s24)
+                    .height(1.dp)
+                    .background(color),
+            )
+            Spacer(Modifier.width(CanopySpace.s8))
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+        )
+    }
 }
 
 /**
- * One real number, set large: StatBlock("12", "days clean",
- * sublabel = "Longest streak: 21 days"). Typography is the design —
- * no card, no icon, no decoration around it. [onDark] for the hero.
+ * One real number, set large: a label, a figure, and optionally a
+ * change with its reference, like StatBlock("12", "Days clean",
+ * change = "Longest streak 21 days"). No card, no icon, no sparkline
+ * added to fill it. The figure follows the theme type voice.
  */
 @Composable
 fun StatBlock(
@@ -70,33 +89,38 @@ fun StatBlock(
     modifier: Modifier = Modifier,
     sublabel: String? = null,
     onDark: Boolean = false,
+    change: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val palette = MaterialTheme.canopy
     Column(modifier = modifier) {
+        Eyebrow(label, onDark = onDark)
+        Spacer(Modifier.height(CanopySpace.s4))
         Text(
             value,
-            style = CanopyDisplayNumeral,
-            color = if (onDark) OnDark else scheme.onSurface,
+            style = MaterialTheme.typography.displayLarge,
+            color = if (onDark) palette.onHero else scheme.onSurface,
         )
-        Eyebrow(label, onDark = onDark)
-        if (sublabel != null) {
-            Spacer(Modifier.height(4.dp))
+        val detail = change ?: sublabel
+        if (detail != null) {
+            Spacer(Modifier.height(CanopySpace.s4))
             Text(
-                sublabel,
+                detail,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (onDark) OnDarkMuted else scheme.onSurfaceVariant,
+                color = if (onDark) palette.onHeroMuted else scheme.onSurfaceVariant,
             )
         }
     }
 }
 
 /**
- * Flat list row for settings, lessons, journal entries: optional leading
- * Material icon, title, concrete subtitle, optional [trailing] slot
- * (switch, value, badge) and a chevron when tappable. Hairline divider
- * below unless [divider] is false (last row, or inside a card that
- * already separates rows). Pass horizontalPadding = 0.dp inside a
- * CanopyCard, whose own padding already insets the row.
+ * Flat list row for settings, lessons and journal entries. Icons sit
+ * in one 18dp column with a fixed gap, labels start on one line, a
+ * hairline separates rows and aligns to the label. Same height and
+ * padding for every row in a list.
+ *
+ * Pass horizontalPadding = 0.dp inside a CanopyCard, whose own padding
+ * already insets the row.
  */
 @Composable
 fun ListRow(
@@ -107,7 +131,7 @@ fun ListRow(
     onClick: (() -> Unit)? = null,
     showChevron: Boolean = onClick != null,
     divider: Boolean = true,
-    horizontalPadding: Dp = 20.dp,
+    horizontalPadding: Dp = CanopySpace.gutter,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -123,17 +147,17 @@ fun ListRow(
                     },
                 )
                 .heightIn(min = 56.dp)
-                .padding(horizontal = horizontalPadding, vertical = 12.dp),
+                .padding(horizontal = horizontalPadding, vertical = CanopySpace.s12),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
                 Icon(
                     icon,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(CanopyIcon.size),
                     tint = scheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(CanopySpace.s12))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -150,38 +174,34 @@ fun ListRow(
                 }
             }
             if (trailing != null) {
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(CanopySpace.s12))
                 trailing()
             }
             if (showChevron) {
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(CanopySpace.s4))
                 Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(CanopyIcon.size),
                     tint = scheme.onSurfaceVariant,
                 )
             }
         }
         if (divider) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = horizontalPadding)
-                    .height(1.dp)
-                    .background(scheme.outlineVariant),
+            HairlineDivider(
+                insetStart = horizontalPadding +
+                    if (icon != null) CanopyIcon.size + CanopySpace.s12 else 0.dp,
             )
         }
     }
 }
 
 /**
- * Simple flat bar chart for real series (urges per day, mood by week).
- * Bars are muted forest; the last bar is full-strength when
- * [highlightLast] — weight, not amber, marks "today". [labels] must
- * match [values] in size or they are ignored. Values are scaled to
- * [maxValue] or the largest value. Empty input renders nothing; show
- * an EmptyState at the call site instead of a fake chart.
+ * Bar chart for one real series, like urges per day. Neutral steps for
+ * the series, the accent only on the bar that matters (today by
+ * default), a hairline baseline, sentence-case meta labels. No rainbow
+ * bars, no glow, no pill bars. Empty input renders nothing. Show an
+ * EmptyState at the call site instead of a fake chart.
  */
 @Composable
 fun ChartBars(
@@ -193,6 +213,7 @@ fun ChartBars(
 ) {
     if (values.isEmpty()) return
     val scheme = MaterialTheme.colorScheme
+    val palette = MaterialTheme.canopy
     val max = (maxValue ?: values.max()).takeIf { it > 0f } ?: 1f
     val shownLabels = if (labels != null && labels.size == values.size) labels else null
     Column(
@@ -200,14 +221,15 @@ fun ChartBars(
             .fillMaxWidth()
             .semantics {
                 contentDescription = "Bar chart, ${values.size} values, " +
-                    "latest ${formatChartValue(values.last())}, highest ${formatChartValue(values.max())}"
+                    "latest ${formatChartValue(values.last())}, " +
+                    "highest ${formatChartValue(values.max())}"
             },
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(84.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .height(80.dp),
+            horizontalArrangement = Arrangement.spacedBy(CanopySpace.s4),
             verticalAlignment = Alignment.Bottom,
         ) {
             values.forEachIndexed { index, value ->
@@ -216,20 +238,21 @@ fun ChartBars(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height((84f * fraction).dp.coerceAtLeast(3.dp))
+                        .height((80f * fraction).dp.coerceAtLeast(4.dp))
                         .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                         .background(
-                            if (highlighted) scheme.primary
-                            else scheme.primary.copy(alpha = 0.28f),
+                            if (highlighted) palette.accent
+                            else scheme.onSurfaceVariant.copy(alpha = 0.32f),
                         ),
                 )
             }
         }
+        HairlineDivider()
         if (shownLabels != null) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(CanopySpace.s8))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(CanopySpace.s4),
             ) {
                 shownLabels.forEach { label ->
                     Text(
